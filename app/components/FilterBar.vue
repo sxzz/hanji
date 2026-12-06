@@ -157,7 +157,7 @@ const strokeHigh = computed({
     ]),
 })
 
-/** Tier labels live under char.tierCn and friends; old forms use region.old. */
+/** Tier labels live under char.tier; old forms use region.old. */
 const listingOptions = computed(() =>
   listingOptionsFor(visibleColumns.value).map((entry) => {
     const oldFull = t('region.old.full')
@@ -172,9 +172,7 @@ const listingOptions = computed(() =>
     const label =
       entry.kind === 'old'
         ? oldFull
-        : t(
-            `char.tier${entry.region[0]!.toUpperCase()}${entry.region[1]}.${entry.tier}`,
-          )
+        : t(`char.tier.${entry.region}.${entry.tier}`)
     const title =
       entry.kind === 'old'
         ? t('region.old.full')

@@ -174,18 +174,20 @@ export const enUS: typeof zhCN = {
     strokeRetry: 'Try again',
     strokeSource: 'Stroke data',
     dict: 'External dictionaries',
-    tierCn: {
-      1: 'Level 1 listed character',
-      2: 'Level 2 listed character',
-      3: 'Level 3 listed character',
+    tier: {
+      cn: {
+        1: 'Level 1 listed character',
+        2: 'Level 2 listed character',
+        3: 'Level 3 listed character',
+      },
+      tw: {
+        1: 'Commonly used character',
+        2: 'Less commonly used character',
+      },
+      hk: { 1: 'Commonly used character' },
+      jp: { 1: 'Jōyō kanji', 2: 'Kyōiku kanji' },
+      kr: { 1: 'Basic Hanja for education' },
     },
-    tierTw: {
-      1: 'Commonly used character',
-      2: 'Less commonly used character',
-    },
-    tierHk: { 1: 'Commonly used character' },
-    tierJp: { 1: 'Jōyō kanji', 2: 'Kyōiku kanji' },
-    tierKr: { 1: 'Basic Hanja for education' },
   },
   about: {
     title: 'About',

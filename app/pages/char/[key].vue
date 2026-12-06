@@ -187,17 +187,10 @@ function runs(keyOf: (cell: Cell) => string) {
   return out
 }
 
-const TIER_KEY: Record<string, string> = {
-  cn: 'tierCn',
-  hk: 'tierHk',
-  tw: 'tierTw',
-  jp: 'tierJp',
-  kr: 'tierKr',
-}
 const tierLabel = (cell: Cell) => {
   if (cell.column === 'old') return '—'
   if (cell.listing === 'unlisted') return t('char.unlistedFallback')
-  const label = t(`char.${TIER_KEY[cell.column]}.${cell.tier}`)
+  const label = t(`char.tier.${cell.column}.${cell.tier}`)
   return cell.listing === 'glossed' ? `${label} · ${t('char.glossed')}` : label
 }
 
