@@ -137,6 +137,7 @@ export const enUS: typeof zhCN = {
     paginate: 'Show pages',
   },
   char: {
+    compare: 'Glyph comparison',
     codePoint: 'Unicode code point',
     strokes: 'Stroke count',
     freq: 'Frequency rank',

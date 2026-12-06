@@ -134,6 +134,7 @@ export const jaJP: typeof zhCN = {
     paginate: 'ページ分割して表示',
   },
   char: {
+    compare: '字形の比較',
     codePoint: 'Unicodeコードポイント',
     strokes: '画数',
     freq: '文字頻度',

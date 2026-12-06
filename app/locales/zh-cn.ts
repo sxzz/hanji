@@ -130,6 +130,7 @@ export const zhCN = {
     paginate: '分页显示',
   },
   char: {
+    compare: '字形对照',
     codePoint: 'Unicode码点',
     strokes: '笔画',
     freq: '字频',

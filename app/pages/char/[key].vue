@@ -201,7 +201,7 @@ const factRows = computed(() => [
   },
   {
     label: t('char.listed'),
-    class: 'text-xs sm:text-sm',
+    class: 'text-xs break-words hyphens-auto sm:text-sm',
     runs: runs(tierLabel),
   },
 ])
@@ -380,11 +380,23 @@ usePageSeo({
 
       <div class="min-w-0 flex flex-1 flex-col gap-10">
         <section>
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-left text-base">
+          <div
+            role="region"
+            tabindex="0"
+            :aria-label="t('char.compare')"
+            class="focus-ring overflow-x-auto"
+          >
+            <table
+              class="w-full border-collapse table-fixed text-left text-base"
+              :style="{ minWidth: `${5 + columns.length * 3}rem` }"
+            >
+              <colgroup>
+                <col class="w-20 sm:w-24" />
+                <col v-for="column in columns" :key="column" />
+              </colgroup>
               <thead>
                 <tr class="border-b border-rule">
-                  <th class="w-24 py-2 pr-4" />
+                  <th class="py-2" />
                   <th
                     v-for="run in headerRuns"
                     :key="run.from"
@@ -392,7 +404,7 @@ usePageSeo({
                     class="border-l border-rule/40 py-2 text-center font-normal first:border-l-0"
                   >
                     <span
-                      class="inline-flex items-center gap-1.5 text-xs text-soft sm:text-sm"
+                      class="inline-flex flex-wrap items-center justify-center gap-1.5 text-xs text-soft sm:text-sm"
                     >
                       <input
                         v-if="!singleForm"
@@ -424,7 +436,7 @@ usePageSeo({
               </thead>
               <tbody class="text-soft">
                 <tr>
-                  <th class="py-4 pr-4" />
+                  <th class="py-4" />
                   <td
                     v-for="run in charRuns"
                     :key="run.from"
@@ -439,7 +451,7 @@ usePageSeo({
                     <span
                       :lang="COLUMN_LANG[run.cell.column]"
                       :class="`hanji-${run.cell.font}`"
-                      class="text-[4rem] leading-none sm:text-[5rem]"
+                      class="text-[3rem] leading-none sm:text-[5rem]"
                       >{{ run.cell.char }}</span
                     >
                   </td>
@@ -449,14 +461,14 @@ usePageSeo({
                   :key="fact.label"
                   class="border-b border-rule/60 last:border-b-0"
                 >
-                  <th class="py-3 pr-4 text-left eyebrow font-normal">
+                  <th class="py-3 pr-2 text-left eyebrow font-normal sm:pr-4">
                     {{ fact.label }}
                   </th>
                   <td
                     v-for="run in fact.runs"
                     :key="run.from"
                     :colspan="run.span"
-                    class="border-l border-rule/40 py-3 text-center first:border-l-0"
+                    class="border-l border-rule/40 px-0.5 py-3 text-center first:border-l-0"
                     :class="fact.class"
                   >
                     {{ run.text }}
@@ -470,7 +482,10 @@ usePageSeo({
 
         <section
           v-if="readingRows.length || alsoSee.length"
-          class="overflow-x-auto"
+          role="region"
+          tabindex="0"
+          :aria-label="t('char.reading')"
+          class="focus-ring overflow-x-auto"
         >
           <table class="w-full border-collapse text-left text-base">
             <tbody>
@@ -480,14 +495,14 @@ usePageSeo({
                 class="border-b border-rule/60"
               >
                 <th
-                  class="w-24 whitespace-nowrap py-2.5 pr-4 text-left eyebrow font-normal"
+                  class="w-20 py-2.5 pr-2 text-left eyebrow font-normal sm:w-24 sm:whitespace-nowrap sm:pr-4"
                 >
                   {{ t(`char.${entry.kind}`) }}
                 </th>
                 <td
                   v-for="(reading, index) in entry.values"
                   :key="index"
-                  class="whitespace-nowrap border-l border-rule/40 px-3 py-2.5 text-center text-soft"
+                  class="whitespace-nowrap border-l border-rule/40 px-1.5 py-2.5 text-center text-soft sm:px-3"
                   :lang="entry.lang"
                 >
                   {{ reading }}
@@ -500,7 +515,7 @@ usePageSeo({
               </tr>
               <tr v-if="alsoSee.length" class="border-b border-rule/60">
                 <th
-                  class="w-24 whitespace-nowrap py-2.5 pr-4 text-left align-middle eyebrow font-normal"
+                  class="w-20 py-2.5 pr-2 text-left align-middle eyebrow font-normal sm:w-24 sm:whitespace-nowrap sm:pr-4"
                 >
                   {{ t('char.also') }}
                 </th>

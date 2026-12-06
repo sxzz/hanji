@@ -130,6 +130,7 @@ export const zhHK: typeof zhCN = {
     paginate: '分頁顯示',
   },
   char: {
+    compare: '字形對照',
     codePoint: 'Unicode碼點',
     strokes: '筆畫',
     freq: '字頻',

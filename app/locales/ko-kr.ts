@@ -134,6 +134,7 @@ export const koKR: typeof zhCN = {
     paginate: '페이지로 나누어 보기',
   },
   char: {
+    compare: '자형 비교',
     codePoint: 'Unicode 코드 포인트',
     strokes: '획수',
     freq: '글자 빈도',
