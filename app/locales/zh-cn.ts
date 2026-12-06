@@ -42,6 +42,7 @@ export const zhCN = {
     merge: '叠回去',
     field: '要对照的汉字',
     fieldHint: '点汉字输入任意汉字',
+    fieldHintTouch: '点汉字输入任意汉字',
     missing: '「{char}」不在字表里',
     detail: '查看详情',
   },

@@ -44,6 +44,7 @@ export const enUS: typeof zhCN = {
     merge: 'Overprint',
     field: 'Han character to compare',
     fieldHint: 'Select the character to enter another',
+    fieldHintTouch: 'Tap the character to enter another',
     missing: '“{char}” is not in the character list',
     detail: 'View details',
   },

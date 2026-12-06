@@ -42,6 +42,7 @@ export const koKR: typeof zhCN = {
     merge: '겹쳐 보기',
     field: '비교할 한자',
     fieldHint: '한자를 클릭해 원하는 한자 입력',
+    fieldHintTouch: '한자를 탭해 원하는 한자 입력',
     missing: '‘{char}’는 목록에 없습니다',
     detail: '자세히 보기',
   },

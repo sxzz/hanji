@@ -42,6 +42,7 @@ export const zhTW: typeof zhCN = {
     merge: '疊回去',
     field: '要對照的漢字',
     fieldHint: '點漢字輸入任意漢字',
+    fieldHintTouch: '點漢字輸入任意漢字',
     missing: '「{char}」不在字表裡',
     detail: '查看詳情',
   },

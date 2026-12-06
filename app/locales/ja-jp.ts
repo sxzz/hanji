@@ -42,6 +42,7 @@ export const jaJP: typeof zhCN = {
     merge: '重ねて見る',
     field: '比較する漢字',
     fieldHint: '漢字をクリックして好きな漢字を入力',
+    fieldHintTouch: '漢字をタップして好きな漢字を入力',
     missing: '「{char}」は収録されていません',
     detail: '詳細を見る',
   },
