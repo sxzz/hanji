@@ -53,10 +53,6 @@ export function usePageSeo(options: PageSeoOptions) {
     ogSiteName: () => t('meta.title'),
     twitterCard: 'summary_large_image',
     twitterSite: TWITTER_SITE,
-    twitterTitle: socialTitle,
-    twitterDescription: description,
-    twitterImage: imageUrl,
-    twitterImageAlt: imageAlt,
   })
 
   const schema = computed(() =>

@@ -39,8 +39,6 @@ useSeoMeta({
   ogSiteName: () => t('meta.title'),
   ogType: 'website',
   twitterCard: 'summary',
-  twitterTitle: pageTitle,
-  twitterDescription: description,
 })
 
 function goBack(): void {
