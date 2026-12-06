@@ -4,8 +4,8 @@ import {
   OG_IMAGE_TYPE,
   OG_IMAGE_WIDTH,
   TWITTER_SITE,
-} from '~~/shared/brand.ts'
-import { schemaOrgPage, type SchemaOrgPageType } from '~~/shared/seo.ts'
+} from '#shared/brand.ts'
+import { schemaOrgPage, type SchemaOrgPageType } from '#shared/seo.ts'
 import type { MaybeRefOrGetter } from 'vue'
 
 interface PageSeoOptions {

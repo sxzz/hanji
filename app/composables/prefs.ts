@@ -1,17 +1,17 @@
 import {
+  COLUMN_MODE_KEY,
+  FLAGS_KEY,
+  HIDDEN_KEY,
+  OUTLINE_KEY,
+} from '~/utils/preference-restore.ts'
+import {
   applyKoreanColumnDefault,
   COLUMNS,
   DEFAULT_HIDDEN_COLUMNS,
   REGIONS,
   type Column,
   type Region,
-} from '~~/shared/types.ts'
-import {
-  COLUMN_MODE_KEY,
-  FLAGS_KEY,
-  HIDDEN_KEY,
-  OUTLINE_KEY,
-} from '~/utils/preference-restore.ts'
+} from '#shared/types.ts'
 
 type PreferenceMode = 'default' | 'custom'
 const isColumn = (value: string): value is Column =>

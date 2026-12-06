@@ -1,12 +1,5 @@
 <script setup lang="ts">
 import {
-  overprintColor,
-  overprintCommonGroups,
-  overprintOpacity,
-} from '~~/shared/overprint.ts'
-import { projectSignature } from '~~/shared/row.ts'
-import { REGIONS, type CharRow } from '~~/shared/types.ts'
-import {
   charPath,
   morphName,
   opensElsewhere,
@@ -19,6 +12,13 @@ import {
   rowsByKey,
   rowsNaming,
 } from '~/composables/chars.ts'
+import {
+  overprintColor,
+  overprintCommonGroups,
+  overprintOpacity,
+} from '#shared/overprint.ts'
+import { projectSignature } from '#shared/row.ts'
+import { REGIONS, type CharRow } from '#shared/types.ts'
 
 const chars = injectChars()
 const { t, list, locale } = useT()

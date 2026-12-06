@@ -7,8 +7,8 @@ import {
   parseTaiwanFrequency,
   RAW_DIR,
 } from '../scripts/sources.ts'
-import { frequencyRankOf } from '../shared/frequency.ts'
-import type { CharRow, CharsData } from '../shared/types.ts'
+import { frequencyRankOf } from '#shared/frequency.ts'
+import type { CharRow, CharsData } from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),

@@ -1,4 +1,4 @@
-import { BRAND_DESCRIPTION, BRAND_SLOGAN } from '../../shared/brand.ts'
+import { BRAND_DESCRIPTION, BRAND_SLOGAN } from '#shared/brand.ts'
 
 export const zhCN = {
   meta: {

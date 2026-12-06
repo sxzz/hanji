@@ -2,15 +2,15 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DATA_DIR } from '../scripts/sources.ts'
-import { formsOf } from '../shared/links.ts'
-import { listingOptionsFor } from '../shared/listings.ts'
-import { overprintCommonGroups } from '../shared/overprint.ts'
+import { formsOf } from '#shared/links.ts'
+import { listingOptionsFor } from '#shared/listings.ts'
+import { overprintCommonGroups } from '#shared/overprint.ts'
 import {
   glyphSignature,
   projectSignature,
   signatureIndexOf,
   varietyOf,
-} from '../shared/row.ts'
+} from '#shared/row.ts'
 import {
   applyKoreanColumnDefault,
   COLUMNS,
@@ -19,7 +19,7 @@ import {
   type CharsData,
   type Column,
   type Region,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),

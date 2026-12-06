@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Column } from '~~/shared/types.ts'
+import type { Column } from '#shared/types.ts'
 
 /**
  * Whose form is lit, for the line under a walking stack.

@@ -14,7 +14,7 @@ import { zhHK } from '../app/locales/zh-hk.ts'
 import { zhTW } from '../app/locales/zh-tw.ts'
 import { hanNumber } from '../app/utils/han-number.ts'
 import { formatList, formatNumber } from '../app/utils/locale-format.ts'
-import { SOURCES } from '../shared/sources.ts'
+import { SOURCES } from '#shared/sources.ts'
 
 function leaves(value: unknown, prefix = ''): Record<string, string> {
   if (typeof value === 'string') return { [prefix]: value }

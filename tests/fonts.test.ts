@@ -15,17 +15,17 @@ import { messages } from '../app/locales/all.ts'
 import { LOCALE_META, type Locale } from '../app/locales/index.ts'
 import { partitionSignature } from '../scripts/cmap.ts'
 import { DATA_DIR, FONT_DIR } from '../scripts/sources.ts'
-import { frequencyRankOf } from '../shared/frequency.ts'
-import { formsOf } from '../shared/links.ts'
-import { LIST_PAGE_SIZE } from '../shared/listings.ts'
+import { frequencyRankOf } from '#shared/frequency.ts'
+import { formsOf } from '#shared/links.ts'
+import { LIST_PAGE_SIZE } from '#shared/listings.ts'
 import {
   fontIndexOf,
   fontRegionOf,
   projectSignature,
   usesSupplementalFont,
   varietyOf,
-} from '../shared/row.ts'
-import { SOURCES } from '../shared/sources.ts'
+} from '#shared/row.ts'
+import { SOURCES } from '#shared/sources.ts'
 import {
   FREQUENCY_REGIONS,
   REGIONS,
@@ -33,7 +33,7 @@ import {
   type CharsData,
   type FrequencyRegion,
   type Style,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),

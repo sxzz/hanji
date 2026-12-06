@@ -1,4 +1,4 @@
-import type { Column } from '~~/shared/types.ts'
+import type { Column } from '#shared/types.ts'
 
 /**
  * Accent for a glyph group.

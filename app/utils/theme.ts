@@ -1,4 +1,4 @@
-import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '../../shared/brand.ts'
+import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '#shared/brand.ts'
 
 export const STYLE_KEY = 'hanji:style'
 export const COLOR_KEY = 'hanji:color'

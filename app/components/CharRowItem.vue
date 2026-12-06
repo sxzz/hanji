@@ -8,7 +8,7 @@ import {
 } from '~/composables/char-navigation.ts'
 import { injectChars } from '~/composables/chars.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
-import type { CharRow } from '~~/shared/types.ts'
+import type { CharRow } from '#shared/types.ts'
 
 const props = defineProps<{
   row: CharRow

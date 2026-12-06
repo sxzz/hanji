@@ -5,7 +5,7 @@ import {
   createOgRenderer,
   type OgRenderer,
 } from '../scripts/build-og-images.ts'
-import type { CharsData } from '../shared/types.ts'
+import type { CharsData } from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(

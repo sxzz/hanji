@@ -1,5 +1,5 @@
-import { STYLES, type Style } from '~~/shared/types.ts'
 import { STYLE_KEY } from '~/utils/theme.ts'
+import { STYLES, type Style } from '#shared/types.ts'
 
 /**
  * Typeface for the whole interface, remembered across visits.

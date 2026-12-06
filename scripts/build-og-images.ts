@@ -27,23 +27,23 @@ import satori, { type Font as SatoriFont } from 'satori'
 import { createElement, type JSXNode } from 'satori/jsx'
 import sharp from 'sharp'
 import subsetFont from 'subset-font'
-import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '../shared/brand.ts'
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '#shared/brand.ts'
 import {
   OVERPRINT_PLATE_SRGB,
   overprintOpacity,
   overprintPlateIndex,
-} from '../shared/overprint.ts'
+} from '#shared/overprint.ts'
 import {
   fontRegionOf,
   projectSignature,
   usesSupplementalFont,
-} from '../shared/row.ts'
+} from '#shared/row.ts'
 import {
   REGIONS,
   type CharRow,
   type CharsData,
   type Region,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 import { DATA_DIR, raw, ROOT } from './sources.ts'
 import type { Font } from 'fontkit'
 

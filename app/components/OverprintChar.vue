@@ -3,19 +3,19 @@ import {
   overprintColor,
   overprintCommonGroups,
   overprintOpacity,
-} from '~~/shared/overprint.ts'
+} from '#shared/overprint.ts'
 import {
   fontRegionOf,
   glyphSignature,
   projectSignature,
   signatureIndexOf,
-} from '~~/shared/row.ts'
+} from '#shared/row.ts'
 import {
   REGIONS,
   type CharRow,
   type Column,
   type Region,
-} from '~~/shared/types.ts'
+} from '#shared/types.ts'
 
 const props = withDefaults(
   defineProps<{

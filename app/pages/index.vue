@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HOME_OG_PATH } from '~~/shared/brand.ts'
 import { provideChars } from '~/composables/chars.ts'
+import { HOME_OG_PATH } from '#shared/brand.ts'
 
 const { t } = useT()
 provideChars()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ABOUT_OG_PATH } from '~~/shared/brand.ts'
-import { ISSUES_URL, REPO_URL } from '~~/shared/links.ts'
+import { ABOUT_OG_PATH } from '#shared/brand.ts'
+import { ISSUES_URL, REPO_URL } from '#shared/links.ts'
 
 const { t, number } = useT()
 const { buildInfo, datasetStats } = useAppConfig()

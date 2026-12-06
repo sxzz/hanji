@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { fontRegionOf, projectSignature, segmentsOf } from '~~/shared/row.ts'
-import { REGIONS, type CharRow } from '~~/shared/types.ts'
+import { fontRegionOf, projectSignature, segmentsOf } from '#shared/row.ts'
+import { REGIONS, type CharRow } from '#shared/types.ts'
 
 const props = withDefaults(
   defineProps<{

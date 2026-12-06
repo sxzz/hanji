@@ -6,7 +6,7 @@ import {
   OUTLINE_KEY,
   RESTORING_ATTRIBUTE,
 } from '../app/utils/preference-restore.ts'
-import { COLUMNS, DEFAULT_HIDDEN_COLUMNS, REGIONS } from '../shared/types.ts'
+import { COLUMNS, DEFAULT_HIDDEN_COLUMNS, REGIONS } from '#shared/types.ts'
 
 const RESTORE_TIMEOUT_MS = 4000
 

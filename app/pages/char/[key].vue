@@ -1,14 +1,4 @@
 <script setup lang="ts">
-import { charOgPath } from '~~/shared/brand.ts'
-import { dictGroups } from '~~/shared/links.ts'
-import {
-  fontRegionOf,
-  glyphSignature,
-  projectSignature,
-  signatureIndexOf,
-} from '~~/shared/row.ts'
-import { strokeDataRef } from '~~/shared/strokes.ts'
-import { REGIONS, type Column, type Region } from '~~/shared/types.ts'
 import { useCharDetail } from '~/composables/char-detail.ts'
 import {
   charPath,
@@ -21,6 +11,16 @@ import {
   type StrokeOrderChoice,
 } from '~/utils/animcjk.ts'
 import { listPlace } from '~/utils/list-place.ts'
+import { charOgPath } from '#shared/brand.ts'
+import { dictGroups } from '#shared/links.ts'
+import {
+  fontRegionOf,
+  glyphSignature,
+  projectSignature,
+  signatureIndexOf,
+} from '#shared/row.ts'
+import { strokeDataRef } from '#shared/strokes.ts'
+import { REGIONS, type Column, type Region } from '#shared/types.ts'
 
 // char-alias sends the regional forms -- /char/国, /char/著 -- to the row they
 // belong to, so only a character naming no row at all reaches the 404 below.

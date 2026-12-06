@@ -7,8 +7,8 @@ import {
   LIST_PAGE_SIZE,
   LIST_PAGE_SIZES,
   parseListPageSize,
-} from '../shared/listings.ts'
-import type { CharRow, CharsData } from '../shared/types.ts'
+} from '#shared/listings.ts'
+import type { CharRow, CharsData } from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),

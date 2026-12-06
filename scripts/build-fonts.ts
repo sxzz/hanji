@@ -36,17 +36,17 @@ import {
   LOCALES,
   type Locale,
 } from '../app/locales/index.ts'
-import { dictLinks, formsOf } from '../shared/links.ts'
-import { LIST_PAGE_SIZE } from '../shared/listings.ts'
-import { fontIndexOf, usesSupplementalFont } from '../shared/row.ts'
-import { SOURCES } from '../shared/sources.ts'
+import { dictLinks, formsOf } from '#shared/links.ts'
+import { LIST_PAGE_SIZE } from '#shared/listings.ts'
+import { fontIndexOf, usesSupplementalFont } from '#shared/row.ts'
+import { SOURCES } from '#shared/sources.ts'
 import {
   FREQUENCY_REGIONS,
   REGIONS,
   STYLES,
   type CharsData,
   type Style,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 import { DATA_DIR, FONT_DIR, NOTICES_DIR, raw, ROOT } from './sources.ts'
 import type { SubsetDone, SubsetJob } from './subset-worker.ts'
 

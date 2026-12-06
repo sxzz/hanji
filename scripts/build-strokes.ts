@@ -14,8 +14,8 @@ import {
   type PackedMedians,
   type PackedStrokeGroup,
   type PackedStrokeShard,
-} from '../shared/strokes.ts'
-import { COLUMNS, REGIONS, type CharRow, type Column } from '../shared/types.ts'
+} from '#shared/strokes.ts'
+import { COLUMNS, REGIONS, type CharRow, type Column } from '#shared/types.ts'
 import { NOTICES_DIR, raw, rawText, STROKE_DIR } from './sources.ts'
 
 const MODIFIED_AT = '2026-08-23'

@@ -4,6 +4,11 @@ import { existsSync, readFileSync } from 'node:fs'
 import { copyFile, mkdir } from 'node:fs/promises'
 import * as path from 'node:path'
 import process from 'node:process'
+import {
+  BRAND_DESCRIPTION,
+  THEME_COLOR_DARK,
+  THEME_COLOR_LIGHT,
+} from '#shared/brand.ts'
 import { LOCALES, messages } from './app/locales/all.ts'
 import {
   PWA_INSTALL_CAPTURE_SCRIPT,
@@ -11,12 +16,7 @@ import {
 } from './app/utils/pwa-install.ts'
 import { RESTORE_SCRIPT } from './app/utils/theme.ts'
 import { PREFERENCE_RESTORE_SCRIPT } from './scripts/preference-restore.ts'
-import {
-  BRAND_DESCRIPTION,
-  THEME_COLOR_DARK,
-  THEME_COLOR_LIGHT,
-} from './shared/brand.ts'
-import type { CharsData } from './shared/types.ts'
+import type { CharsData } from '#shared/types.ts'
 import type { NuxtConfig } from 'nuxt/schema'
 
 /**

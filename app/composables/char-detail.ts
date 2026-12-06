@@ -1,4 +1,4 @@
-import type { CharRow } from '~~/shared/types.ts'
+import type { CharRow } from '#shared/types.ts'
 
 export interface CharDetailPayload {
   row: CharRow

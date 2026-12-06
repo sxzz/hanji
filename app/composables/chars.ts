@@ -1,11 +1,16 @@
-import { frequencyRankOf } from '~~/shared/frequency.ts'
+import {
+  LOCALE_DICTIONARY_REGION,
+  LOCALE_FREQUENCY_REGION,
+} from '~/locales/index.ts'
+import { isUnicodeScalarValue } from '~/utils/unicode.ts'
+import { frequencyRankOf } from '#shared/frequency.ts'
 import {
   createListingMatcher,
   LIST_PAGE_SIZE,
   LIST_PAGE_SIZES,
   listingOptionsFor,
   parseListPageSize,
-} from '~~/shared/listings.ts'
+} from '#shared/listings.ts'
 import {
   applicablePatternChoices,
   DEFAULT_PATTERN_CHOICES,
@@ -14,21 +19,16 @@ import {
   serializePatternChoices,
   toggleExactPatternChoice,
   toggleVarietyChoice,
-} from '~~/shared/patterns.ts'
-import { plainReading } from '~~/shared/readings.ts'
-import { projectSignature, varietyOf } from '~~/shared/row.ts'
+} from '#shared/patterns.ts'
+import { plainReading } from '#shared/readings.ts'
+import { projectSignature, varietyOf } from '#shared/row.ts'
 import {
   FREQUENCY_REGIONS,
   REGIONS,
   type CharRow,
   type CharsData,
   type Region,
-} from '~~/shared/types.ts'
-import {
-  LOCALE_DICTIONARY_REGION,
-  LOCALE_FREQUENCY_REGION,
-} from '~/locales/index.ts'
-import { isUnicodeScalarValue } from '~/utils/unicode.ts'
+} from '#shared/types.ts'
 import { useColumnVisibility } from './prefs.ts'
 import {
   asList,

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-import type { Region } from '~~/shared/types.ts'
+import type { Region } from '#shared/types.ts'
 
 defineProps<{
   groupLabel: string

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { STYLES } from '~~/shared/types.ts'
 import { useStyle } from '~/composables/style.ts'
 import { FACE_MARKS, FACE_VIEW_BOX } from '~/generated/face-marks.ts'
+import { STYLES } from '#shared/types.ts'
 
 const { t } = useT()
 const style = useStyle()

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { listingOptionsFor } from '~~/shared/listings.ts'
-import { varietyChoice } from '~~/shared/patterns.ts'
-import { FREQUENCY_REGIONS, REGIONS } from '~~/shared/types.ts'
 import {
   injectChars,
   SORT_KEYS,
   type Dimension,
   type SortKey,
 } from '~/composables/chars.ts'
+import { listingOptionsFor } from '#shared/listings.ts'
+import { varietyChoice } from '#shared/patterns.ts'
+import { FREQUENCY_REGIONS, REGIONS } from '#shared/types.ts'
 
 const LATIN_LETTER = /^[a-z]/i
 

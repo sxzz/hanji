@@ -18,13 +18,13 @@ import {
   strokeShardId,
   type AnimCJKRegion,
   type PackedStrokeShard,
-} from '../shared/strokes.ts'
+} from '#shared/strokes.ts'
 import {
   COLUMNS,
   REGIONS,
   type CharRow,
   type CharsData,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 
 describe('stroke source parsing', () => {
   it('keeps selected AnimCJK outlines and flattens their medians', () => {

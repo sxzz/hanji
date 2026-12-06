@@ -13,8 +13,8 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
-import { fontIndexOf } from '../shared/row.ts'
-import { SOURCES } from '../shared/sources.ts'
+import { fontIndexOf } from '#shared/row.ts'
+import { SOURCES } from '#shared/sources.ts'
 import {
   STYLES,
   type CharRow,
@@ -25,7 +25,7 @@ import {
   type Stats,
   type Style,
   type UncertainRelation,
-} from '../shared/types.ts'
+} from '#shared/types.ts'
 import { buildStrokeData } from './build-strokes.ts'
 import { parseCMap, partitionSignature } from './cmap.ts'
 import {

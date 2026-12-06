@@ -1,8 +1,4 @@
-import {
-  REGIONS,
-  type FrequencyRegion,
-  type Region,
-} from '../../shared/types.ts'
+import { REGIONS, type FrequencyRegion, type Region } from '#shared/types.ts'
 import { zhCN } from './zh-cn.ts'
 
 /**

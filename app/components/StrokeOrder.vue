@@ -11,13 +11,13 @@ import {
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
 import { STROKE_SPEED_KEY } from '~/utils/preference-restore.ts'
 import { loadStrokeGroup, strokeDuration } from '~/utils/stroke-data.ts'
-import type { ComponentPublicInstance } from 'vue'
 import type {
   PackedStrokeGroup,
   StrokeAnimationData,
   StrokeAnimationPath,
-} from '~~/shared/strokes.ts'
-import type { Column, Region } from '~~/shared/types.ts'
+} from '#shared/strokes.ts'
+import type { Column, Region } from '#shared/types.ts'
+import type { ComponentPublicInstance } from 'vue'
 
 const VIEW_BOX_SEPARATOR = /[\s,]+/
 

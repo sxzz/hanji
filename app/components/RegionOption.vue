@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Region } from '~~/shared/types.ts'
+import type { Region } from '#shared/types.ts'
 
 type RegionOptionPart = {
   region?: Region

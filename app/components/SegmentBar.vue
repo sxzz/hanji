@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { segmentsOf } from '~~/shared/row.ts'
+import { segmentsOf } from '#shared/row.ts'
 
 const props = withDefaults(
   defineProps<{
