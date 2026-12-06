@@ -5,16 +5,10 @@ import RegionOption from '~/components/RegionOption.vue'
 import { useT } from '~/composables/i18n.ts'
 import { usePrefs } from '~/composables/prefs.ts'
 import { LOCALE_OLD_FORM_WIKIPEDIA } from '~/locales/index.ts'
+import { COLUMNS } from '#shared/types.ts'
 
 const { t, locale } = useT()
-const {
-  flagLabels,
-  outline,
-  COLUMNS,
-  columnShown,
-  columnLocked,
-  toggleColumn,
-} = usePrefs()
+const { flags, outline, shown, locked, toggleColumn } = usePrefs()
 
 const oldDescriptionId = useId()
 const oldFormWikipedia = computed(() => LOCALE_OLD_FORM_WIKIPEDIA[locale.value])
@@ -36,7 +30,7 @@ function toggleOldColumn() {
 
 /** Reader preferences, each labeled by `options.<key>` and `<key>Hint`. */
 const options = [
-  { key: 'flags', model: flagLabels },
+  { key: 'flags', model: flags },
   { key: 'outline', model: outline },
 ]
 
@@ -44,8 +38,8 @@ const open = ref(false)
 const root = ref<HTMLElement>()
 onClickOutside(root, () => (open.value = false))
 onKeyStroke('Escape', () => (open.value = false))
-watch(open, (shown) => {
-  if (!shown) oldHelp.value = false
+watch(open, (isOpen) => {
+  if (!isOpen) oldHelp.value = false
 })
 </script>
 
@@ -115,7 +109,7 @@ watch(open, (shown) => {
               >
                 <RegionOption
                   class="w-full"
-                  :active="columnShown('old')"
+                  :active="shown('old')"
                   :aria-describedby="oldDescriptionId"
                   :label="t('region.old.full')"
                   title=""
@@ -146,12 +140,12 @@ watch(open, (shown) => {
               <RegionOption
                 v-else
                 class="w-full"
-                :active="columnShown(column)"
-                :disabled="columnLocked(column)"
+                :active="shown(column)"
+                :disabled="locked(column)"
                 :label="t(`region.${column}.full`)"
                 :parts="[{ region: column }]"
                 :title="
-                  columnLocked(column)
+                  locked(column)
                     ? t('options.columnsLast')
                     : t(`region.${column}.full`)
                 "

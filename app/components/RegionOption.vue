@@ -27,7 +27,7 @@ const props = withDefaults(
 
 defineEmits<{ select: [] }>()
 
-const { flagsOn } = usePrefs()
+const { flags } = usePrefs()
 const iconOnly = computed(
   () => props.parts.length === 1 && !props.parts[0]?.suffix,
 )
@@ -59,7 +59,7 @@ const iconOnly = computed(
         :key="`${part.region ?? ''}:${part.suffix ?? ''}:${index}`"
         class="region-option-part"
       >
-        <RegionLabel v-if="part.region" :flag="flagsOn" :region="part.region" />
+        <RegionLabel v-if="part.region" :flag="flags" :region="part.region" />
         <span v-if="part.suffix" class="whitespace-nowrap">{{
           part.suffix
         }}</span>

@@ -22,7 +22,7 @@ const LATIN_LETTER = /^[a-z]/i
 
 const chars = injectChars()
 const { t, list, number, locale } = useT()
-const { flagsOn, visibleColumns, visibleRegions } = usePrefs()
+const { flags, columns: visibleColumns, regions: visibleRegions } = usePrefs()
 
 // Every label has to be computed, not built once: t() reads the active locale
 // and the reader can change it after the component is set up
@@ -184,7 +184,7 @@ const listingOptions = computed(() =>
       ariaLabel: entry.kind === 'old' ? title : `${title} ${label}`,
       parts:
         entry.kind === 'old'
-          ? flagsOn.value && oldFlagSuffix
+          ? flags.value && oldFlagSuffix
             ? [{ region: entry.region, suffix: oldFlagSuffix }]
             : [{ suffix: oldFull }]
           : [{ region: entry.region, suffix: label }],

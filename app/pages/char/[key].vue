@@ -46,7 +46,11 @@ definePageMeta({ middleware: 'char-alias' })
 
 const route = useRoute()
 const { t, list, number, locale } = useT()
-const { flagsOn, visibleColumns, visibleRegions } = usePrefs()
+const {
+  flags: flagsOn,
+  columns: visibleColumns,
+  regions: visibleRegions,
+} = usePrefs()
 
 const key = computed(() => String(route.params.key))
 const detail = await useCharDetail(key)

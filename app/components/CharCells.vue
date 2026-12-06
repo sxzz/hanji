@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useT } from '~/composables/i18n.ts'
-import { useColumnVisibility } from '~/composables/prefs.ts'
+import { usePrefs } from '~/composables/prefs.ts'
 import { COLUMN_LANG, groupColor } from '~/utils/glyph-group.ts'
 import { fontRegionOf, projectSignature, segmentsOf } from '#shared/row.ts'
 import { REGIONS, type CharRow } from '#shared/types.ts'
@@ -13,9 +13,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useT()
-// The lighter half of usePrefs: this renders once per row, so it stays off the
-// preferences that have nothing to say about which columns exist.
-const { regions, regionIndices, tracks, showOld } = useColumnVisibility()
+const { regions, regionIndices, tracks, showOld } = usePrefs()
 
 // Read over the columns on show: with Japan hidden, a row that ran
 // CN | JP | HK+TW has two runs, not three with a gap where Japan was.

@@ -35,7 +35,11 @@ const props = defineProps<{
 }>()
 
 const { list } = useT()
-const { outlineOn, visibleColumns, visibleRegions } = usePrefs()
+const {
+  outline: outlineOn,
+  columns: visibleColumns,
+  regions: visibleRegions,
+} = usePrefs()
 
 // Groups are numbered over every column on show, not just the drawn ones, so
 // colors line up with a table that shows them all.

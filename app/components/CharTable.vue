@@ -9,7 +9,7 @@ import { useScrollToTop } from '~/composables/scroll.ts'
 
 const chars = injectChars()
 const { t, number } = useT()
-const { flagsOn, visibleRegions, columnTracks } = usePrefs()
+const { flags, regions, tracks } = usePrefs()
 const scrollToTop = useScrollToTop()
 
 const list = ref<HTMLElement>()
@@ -20,9 +20,7 @@ const headerViewport = ref<HTMLElement>()
  * fixed allowance covers the overprint thumbnail, gaps and row padding; every
  * visible region then keeps a comfortable character column.
  */
-const tableMinWidth = computed(
-  () => `${visibleRegions.value.length * 4.5 + 8}rem`,
-)
+const tableMinWidth = computed(() => `${regions.value.length * 4.5 + 8}rem`)
 
 /** Keep the sticky header aligned with the horizontally moving data rows. */
 function syncHeader(event: Event) {
@@ -50,13 +48,13 @@ function turnTo(page: number) {
         :style="{ '--table-min-width': tableMinWidth }"
       >
         <span />
-        <div class="grid" :style="{ gridTemplateColumns: columnTracks }">
+        <div class="grid" :style="{ gridTemplateColumns: tracks }">
           <span
-            v-for="region in visibleRegions"
+            v-for="region in regions"
             :key="region"
             class="text-center eyebrow !text-$c-ink-soft"
             :title="t(`region.${region}.full`)"
-            ><RegionLabel :flag="flagsOn" :region="region"
+            ><RegionLabel :flag="flags" :region="region"
           /></span>
         </div>
       </div>

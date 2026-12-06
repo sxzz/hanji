@@ -41,7 +41,7 @@ import {
   type CharsData,
   type Region,
 } from '#shared/types.ts'
-import { useColumnVisibility } from './prefs.ts'
+import { usePrefs } from './prefs.ts'
 import {
   asList,
   asOneOf,
@@ -204,7 +204,7 @@ export const charDetailForKey = (key: string) => {
 export const HERO_ROW = rowsByKey.get(HERO_KEY)!
 
 export function useChars() {
-  const { columns: visibleColumns, regionIndices } = useColumnVisibility()
+  const { columns: visibleColumns, regionIndices } = usePrefs()
   const { locale } = useT()
   const defaultFrequencyRegion = computed(
     () => LOCALE_FREQUENCY_REGION[locale.value],

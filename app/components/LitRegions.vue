@@ -13,7 +13,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useT()
-const { flagsOn } = usePrefs()
+const { flags: flagsOn } = usePrefs()
 
 const marks = computed(() =>
   props.columns.map((column) => ({

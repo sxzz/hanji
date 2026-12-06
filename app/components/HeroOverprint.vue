@@ -33,7 +33,7 @@ import { REGIONS, type CharRow } from '#shared/types.ts'
 
 const chars = injectChars()
 const { t, list, locale } = useT()
-const { flagsOn, outlineOn, visibleRegions, regionIndices } = usePrefs()
+const { flags, outline, regions: visibleRegions, regionIndices } = usePrefs()
 const split = ref(false)
 
 /**
@@ -275,7 +275,7 @@ async function openFromField(event: KeyboardEvent) {
         <div
           class="hero-plane overprint"
           :class="{
-            outlined: outlineOn,
+            outlined: outline,
             fanned: cycle.hovering.value,
             scrubbing: cycle.scrubbing.value,
           }"
@@ -320,7 +320,7 @@ async function openFromField(event: KeyboardEvent) {
               >
             </Transition>
             <span class="hero-label eyebrow">
-              <RegionLabel :flag="flagsOn" :region="form.region" />
+              <RegionLabel :flag="flags" :region="form.region" />
             </span>
           </div>
         </div>
