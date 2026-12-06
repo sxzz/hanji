@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import CharRowItem from '~/components/CharRowItem.vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import { injectChars } from '~/composables/chars.ts'
 import { useT } from '~/composables/i18n.ts'
 import { usePrefs } from '~/composables/prefs.ts'
-import { useScrollToTop } from '~/composables/scroll.ts'
 import { LIST_PAGE_SIZES } from '#shared/listings.ts'
 
 const chars = injectChars()
 const { t, number } = useT()
 const { flags, regions, tracks } = usePrefs()
-const scrollToTop = useScrollToTop()
+const motion = usePreferredReducedMotion()
 
 const list = ref<HTMLElement>()
 const headerViewport = ref<HTMLElement>()
@@ -32,8 +32,11 @@ function syncHeader(event: Event) {
 }
 
 function turnTo(page: number) {
-  chars.page.value = Math.min(Math.max(1, page), chars.pageCount.value)
-  scrollToTop(list.value)
+  chars.page.value = page
+  // scroll-padding-top keeps the table clear of the sticky header
+  list.value?.scrollIntoView({
+    behavior: motion.value === 'reduce' ? 'instant' : 'smooth',
+  })
 }
 </script>
 
