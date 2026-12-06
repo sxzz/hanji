@@ -9,6 +9,7 @@ export const zhHK: typeof zhCN = {
       '漢智（Hanji）把同一個漢字並排與疊印，對照中國大陸、香港、台灣、日本和韓國的字形差異，並提供Unicode碼位、筆畫、字頻、讀音、字表收錄與筆順資訊。',
     charDescription:
       '對照「{char}」在中國大陸、香港、台灣、日本與韓國的字形、Unicode碼位、筆畫、字頻、讀音、字表收錄與筆順；各地寫法為：{forms}。',
+    charForm: '{region}「{char}」（{codePoint}）',
     charImageAlt: '{char}在中國大陸、香港、台灣和日本的字形疊印',
   },
   common: {

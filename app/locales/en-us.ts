@@ -9,6 +9,7 @@ export const enUS: typeof zhCN = {
       'Hanji compares the printed glyph forms of the same Han character across Mainland China, Hong Kong, Taiwan, Japan, and South Korea, with Unicode code points, stroke counts, frequency ranks, readings, character-list status, and stroke order.',
     charDescription:
       'Compare the glyphs, Unicode code points, stroke counts, frequency ranks, readings, character-list status, and stroke order for “{char}” across Mainland China, Hong Kong, Taiwan, Japan, and South Korea. Regional forms: {forms}.',
+    charForm: '{region} “{char}” ({codePoint})',
     charImageAlt:
       'Overprint of the Mainland Chinese, Hong Kong, Taiwanese, and Japanese glyphs for {char}',
   },

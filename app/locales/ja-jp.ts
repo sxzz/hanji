@@ -9,6 +9,7 @@ export const jaJP: typeof zhCN = {
       'Hanji（漢智）は、一つの漢字を並べて重ね、中国大陸・香港・台湾・日本・韓国の字形差を比較できるツールです。Unicodeコードポイント、画数、字頻、読み、字表への収録状況、筆順も確認できます。',
     charDescription:
       '「{char}」について、中国大陸・香港・台湾・日本・韓国の字形、Unicodeコードポイント、画数、字頻、読み、字表への収録状況、筆順を比較します。各地域の表記：{forms}。',
+    charForm: '{region}「{char}」（{codePoint}）',
     charImageAlt: '{char}の中国大陸・香港・台湾・日本における字形の重ね刷り',
   },
   common: {

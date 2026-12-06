@@ -8,7 +8,8 @@ export const koKR: typeof zhCN = {
     description:
       'Hanji(漢智)는 한 글자를 나란히 놓고 겹쳐 중국 대륙·홍콩·대만·일본·한국의 자형 차이를 비교하는 도구입니다. Unicode 코드 포인트, 획수, 글자 빈도, 독음, 자표 수록 여부와 필순도 확인할 수 있습니다.',
     charDescription:
-      '「{char}」의 중국 대륙·홍콩·대만·일본·한국 자형, Unicode 코드 포인트, 획수, 글자 빈도, 독음, 자표 수록 여부와 필순을 비교합니다. 지역별 표기: {forms}.',
+      '“{char}”의 중국 대륙·홍콩·대만·일본·한국 자형, Unicode 코드 포인트, 획수, 글자 빈도, 독음, 자표 수록 여부와 필순을 비교합니다. 지역별 표기: {forms}.',
+    charForm: '{region} “{char}”({codePoint})',
     charImageAlt: '{char}의 중국 대륙·홍콩·대만·일본 자형 겹침 인쇄',
   },
   common: {

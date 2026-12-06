@@ -359,13 +359,13 @@ const morph = computed(() =>
 const seoDescription = computed(() => {
   const here = row.value!
   const forms = list(
-    REGIONS.map((region, index) => {
-      const char = here.chars[index]!
-      const name = t(`region.${region}.full`)
-      return locale.value === 'en-US'
-        ? `${name} “${char}” (${formatCodePoint(char)})`
-        : `${name}「${char}」（${formatCodePoint(char)}）`
-    }),
+    REGIONS.map((region, index) =>
+      t('meta.charForm', {
+        region: t(`region.${region}.full`),
+        char: here.chars[index]!,
+        codePoint: formatCodePoint(here.chars[index]!),
+      }),
+    ),
   )
   return t('meta.charDescription', { char: key.value, forms })
 })

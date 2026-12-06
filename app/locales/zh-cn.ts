@@ -8,6 +8,7 @@ export const zhCN = {
     description: BRAND_DESCRIPTION,
     charDescription:
       '对照「{char}」在中国大陆、香港、台湾、日本与韩国的字形、Unicode码点、笔画、字频、读音、字表收录与笔顺；各地写法为：{forms}。',
+    charForm: '{region}「{char}」（{codePoint}）',
     charImageAlt: '{char}在中国大陆、香港、台湾和日本的字形叠印',
   },
   common: {
