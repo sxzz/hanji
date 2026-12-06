@@ -1,23 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import HanjiMark from '~/components/HanjiMark.vue'
-import { useT } from '~/composables/i18n.ts'
+import { useBrandName, useT } from '~/composables/i18n.ts'
 
 const { t } = useT()
-const hasDistinctEnglishName = computed(
-  () => t('meta.title') !== t('meta.name'),
-)
+const brandName = useBrandName()
 </script>
 
 <template>
   <span class="inline-flex items-center gap-2.5">
     <HanjiMark class="size-8 md:size-9" />
-    <span class="sr-only xs:hidden">
-      {{ t('meta.title')
-      }}<template v-if="hasDistinctEnglishName">
-        · {{ t('meta.name') }}</template
-      >
-    </span>
+    <span class="sr-only xs:hidden">{{ brandName }}</span>
     <span class="hidden flex-col justify-center leading-none xs:flex">
       <span
         class="whitespace-nowrap text-[0.9375rem] font-medium tracking-wide"
@@ -25,7 +17,7 @@ const hasDistinctEnglishName = computed(
         {{ t('meta.title') }}
       </span>
       <span
-        v-if="hasDistinctEnglishName"
+        v-if="t('meta.name') !== t('meta.title')"
         class="mt-1 whitespace-nowrap text-[0.6875rem] text-mute tracking-[0.16em]"
       >
         {{ t('meta.name') }}

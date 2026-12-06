@@ -1,5 +1,5 @@
 import { useLocalStorage } from '@vueuse/core'
-import { onMounted, reactive, readonly, ref } from 'vue'
+import { computed, onMounted, reactive, readonly, ref } from 'vue'
 import {
   DEFAULT_LOCALE,
   LOADERS,
@@ -60,6 +60,16 @@ export function useT() {
     new Intl.NumberFormat(locale.value).format(value)
 
   return { t, list, number, locale }
+}
+
+/** The site name, with the English name only when it differs: 汉智 Hanji. */
+export function useBrandName() {
+  const { t } = useT()
+  return computed(() =>
+    t('meta.title') === t('meta.name')
+      ? t('meta.title')
+      : `${t('meta.title')} ${t('meta.name')}`,
+  )
 }
 
 /**

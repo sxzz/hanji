@@ -190,7 +190,7 @@ watch(
       @contextmenu="handleContextMenu"
       @keydown="handleTriggerKeydown"
     >
-      <h1 class="flex"><HanjiLogo /></h1>
+      <HanjiLogo />
     </NuxtLink>
 
     <Transition name="pop">
