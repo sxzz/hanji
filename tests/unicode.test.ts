@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUnicodeScalarValue } from '../app/utils/unicode.ts'
+import { firstHan, isUnicodeScalarValue } from '../app/utils/unicode.ts'
 
 describe('Unicode scalar values', () => {
   it.each([0, 0xd7ff, 0xe000, 0x10ffff])('accepts U+%s', (codePoint) => {
@@ -12,4 +12,19 @@ describe('Unicode scalar values', () => {
       expect(isUnicodeScalarValue(codePoint)).toBe(false)
     },
   )
+})
+
+describe('first Han character', () => {
+  it.each([
+    ['国', '国'],
+    ['國家', '國'],
+    ['  中文\n', '中'],
+    ['abc 字 def', '字'],
+    ['𠀀𠀁', '𠀀'],
+    ['かな', undefined],
+    ['zhong', undefined],
+    ['', undefined],
+  ])('reads %j as %s', (text, char) => {
+    expect(firstHan(text)).toBe(char)
+  })
 })

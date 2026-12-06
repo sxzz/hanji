@@ -20,6 +20,7 @@ import { useT } from '~/composables/i18n.ts'
 import { useOverprintCycle } from '~/composables/overprint.ts'
 import { usePrefs } from '~/composables/prefs.ts'
 import { hanNumber } from '~/utils/han-number.ts'
+import { firstHan } from '~/utils/unicode.ts'
 import { useState } from '#app'
 import { ClientOnly, NuxtLink } from '#components'
 import {
@@ -34,9 +35,6 @@ const chars = injectChars()
 const { t, list, locale } = useT()
 const { flagsOn, outlineOn, visibleRegions, regionIndices } = usePrefs()
 const split = ref(false)
-
-const HAN = /\p{Script=Han}/u
-const firstHan = (text: string) => [...text].find((char) => HAN.test(char))
 
 /**
  * The character being compared is typed onto the stack itself. There is no
@@ -329,7 +327,8 @@ async function openFromField(event: KeyboardEvent) {
 
         <!--
           Invisible, and deaf to the pointer: the stack above takes the clicks
-          and hands the focus down.
+          and hands the focus down. Touch screens are the exception once it
+          has focus (see .hero-input).
         -->
         <input
           ref="field"
@@ -609,6 +608,14 @@ async function openFromField(event: KeyboardEvent) {
   outline: none;
   pointer-events: none;
   text-align: center;
+}
+
+/* A phone only offers Paste for a press that lands on the field itself, so a
+   focused field takes the touch; dragging the layers waits until it closes. */
+@media (pointer: coarse) {
+  .hero-well.editing .hero-input {
+    pointer-events: auto;
+  }
 }
 
 /* Selecting the character is invisible, since the character itself is: what
