@@ -13,7 +13,6 @@ const TITLES = byLocale((meta) => meta.title)
 
 export const pwa = {
   registerType: 'autoUpdate',
-  minify: false,
   maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
   additionalManifestEntries: [
     { url: '/data/chars.json', revision: CHARS_REVISION },
