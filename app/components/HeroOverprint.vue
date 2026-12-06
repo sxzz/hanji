@@ -361,7 +361,6 @@ async function openFromField(event: KeyboardEvent) {
         <LitRegions
           v-if="litRegions.length"
           :columns="litRegions"
-          :group="cycle.lit.value!"
           :color="plateColor(cycle.lit.value!)"
         />
         <template v-else-if="missing">{{

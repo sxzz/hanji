@@ -3,28 +3,18 @@ import { computed } from 'vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import { useT } from '~/composables/i18n.ts'
 import { usePrefs } from '~/composables/prefs.ts'
-import { groupColor } from '~/utils/glyph-group.ts'
 import type { Column } from '#shared/types.ts'
 
-/**
- * Whose form is lit, for the line under a walking stack.
- *
- * The walk shows one form at a time without saying whose it is, which is the
- * one thing a reader watching it wants to know. Set in that form's own accent,
- * so the name and the shape it belongs to are read as one thing.
- */
+/** Names the columns writing the form a walking stack has lit. */
 const props = defineProps<{
-  /** Columns sharing the lit form, in display order. */
   columns: readonly Column[]
-  group: number
-  /** Match a stack whose row rotates the overprint palette. */
-  color?: string
+  /** The lit layer's color, so name and shape read as one. */
+  color: string
 }>()
 
 const { t } = useT()
 const { flagsOn } = usePrefs()
 
-/** The kyujitai is Japan's, and says which of Japan's two it is. */
 const marks = computed(() =>
   props.columns.map((column) => ({
     column,
@@ -35,10 +25,7 @@ const marks = computed(() =>
 </script>
 
 <template>
-  <span
-    class="lit-regions eyebrow"
-    :style="{ color: color ?? groupColor(group) }"
-  >
+  <span class="lit-regions eyebrow" :style="{ color }">
     <span v-for="mark in marks" :key="mark.column" class="lit-region">
       <RegionLabel v-if="mark.region" :flag="flagsOn" :region="mark.region" />
       <template v-if="mark.old">{{ mark.old }}</template>
@@ -47,7 +34,6 @@ const marks = computed(() =>
 </template>
 
 <style scoped>
-/* Spaced so 中 港 reads as two places rather than as one word. */
 .lit-regions {
   display: inline-flex;
   align-items: center;

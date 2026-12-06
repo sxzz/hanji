@@ -12,6 +12,12 @@ import {
   type MaybeRefOrGetter,
   type Ref,
 } from 'vue'
+import {
+  overprintColor,
+  overprintCommonGroups,
+  overprintOpacity,
+} from '#shared/overprint.ts'
+import type { CharRow, Column } from '#shared/types.ts'
 
 /**
  * How long each form holds while the pointer rests on a stack. Long enough to
@@ -228,4 +234,49 @@ export function useOverprintCycle(
       },
     },
   }
+}
+
+export interface OverprintPlatesOptions {
+  row: MaybeRefOrGetter<CharRow>
+  /** Columns the glyph groups are numbered over. */
+  columns: MaybeRefOrGetter<readonly Column[]>
+  /** Columns actually drawn, when narrower than `columns`. */
+  drawn?: MaybeRefOrGetter<readonly Column[]>
+  /** The distinct groups drawn, one plate each. */
+  groups: MaybeRefOrGetter<readonly number[]>
+  /** Regions whose listed forms are favored while the stack is at rest. */
+  commonRegions: MaybeRefOrGetter<readonly string[]>
+  resting: MaybeRefOrGetter<boolean>
+}
+
+/** Ink, opacity and emphasis for the plates of one stack. */
+export function useOverprintPlates(options: OverprintPlatesOptions) {
+  const {
+    row,
+    columns,
+    drawn = columns,
+    groups,
+    commonRegions,
+    resting,
+  } = options
+  // A uniform character has nothing to tell apart and stays in plain ink
+  const uniform = computed(() => toValue(groups).length === 1)
+
+  const opacity = computed(() =>
+    uniform.value ? 1 : overprintOpacity(toValue(row), toValue(drawn)),
+  )
+  const colorOf = (group: number) =>
+    uniform.value ? 'var(--c-ink)' : overprintColor(group)
+
+  const commonGroups = computed(() => {
+    if (!toValue(resting)) return new Set<number>()
+    const common = overprintCommonGroups(
+      toValue(row),
+      toValue(columns),
+      toValue(commonRegions),
+    )
+    return new Set(toValue(groups).filter((group) => common.has(group)))
+  })
+
+  return { opacity, colorOf, commonGroups }
 }

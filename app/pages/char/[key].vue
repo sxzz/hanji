@@ -373,7 +373,6 @@ usePageSeo({
           :size="150"
           :morph="morph"
           :focus-group="hoveredGroup"
-          morph-whole
           with-old
           scrub
         />

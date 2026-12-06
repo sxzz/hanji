@@ -62,7 +62,6 @@ async function open(event: MouseEvent) {
             ? morphName(row.key)
             : undefined
         "
-        morph-whole
       />
     </div>
 
