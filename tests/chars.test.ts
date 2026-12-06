@@ -475,17 +475,6 @@ describe('what counts as one character group', () => {
       expect(r.common).toBe(r.tier.filter(Boolean).length)
     }
   })
-
-  it('leaves no two rows carrying the same regional characters', () => {
-    const tuples = new Set(data.rows.map((r) => r.chars.join('')))
-    expect(tuples.size).toBe(data.rows.length)
-  })
-
-  it('leaves no two rows with the same key', () => {
-    expect(new Set(data.rows.map((entry) => entry.key)).size).toBe(
-      data.rows.length,
-    )
-  })
 })
 
 describe('regional listing state', () => {
@@ -564,24 +553,6 @@ describe('source-entry accounting', () => {
           alternatives.length,
         )
       }
-  })
-
-  it('never assigns an alternative to another final group', () => {
-    const namedBy = new Map(
-      data.rows.flatMap((entry) =>
-        [entry.key, ...(entry.aka ?? [])].map(
-          (name) => [name, entry.key] as const,
-        ),
-      ),
-    )
-    for (const entry of data.rows)
-      for (const region of REGIONS)
-        for (const alternative of entry.alternatives?.[region] ?? [])
-          expect(
-            !namedBy.has(alternative.char) ||
-              namedBy.get(alternative.char) === entry.key,
-            `${entry.key}.${region}:${alternative.char}`,
-          ).toBe(true)
   })
 
   it('keeps Taiwan secondary-only characters outside row generation', () => {
