@@ -189,16 +189,6 @@ function turnTo(page: number) {
 .char-table-scroll {
   scrollbar-color: var(--c-rule) transparent;
   scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-
-.char-table-scroll::-webkit-scrollbar {
-  height: 0.375rem;
-}
-
-.char-table-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: var(--c-rule);
 }
 
 @media (min-width: 640px) {

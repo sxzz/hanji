@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { useT } from '~/composables/i18n.ts'
-import { SOURCES, type Source } from '#shared/sources.ts'
+import { SOURCES } from '#shared/sources.ts'
 
 withDefaults(defineProps<{ detailed?: boolean }>(), { detailed: false })
 
 const { t, locale } = useT()
-const localize = (
-  fallback: string,
-  translations?: Source['localizedName'],
-): string => translations?.[locale.value] ?? fallback
 </script>
 
 <template>
@@ -42,7 +38,7 @@ const localize = (
               target="_blank"
               rel="noreferrer"
               class="focus-ring rule-link"
-              >{{ localize(source.name, source.localizedName) }}</a
+              >{{ source.localizedName?.[locale] ?? source.name }}</a
             >
             <p
               v-if="detailed && source.note"
@@ -57,7 +53,7 @@ const localize = (
               target="_blank"
               rel="noreferrer"
               class="focus-ring underline decoration-transparent underline-offset-4 hover:decoration-current"
-              >{{ localize(source.license, source.localizedLicense) }}</a
+              >{{ source.localizedLicense?.[locale] ?? source.license }}</a
             >
           </td>
         </tr>
