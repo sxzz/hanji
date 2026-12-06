@@ -10,12 +10,13 @@
  * Every common character is listed, including the ~40% written identically
  * everywhere. Difference is a facet to filter on, not the entry condition.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
 import { fontIndexOf, oldFontIndexOf } from '#shared/row.ts'
 import { SOURCES } from '#shared/sources.ts'
 import {
+  REGIONS,
   STYLES,
   type CharRow,
   type Column,
@@ -27,8 +28,8 @@ import {
   type UncertainRelation,
 } from '#shared/types.ts'
 import { buildStrokeData } from './build-strokes.ts'
-import { parseCMap, partitionSignature } from './cmap.ts'
 import { loadCharLists, type Listing } from './charlists.ts'
+import { parseCMap, partitionSignature } from './cmap.ts'
 import {
   DATA_DIR,
   loadUnihan,
@@ -57,15 +58,13 @@ const [st, ts, twVariants, hkVariants, jpShinjitai] = await Promise.all([
   dict('JPShinjitaiCharacters'),
 ])
 
-const CMAP_REGION = ['CN', 'HK', 'TW', 'JP', 'KR'] as const
-const REGION_IDS = ['cn', 'hk', 'tw', 'jp', 'kr'] as const
-const JP_INDEX = REGION_IDS.indexOf('jp')
-const KR_INDEX = REGION_IDS.indexOf('kr')
+const JP_INDEX = REGIONS.indexOf('jp')
+const KR_INDEX = REGIONS.indexOf('kr')
 
 const loadCMaps = (style: 'sans' | 'serif') =>
   Promise.all(
-    CMAP_REGION.map(async (r) =>
-      parseCMap(await rawText(`cmap/${style}-${r}.txt`)),
+    REGIONS.map(async (region) =>
+      parseCMap(await rawText(`cmap/${style}-${region.toUpperCase()}.txt`)),
     ),
   )
 
@@ -376,16 +375,12 @@ const convertedCandidates = (key: string): RegionalTuple<string[]> => [
   choices(key, standardToKr.get(key)),
 ]
 
-const candidatesByRow = new WeakMap<CharRow, RegionalTuple<string[]>>()
+const candidatesByRow = new Map<CharRow, RegionalTuple<string[]>>()
 
 function buildRow(
   key: string,
   chars: RegionalTuple<string>,
-  aka?: string[],
-  candidates: RegionalTuple<string[]> = chars.map((char) => [
-    char,
-  ]) as RegionalTuple<string[]>,
-  alternatives?: CharRow['alternatives'],
+  { aka, alternatives }: Pick<CharRow, 'aka' | 'alternatives'> = {},
 ): CharRow {
   const codePoints = chars.map((c) => c.codePointAt(0)) as RegionalTuple<number>
   const sansCids = codePoints.map((cp, i) => sansCMaps[i]!.get(cp))
@@ -411,7 +406,7 @@ function buildRow(
     hasOld ? [...serifCids, oldSerif] : serifCids,
     hasOld ? [...codePoints, oldPoint] : codePoints,
   )
-  const glyph = signature.slice(0, REGION_IDS.length)
+  const glyph = signature.slice(0, REGIONS.length)
   const cp = partitionSignature(codePoints)
 
   const listings = chars.map((char, region) => listingOf(region, char))
@@ -442,7 +437,7 @@ function buildRow(
       ? {
           old: {
             char: oldChar,
-            glyph: Number(signature[REGION_IDS.length]),
+            glyph: Number(signature[REGIONS.length]),
             strokes: unihanStrokeFallback(oldChar, JP_INDEX),
             ...(jpFrequency.has(oldChar)
               ? { freq: jpFrequency.get(oldChar) }
@@ -468,7 +463,7 @@ function buildRow(
   for (const style of STYLES) {
     const maps = mapsByStyle[style]
     const columns: Column[] = []
-    for (const [region, id] of REGION_IDS.entries()) {
+    for (const [region, id] of REGIONS.entries()) {
       const font = fontIndexOf(row, region)
       if (!maps[font]!.has(codePoints[region]!)) columns.push(id)
     }
@@ -483,16 +478,14 @@ function buildRow(
   if (Object.keys(supplementalFont).length > 0)
     row.supplementalFont = supplementalFont
 
-  candidatesByRow.set(row, candidates)
   return row
 }
 
 for (const key of keys) {
   const candidates = convertedCandidates(key)
-  const chars = candidates.map(
-    (forms) => forms[0] ?? key,
-  ) as RegionalTuple<string>
-  const row = buildRow(key, chars, undefined, candidates)
+  const chars = candidates.map((forms) => forms[0]!) as RegionalTuple<string>
+  const row = buildRow(key, chars)
+  candidatesByRow.set(row, candidates)
   rows.push(row)
   if (++done % 1000 === 0) console.error(`  ${done}/${keys.size}`)
 }
@@ -508,10 +501,10 @@ const pendingUncertain: PendingUncertain[] = []
 const rootsByRow = new WeakMap<CharRow, string[]>()
 
 const listedRegions = (char: string) =>
-  REGION_IDS.filter((_, region) => listingOf(region, char) !== undefined).length
+  REGIONS.filter((_, region) => listingOf(region, char) !== undefined).length
 
 /** How many of the first `regions` regions' row-generating lists cover it. */
-const rowListedRegions = (char: string, regions: number = REGION_IDS.length) =>
+const rowListedRegions = (char: string, regions: number = REGIONS.length) =>
   rowCovers.slice(0, regions).filter((covers) => covers.has(char)).length
 
 /** Prefer a group name; use a proven-safe displayed form only as a fallback. */
@@ -541,8 +534,7 @@ function chooseKey(
           ? eligible
           : names
   const keyChars = baseEligible.length > 0 ? baseChars : chars
-  const scoredRegions =
-    baseEligible.length > 0 ? JP_INDEX + 1 : REGION_IDS.length
+  const scoredRegions = baseEligible.length > 0 ? JP_INDEX + 1 : REGIONS.length
   return candidates.toSorted(
     (a, b) =>
       keyChars.filter((char) => char === b).length -
@@ -606,15 +598,8 @@ function fold(all: CharRow[]): CharRow[] {
   for (const [groupRoot, group] of groups) {
     const names = [...new Set(group.flatMap((r) => [r.key, ...(r.aka ?? [])]))]
     /** All OpenCC candidates survive until the regional form is selected. */
-    const regionalCandidates = CMAP_REGION.map((_, region) => [
-      ...new Set(
-        group.flatMap(
-          (row) =>
-            (candidatesByRow.get(row)?.[region] ?? [
-              row.chars[region]!,
-            ]) as string[],
-        ),
-      ),
+    const regionalCandidates = REGIONS.map((_, region) => [
+      ...new Set(group.flatMap((row) => candidatesByRow.get(row)![region])),
     ]) as RegionalTuple<string[]>
 
     const ownersOf = (char: string): Set<string> => {
@@ -635,7 +620,7 @@ function fold(all: CharRow[]): CharRow[] {
     const safeForms = [
       ...new Set([...names, ...regionalCandidates.flat()]),
     ].filter(belongsOnlyHere)
-    const support = REGION_IDS.filter((_, region) =>
+    const support = REGIONS.filter((_, region) =>
       safeForms.some((char) => listingOf(region, char) !== undefined),
     ).length
 
@@ -657,7 +642,7 @@ function fold(all: CharRow[]): CharRow[] {
               from: groupRoot,
               to: other,
               char,
-              region: REGION_IDS[region]!,
+              region: REGIONS[region]!,
             })
         return false
       }),
@@ -676,7 +661,7 @@ function fold(all: CharRow[]): CharRow[] {
      * columns. They ended up showing a form no region writes, with a listing
      * level of zero to match.
      */
-    const chars = CMAP_REGION.map((_, region) => {
+    const chars = REGIONS.map((_, region) => {
       const produced = allowed[region]!
       return (
         // This region's explicit mapping, when its own table enters it
@@ -692,7 +677,7 @@ function fold(all: CharRow[]): CharRow[] {
     }) as RegionalTuple<string>
 
     const alternatives: NonNullable<CharRow['alternatives']> = {}
-    for (const [region, id] of REGION_IDS.entries()) {
+    for (const [region, id] of REGIONS.entries()) {
       const selected = chars[region]!
       const candidates = [
         ...new Set([...regionalCandidates[region]!, ...safeForms]),
@@ -717,7 +702,7 @@ function fold(all: CharRow[]): CharRow[] {
     )
     const aka = names.filter((name) => name !== key)
 
-    const folded = buildRow(key!, chars, aka, regionalCandidates, alternatives)
+    const folded = buildRow(key, chars, { aka, alternatives })
     rootsByRow.set(folded, [groupRoot])
     out.push(folded)
   }
@@ -736,19 +721,23 @@ rows = fold(rows).filter((row) => row.common > 0)
  * than disappearing; font coverage is recorded separately by buildRow and
  * never changes the codepoint selected here.
  */
-const accountsFor = (region: number, char: string) =>
-  rows.some(
-    (row) =>
-      row.chars[region] === char ||
-      row.alternatives?.[REGION_IDS[region]!]?.some(
-        (entry) => entry.char === char,
-      ),
-  )
+const accounted = REGIONS.map(
+  (region, index) =>
+    new Set(
+      rows.flatMap((row) => [
+        row.chars[index],
+        ...(row.alternatives?.[region] ?? []).map((entry) => entry.char),
+      ]),
+    ),
+)
 for (const [region, source] of rowEntries.entries())
   for (const char of source) {
-    if (accountsFor(region, char)) continue
-    const chars = REGION_IDS.map(() => char) as RegionalTuple<string>
-    const fallback = buildRow(char, chars)
+    if (accounted[region]!.has(char)) continue
+    const fallback = buildRow(
+      char,
+      REGIONS.map(() => char) as RegionalTuple<string>,
+    )
+    for (const set of accounted) set.add(char)
     rootsByRow.set(fallback, [rootName(char)])
     rows.push(fallback)
   }
@@ -767,7 +756,7 @@ for (const [region, source] of rowEntries.entries())
     if (rest.length === 0) return first!
     const group = [first!, ...rest]
     const alternatives: NonNullable<CharRow['alternatives']> = {}
-    for (const [region, id] of REGION_IDS.entries()) {
+    for (const [region, id] of REGIONS.entries()) {
       const selected = first!.chars[region]!
       const listed = new Map<string, ListedAlternative>()
       for (const row of group)
@@ -789,14 +778,10 @@ for (const [region, source] of rowEntries.entries())
       ...new Set(group.flatMap((row) => [row.key, ...(row.aka ?? [])])),
     ]
     const key = chooseKey(names, first!.chars)
-    const merged = buildRow(
-      key,
-      first!.chars,
-      names.filter((name) => name !== key),
-      undefined,
+    const merged = buildRow(key, first!.chars, {
+      aka: names.filter((name) => name !== key),
       alternatives,
-    )
-    if (!merged) throw new Error(`cannot render merged row ${key}`)
+    })
     rootsByRow.set(merged, [
       ...new Set(group.flatMap((row) => rootsByRow.get(row) ?? [])),
     ])
@@ -837,9 +822,7 @@ for (const [region, source] of rowEntries.entries())
     row.uncertain = [...relations.values()]
       .map((relation) => ({
         ...relation,
-        regions: REGION_IDS.filter((region) =>
-          relation.regions.includes(region),
-        ),
+        regions: REGIONS.filter((region) => relation.regions.includes(region)),
       }))
       .toSorted(
         (a, b) =>
@@ -866,7 +849,7 @@ for (const [region, source] of rowEntries.entries())
     for (const name of [row.key, ...(row.aka ?? [])])
       if (!namedBy.has(name)) namedBy.set(name, row.key)
   for (const row of rows)
-    for (const region of REGION_IDS)
+    for (const region of REGIONS)
       for (const alternative of row.alternatives?.[region] ?? [])
         if (
           namedBy.has(alternative.char) &&
@@ -898,8 +881,6 @@ await Promise.all([
   mkdir(DATA_DIR, { recursive: true }),
   mkdir(NOTICES_DIR, { recursive: true }),
 ])
-// Older builds emitted this redundant runtime copy of shared/sources.ts.
-await rm(join(DATA_DIR, 'sources.json'), { force: true })
 await writeFile(
   join(DATA_DIR, 'chars.json'),
   `${JSON.stringify({ stats, rows })}\n`,
