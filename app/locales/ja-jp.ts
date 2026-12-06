@@ -123,6 +123,7 @@ export const jaJP: typeof zhCN = {
     desc: '降順',
   },
   table: {
+    skip: '一覧へスキップ',
     scroll: '漢字表。左右にスクロールできます',
     old: '旧',
     empty:

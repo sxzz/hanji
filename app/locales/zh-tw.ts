@@ -120,6 +120,7 @@ export const zhTW: typeof zhCN = {
     desc: '倒序',
   },
   table: {
+    skip: '跳到字表',
     scroll: '字表，可左右捲動',
     old: '舊',
     empty: '沒有符合條件的字。放寬筆畫範圍，或換一個差異模式。',

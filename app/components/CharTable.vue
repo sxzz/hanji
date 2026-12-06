@@ -41,7 +41,12 @@ function turnTo(page: number) {
 </script>
 
 <template>
-  <div ref="list" class="border border-rule rounded-lg bg-paper">
+  <div
+    id="chars"
+    ref="list"
+    tabindex="-1"
+    class="border border-rule rounded-lg bg-paper outline-none"
+  >
     <div
       ref="headerViewport"
       class="sticky top-[var(--nav-h)] z-10 overflow-hidden rounded-t-lg bg-paper"

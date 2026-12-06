@@ -123,6 +123,7 @@ export const koKR: typeof zhCN = {
     desc: '내림차순',
   },
   table: {
+    skip: '표로 건너뛰기',
     scroll: '한자표, 좌우로 스크롤 가능',
     old: '구',
     empty:

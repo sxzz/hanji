@@ -126,6 +126,7 @@ export const enUS: typeof zhCN = {
     desc: 'Descending',
   },
   table: {
+    skip: 'Skip to the table',
     scroll: 'Character list; scroll horizontally',
     old: 'Old',
     empty:

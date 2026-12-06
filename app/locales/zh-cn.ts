@@ -120,6 +120,7 @@ export const zhCN = {
     desc: '倒序',
   },
   table: {
+    skip: '跳到字表',
     scroll: '字表，可左右滚动',
     old: '旧',
     empty: '没有符合条件的字。放宽笔画范围，或换一个差异模式。',

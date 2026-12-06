@@ -6,9 +6,16 @@ import PwaInstallPrompt from '~/components/PwaInstallPrompt.vue'
 import StyleToggle from '~/components/StyleToggle.vue'
 import ThemeToggle from '~/components/ThemeToggle.vue'
 import { useT } from '~/composables/i18n.ts'
+import { useRoute } from '#app'
 import { ClientOnly, NuxtLink } from '#components'
 
 const { t } = useT()
+const route = useRoute()
+
+// The filters put dozens of tab stops before the table
+function skipToTable() {
+  document.querySelector<HTMLElement>('#chars')?.focus()
+}
 </script>
 
 <template>
@@ -19,6 +26,13 @@ const { t } = useT()
     padded so --nav-h can be relied on by everything sticky underneath.
   -->
   <header class="sticky top-0 z-40 bg-paper">
+    <a
+      v-if="route.name === 'index'"
+      href="#chars"
+      class="skip-link focus-ring"
+      @click.prevent="skipToTable"
+      >{{ t('table.skip') }}</a
+    >
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <!-- Positioned for the options panel, which drops to the full width of
            this row on a narrow screen. -->
@@ -68,3 +82,22 @@ const { t } = useT()
     </div>
   </header>
 </template>
+
+<style scoped>
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--c-rule);
+  border-radius: 6px;
+  background: var(--c-paper);
+  font-size: 0.875rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+</style>
