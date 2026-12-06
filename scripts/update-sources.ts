@@ -1,330 +1,175 @@
-import { Buffer } from 'node:buffer'
-import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import process from 'node:process'
 import {
   ASSET_URLS,
-  RAW_DIR,
+  fetchSource,
+  parseSourceLock,
+  sha256,
   SOURCE_LOCK_PATH,
-  sourceFetchOptions,
+  writeRaw,
   type LockedAsset,
   type SourceLock,
 } from './sources.ts'
 
 const GITHUB_RAW =
-  /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/
-const GITHUB_ARCHIVE =
-  /^https:\/\/codeload\.github\.com\/([^/]+)\/([^/]+)\/zip\/refs\/heads\/(.+)$/
+  /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\/(.+)$/
 const GITHUB_LATEST_RELEASE =
-  /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/latest\/download\/(.+)$/
-const GITHUB_VERSIONED_RELEASE =
-  /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/download\/([^/]+)\/(.+)$/
+  /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/latest\/download\/([^/]+)$/
 const UNICODE_LATEST = 'https://www.unicode.org/Public/UCD/latest/ucd/'
-const UNICODE_README = 'https://www.unicode.org/Public/UCD/latest/ReadMe.txt'
 
-interface GitHubRef {
-  repo: string
-  ref: string
+export interface Resolver {
+  revision: (repo: string, ref: string) => Promise<string>
+  latestRelease: (repo: string, asset: string) => Promise<string>
+  unicodeVersion: () => Promise<string>
 }
 
-interface GitHubReleaseAssetRef {
-  repo: string
-  asset: string
-}
-
-interface GitHubRelease {
-  tag: string
-  assets: Map<string, string>
-}
-
-interface ResolvedGitHubReleaseAsset extends GitHubReleaseAssetRef {
-  tag: string
-  url: string
-}
-
-const githubRef = (url: string): GitHubRef | undefined => {
+export async function pinUrl(url: string, resolver: Resolver): Promise<string> {
   const raw = GITHUB_RAW.exec(url)
-  if (raw) return { repo: `${raw[1]}/${raw[2]}`, ref: raw[3]! }
-  const archive = GITHUB_ARCHIVE.exec(url)
-  return archive
-    ? { repo: `${archive[1]}/${archive[2]}`, ref: archive[3]! }
-    : undefined
+  if (raw) {
+    const [, repo, ref, path] = raw
+    return `https://raw.githubusercontent.com/${repo}/${await resolver.revision(repo!, ref!)}/${path}`
+  }
+  const release = GITHUB_LATEST_RELEASE.exec(url)
+  if (release) return resolver.latestRelease(release[1]!, release[2]!)
+  if (url.startsWith(UNICODE_LATEST))
+    return url.replace(
+      UNICODE_LATEST,
+      `https://www.unicode.org/Public/${await resolver.unicodeVersion()}/ucd/`,
+    )
+  return url
 }
 
-const githubReleaseAsset = (url: string): GitHubReleaseAssetRef | undefined => {
-  const match = GITHUB_LATEST_RELEASE.exec(url)
-  return match
-    ? { repo: `${match[1]}/${match[2]}`, asset: match[3]! }
-    : undefined
+// Every UCD data file names its own version in a generated first line; the
+// prose ReadMe has been reworded between releases.
+export function parseUnicodeVersion(blocks: string): string {
+  const match = /^# Blocks-(\d+\.\d+\.\d+)\.txt\s*$/m.exec(blocks)
+  if (!match) throw new Error('cannot parse Unicode version from Blocks.txt')
+  return match[1]!
 }
 
-const githubHeaders = (): Record<string, string> => {
+/**
+ * Same bytes keep their old entry, so the lock only changes when content
+ * does, not whenever an upstream repository gets an unrelated commit.
+ */
+export function nextAsset(
+  previous: LockedAsset | undefined,
+  next: LockedAsset,
+): LockedAsset {
+  return previous?.sha256 === next.sha256 && previous.size === next.size
+    ? previous
+    : next
+}
+
+function networkResolver(): Resolver {
+  const memo = new Map<string, Promise<string>>()
+  const once = (key: string, resolve: () => Promise<string>) => {
+    if (!memo.has(key)) memo.set(key, resolve())
+    return memo.get(key)!
+  }
   const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
+    Accept: 'application/vnd.github.sha',
     'User-Agent': 'hanji-source-lock',
   }
   if (process.env.GITHUB_TOKEN)
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  return headers
-}
 
-async function githubRevision(source: GitHubRef): Promise<string> {
-  const res = await fetch(
-    `https://api.github.com/repos/${source.repo}/git/ref/heads/${encodeURIComponent(source.ref)}`,
-    { headers: githubHeaders() },
-  )
-  if (!res.ok)
-    throw new Error(
-      `cannot resolve ${source.repo}@${source.ref}: ${res.status}`,
-    )
-  const json = (await res.json()) as {
-    object?: { sha?: unknown; type?: unknown }
-  }
-  if (
-    json.object?.type !== 'commit' ||
-    typeof json.object.sha !== 'string' ||
-    !/^[a-f\d]{40}$/.test(json.object.sha)
-  )
-    throw new Error(`invalid revision for ${source.repo}@${source.ref}`)
-  return json.object.sha
-}
-
-async function githubLatestReleaseAsset(
-  source: GitHubReleaseAssetRef,
-): Promise<ResolvedGitHubReleaseAsset> {
-  const latest = `https://github.com/${source.repo}/releases/latest/download/${source.asset}`
-  // GitHub resolves this stable URL to the matching versioned release asset.
-  // Stop at the first redirect so the expiring storage URL is never locked.
-  const res = await fetch(latest, { method: 'HEAD', redirect: 'manual' })
-  const location = res.headers.get('location')
-  if (res.status < 300 || res.status >= 400 || !location)
-    throw new Error(
-      `cannot resolve latest release asset ${source.repo}/${source.asset}: ${res.status}`,
-    )
-
-  const url = new URL(location, latest).href
-  const match = GITHUB_VERSIONED_RELEASE.exec(url)
-  if (
-    !match ||
-    `${match[1]}/${match[2]}` !== source.repo ||
-    decodeURIComponent(match[4]!) !== source.asset
-  )
-    throw new Error(
-      `invalid latest release redirect for ${source.repo}/${source.asset}: ${url}`,
-    )
   return {
-    ...source,
-    tag: decodeURIComponent(match[3]!),
-    url,
+    revision: (repo, ref) =>
+      once(`${repo}@${ref}`, async () => {
+        const res = await fetch(
+          `https://api.github.com/repos/${repo}/commits/${encodeURIComponent(ref)}`,
+          { headers },
+        )
+        const sha = (await res.text()).trim()
+        if (!res.ok || !/^[a-f\d]{40}$/.test(sha))
+          throw new Error(`cannot resolve ${repo}@${ref}: ${res.status}`)
+        return sha
+      }),
+    latestRelease: (repo, asset) =>
+      once(`${repo}/${asset}`, async () => {
+        // The first redirect names the release tag; following it would end at
+        // an expiring storage URL.
+        const res = await fetch(
+          `https://github.com/${repo}/releases/latest/download/${asset}`,
+          { method: 'HEAD', redirect: 'manual' },
+        )
+        const location = res.headers.get('location') ?? ''
+        if (
+          !location.startsWith(
+            `https://github.com/${repo}/releases/download/`,
+          ) ||
+          !location.endsWith(`/${asset}`)
+        )
+          throw new Error(
+            `cannot resolve latest ${repo}/${asset}: ${res.status} ${location}`,
+          )
+        return location
+      }),
+    unicodeVersion: () =>
+      once('unicode', async () =>
+        parseUnicodeVersion(
+          (await fetchSource(`${UNICODE_LATEST}Blocks.txt`)).toString('utf8'),
+        ),
+      ),
   }
 }
 
-async function unicodeVersion(): Promise<string> {
-  const res = await fetch(UNICODE_README)
-  if (!res.ok) throw new Error(`cannot resolve latest Unicode: ${res.status}`)
-  const match = /\bfor version (\d+\.\d+\.\d+) of the\s+Unicode\b/i.exec(
-    await res.text(),
+async function main(): Promise<void> {
+  const before = existsSync(SOURCE_LOCK_PATH)
+    ? readFileSync(SOURCE_LOCK_PATH, 'utf8')
+    : undefined
+  const previous: SourceLock = before ? parseSourceLock(before) : {}
+
+  process.stderr.write('Resolving source versions...\n')
+  const resolver = networkResolver()
+  const queue = await Promise.all(
+    Object.entries(ASSET_URLS).map(async ([name, url]) => {
+      const pinned = await pinUrl(url, resolver)
+      // A URL that pinning left alone can change in place, so recheck it.
+      const recheck = pinned === url || previous[name]?.url !== pinned
+      return { name, pinned, recheck }
+    }),
   )
-  if (!match) throw new Error('cannot parse latest Unicode version')
-  return match[1]!
-}
 
-function pinnedUrl(
-  url: string,
-  revisions: ReadonlyMap<string, string>,
-  releases: ReadonlyMap<string, GitHubRelease>,
-  unicode: string,
-): string {
-  const match = GITHUB_RAW.exec(url)
-  if (match) {
-    const key = `${match[1]}/${match[2]}@${match[3]}`
-    const revision = revisions.get(key)
-    if (!revision) throw new Error(`unresolved GitHub source: ${key}`)
-    return `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${revision}/${match[4]}`
-  }
-  const archive = GITHUB_ARCHIVE.exec(url)
-  if (archive) {
-    const key = `${archive[1]}/${archive[2]}@${archive[3]}`
-    const revision = revisions.get(key)
-    if (!revision) throw new Error(`unresolved GitHub source: ${key}`)
-    return `https://codeload.github.com/${archive[1]}/${archive[2]}/zip/${revision}`
-  }
-  const releaseAsset = githubReleaseAsset(url)
-  if (releaseAsset) {
-    const resolved = releases
-      .get(releaseAsset.repo)
-      ?.assets.get(releaseAsset.asset)
-    if (!resolved)
-      throw new Error(
-        `latest release of ${releaseAsset.repo} has no ${releaseAsset.asset}`,
+  process.stderr.write('Checking changed sources...\n')
+  const assets = new Map<string, LockedAsset>()
+  const worker = async () => {
+    for (let item; (item = queue.shift());) {
+      const { name, pinned, recheck } = item
+      if (!recheck) {
+        assets.set(name, previous[name]!)
+        continue
+      }
+      process.stderr.write(`  ↓ ${name}\n`)
+      const data = await fetchSource(pinned)
+      await writeRaw(name, data)
+      assets.set(
+        name,
+        nextAsset(previous[name], {
+          url: pinned,
+          sha256: sha256(data),
+          size: data.byteLength,
+        }),
       )
-    return resolved
+    }
   }
-  if (url.startsWith(UNICODE_LATEST))
-    return url.replace(
-      UNICODE_LATEST,
-      `https://www.unicode.org/Public/${unicode}/ucd/`,
-    )
-  if (/^https:\/\//.test(url)) return url
-  throw new Error(`invalid source URL: ${url}`)
-}
+  await Promise.all(Array.from({ length: 4 }, worker))
 
-function isLockedAsset(asset: LockedAsset | undefined): asset is LockedAsset {
-  if (!asset) return false
-  const { size } = asset
-  return (
-    /^https:\/\//.test(asset.url) &&
-    /^[a-f\d]{64}$/.test(asset.sha256) &&
-    Number.isSafeInteger(size) &&
-    size >= 0
+  const lock: SourceLock = Object.fromEntries(
+    Object.keys(ASSET_URLS).map((name) => [name, assets.get(name)!]),
   )
-}
-
-async function existingLock(): Promise<SourceLock | undefined> {
-  if (!existsSync(SOURCE_LOCK_PATH)) return undefined
-  const lock = JSON.parse(
-    await readFile(SOURCE_LOCK_PATH, 'utf8'),
-  ) as SourceLock
-  if (lock.version !== 1 || !lock.assets || !lock.revisions)
-    throw new Error(`invalid source lock: ${SOURCE_LOCK_PATH}`)
-  return lock
-}
-
-function sameRecord(
-  left: Readonly<Record<string, string>>,
-  right: Readonly<Record<string, string>>,
-): boolean {
-  const keys = Object.keys(left)
-  return (
-    keys.length === Object.keys(right).length &&
-    keys.every((key) => left[key] === right[key])
-  )
-}
-
-async function download(name: string, url: string): Promise<LockedAsset> {
-  process.stderr.write(`  ↓ ${name}\n`)
-  const res = await fetch(url, sourceFetchOptions(url))
-  if (!res.ok) throw new Error(`download failed: ${res.status} ${url}`)
-  const data = Buffer.from(await res.arrayBuffer())
-  await mkdir(dirname(join(RAW_DIR, name)), { recursive: true })
-  await writeFile(join(RAW_DIR, name), data)
-  return {
-    url,
-    sha256: createHash('sha256').update(data).digest('hex'),
-    size: data.byteLength,
+  const after = `${JSON.stringify(lock, null, 2)}\n`
+  if (after === before) {
+    process.stderr.write('Sources unchanged; skipping data build.\n')
+    return
   }
-}
-
-const refs = new Map<string, GitHubRef>()
-const releaseAssets = new Map<string, GitHubReleaseAssetRef>()
-for (const url of Object.values(ASSET_URLS)) {
-  const source = githubRef(url)
-  if (source) refs.set(`${source.repo}@${source.ref}`, source)
-  const release = githubReleaseAsset(url)
-  if (release)
-    releaseAssets.set(`${release.repo}\u{0}${release.asset}`, release)
-}
-
-process.stderr.write('Resolving source versions...\n')
-const [resolvedRefs, resolvedReleases, unicode, previous] = await Promise.all([
-  Promise.all(
-    [...refs].map(
-      async ([key, source]) => [key, await githubRevision(source)] as const,
-    ),
-  ),
-  Promise.all([...releaseAssets.values()].map(githubLatestReleaseAsset)),
-  unicodeVersion(),
-  existingLock(),
-])
-const revisions = new Map(resolvedRefs)
-const releases = new Map<string, GitHubRelease>()
-for (const resolved of resolvedReleases) {
-  const release = releases.get(resolved.repo)
-  if (release && release.tag !== resolved.tag)
-    throw new Error(
-      `latest release assets for ${resolved.repo} resolved to different tags`,
-    )
-  const current = release ?? { tag: resolved.tag, assets: new Map() }
-  current.assets.set(resolved.asset, resolved.url)
-  releases.set(resolved.repo, current)
-}
-const revisionRecord = {
-  ...Object.fromEntries(
-    [...revisions].map(([key, revision]) => [`github:${key}`, revision]),
-  ),
-  ...Object.fromEntries(
-    [...releases].map(([repo, release]) => [
-      `github-release:${repo}`,
-      release.tag,
-    ]),
-  ),
-  'unicode:ucd': unicode,
-}
-const entries = Object.entries(ASSET_URLS).map(([name, sourceUrl]) => ({
-  name,
-  url: pinnedUrl(sourceUrl, revisions, releases, unicode),
-  // Direct institutional downloads and release assets can change without a
-  // new revision in their URL. Recheck their bytes on an explicit source
-  // update; ordinary builds remain locked to the recorded SHA-256 and fail
-  // rather than accepting a silent change.
-  refresh: !githubRef(sourceUrl) && !sourceUrl.startsWith(UNICODE_LATEST),
-}))
-const assets: (readonly [string, LockedAsset])[] = []
-let next = 0
-
-process.stderr.write('Checking changed pinned sources...\n')
-const worker = async () => {
-  while (next < entries.length) {
-    const index = next++
-    const { name, url, refresh } = entries[index]!
-    const locked = previous?.assets[name]
-    assets[index] = [
-      name,
-      !refresh && locked?.url === url && isLockedAsset(locked)
-        ? locked
-        : await download(name, url),
-    ]
-  }
-}
-await Promise.all(Array.from({ length: 4 }, worker))
-
-const assetRecord = Object.fromEntries(assets)
-const current = Boolean(
-  previous &&
-  sameRecord(previous.revisions, revisionRecord) &&
-  Object.keys(previous.assets).length === entries.length &&
-  entries.every(({ name }) => {
-    const before = previous.assets[name]
-    const after = assetRecord[name]
-    if (!before || !after) return false
-    return (
-      before.url === after.url &&
-      before.sha256 === after.sha256 &&
-      before.size === after.size
-    )
-  }),
-)
-
-if (current) {
+  await writeFile(SOURCE_LOCK_PATH, after)
   process.stderr.write(
-    'Source versions and direct assets unchanged; skipping data build.\n',
+    'Lockfile updated. Building data from locked sources...\n',
   )
-} else {
-  const lock: SourceLock = {
-    version: 1,
-    revisions: revisionRecord,
-    assets: assetRecord,
-  }
-  await mkdir(dirname(SOURCE_LOCK_PATH), { recursive: true })
-  await writeFile(SOURCE_LOCK_PATH, `${JSON.stringify(lock, null, 2)}\n`)
-
-  const total = assets.reduce((sum, [, asset]) => sum + asset.size, 0)
-  process.stderr.write(
-    `Locked ${assets.length} assets (${(total / 1024 / 1024).toFixed(1)} MB).\n`,
-  )
-  process.stderr.write('Building data from locked sources...\n')
   await import('./build-data.ts')
   await import('./build-fonts.ts')
 }
+
+if (import.meta.main) await main()

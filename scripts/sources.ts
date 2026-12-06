@@ -1,6 +1,3 @@
-/**
- * External data source downloads, cache management, and parsing.
- */
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -62,11 +59,8 @@ const noto = (style: 'Sans' | 'Serif', region: string) =>
 const latestGitHubRelease = (repo: string, file: string) =>
   `https://github.com/${repo}/releases/latest/download/${file}`
 
-/**
- * Cache path -> moving upstream URL. `pnpm update:sources` resolves these refs
- * to immutable versions and writes their checksums to SOURCE_LOCK_PATH. Builds
- * only download the pinned URLs from that lockfile.
- */
+// Moving upstream URLs. Builds only download the pinned, checksummed copies in
+// SOURCE_LOCK_PATH, which `pnpm update:sources` refreshes.
 export const ASSET_URLS: Record<string, string> = {
   'charlist/cn-1.txt': charList('《通用规范汉字表》（2013年）一级字.txt'),
   'charlist/cn-2.txt': charList('《通用规范汉字表》（2013年）二级字.txt'),
@@ -151,9 +145,8 @@ export const ASSET_URLS: Record<string, string> = {
     'LICENSE.md',
   ),
 
-  // Latin, digits and punctuation for the interface, plus the tone marks the
-  // readings carry. Cut from faces designed for Latin rather than from the
-  // CJK families, whose Latin is a compromise.
+  // Interface Latin and reading tone marks, cut from Latin-first faces because
+  // the CJK families' Latin is a compromise.
   'font/NotoSans-VF.ttf': gh(
     'notofonts/notofonts.github.io',
     'main',
@@ -178,53 +171,60 @@ export interface LockedAsset {
   size: number
 }
 
-export interface SourceLock {
-  version: 1
-  revisions: Record<string, string>
-  assets: Record<string, LockedAsset>
+export type SourceLock = Record<string, LockedAsset>
+
+export function parseSourceLock(text: string): SourceLock {
+  const lock = JSON.parse(text) as SourceLock
+  for (const [name, asset] of Object.entries(lock)) {
+    if (
+      !/^https:\/\//.test(asset?.url) ||
+      !/^[a-f\d]{64}$/.test(asset.sha256) ||
+      !Number.isSafeInteger(asset.size)
+    )
+      throw new Error(`invalid locked source: ${name}`)
+  }
+  return lock
 }
 
 let loadedSourceLock: SourceLock | undefined
 
-export function sourceLock(): SourceLock {
-  if (loadedSourceLock) return loadedSourceLock
-  const lock = JSON.parse(readFileSync(SOURCE_LOCK_PATH, 'utf8')) as SourceLock
-  if (lock.version !== 1 || !lock.assets || !lock.revisions)
-    throw new Error(`invalid source lock: ${SOURCE_LOCK_PATH}`)
-  loadedSourceLock = lock
-  return lock
-}
+export const sourceLock = (): SourceLock =>
+  (loadedSourceLock ??= parseSourceLock(readFileSync(SOURCE_LOCK_PATH, 'utf8')))
 
 export const sha256 = (data: Uint8Array): string =>
   createHash('sha256').update(data).digest('hex')
 
-/** Some institutional download endpoints reject anonymous script clients. */
-export function sourceFetchOptions(url: string): RequestInit {
+export async function fetchSource(url: string): Promise<Buffer> {
   const headers: Record<string, string> = {
     'User-Agent': 'Hanji data pipeline (+https://github.com/sxzz/hanji)',
   }
+  // NAER rejects requests without a referer, and reports the uncompressed size
+  // for gzip bodies, which strict HTTP clients reject as truncated.
   if (new URL(url).hostname === 'teric.naer.edu.tw') {
     headers.Referer =
       'https://teric.naer.edu.tw/wSite/ct?ctNode=645&mp=teric_b&xItem=2068770'
-    // This endpoint reports the uncompressed XLSX size even when gzip is
-    // negotiated, so strict HTTP clients reject the otherwise complete body.
     headers['Accept-Encoding'] = 'identity'
   }
-  return { headers }
+  const res = await fetch(url, { headers })
+  if (!res.ok) throw new Error(`download failed: ${res.status} ${url}`)
+  return Buffer.from(await res.arrayBuffer())
+}
+
+export async function writeRaw(name: string, data: Uint8Array): Promise<void> {
+  const path = join(RAW_DIR, name)
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, data)
 }
 
 function lockedAsset(name: string): LockedAsset {
   if (!ASSET_URLS[name]) throw new Error(`unregistered source: ${name}`)
-  const asset = sourceLock().assets[name]
+  const asset = sourceLock()[name]
   if (!asset) throw new Error(`source missing from lockfile: ${name}`)
-  if (!/^https:\/\//.test(asset.url) || !/^[a-f\d]{64}$/.test(asset.sha256))
-    throw new Error(`invalid locked source: ${name}`)
   return asset
 }
 
-function matchesLock(data: Buffer, asset: LockedAsset): boolean {
-  return data.byteLength === asset.size && sha256(data) === asset.sha256
-}
+const matchesLock = (data: Buffer, asset: LockedAsset): boolean =>
+  data.byteLength === asset.size && sha256(data) === asset.sha256
 
 let rawCachePrepared: Promise<void> | undefined
 
@@ -241,22 +241,6 @@ async function prepareRawCache(): Promise<void> {
   }
 }
 
-async function downloadLocked(
-  name: string,
-  path: string,
-  asset: LockedAsset,
-): Promise<Buffer> {
-  const res = await fetch(asset.url, sourceFetchOptions(asset.url))
-  if (!res.ok) throw new Error(`download failed: ${res.status} ${asset.url}`)
-  const data = Buffer.from(await res.arrayBuffer())
-  if (!matchesLock(data, asset))
-    throw new Error(`checksum mismatch for locked source: ${name}`)
-  await mkdir(dirname(path), { recursive: true })
-  await writeFile(path, data)
-  return data
-}
-
-/** Read a verified pinned source from the cache, downloading when necessary. */
 export async function raw(name: string): Promise<Buffer> {
   rawCachePrepared ??= prepareRawCache()
   await rawCachePrepared
@@ -269,23 +253,19 @@ export async function raw(name: string): Promise<Buffer> {
   } else {
     process.stderr.write(`  ↓ ${name}\n`)
   }
-  return downloadLocked(name, path, asset)
+  const data = await fetchSource(asset.url)
+  if (!matchesLock(data, asset))
+    throw new Error(`checksum mismatch for locked source: ${name}`)
+  await writeRaw(name, data)
+  return data
 }
 
 export async function rawText(name: string): Promise<string> {
   return (await raw(name)).toString('utf8')
 }
 
-/**
- * One character per line, `#` starts a comment.
- *
- * The lists are not uniformly formatted. Besides a bare character there are:
- *   台〔臺〕  丟〔丢〕   HK 常用字字形表: primary followed by variants
- *   𠮟﹝叱﹞  塡﹝填﹞   JP 常用漢字表: listed form plus accepted alternative
- *   堔※                TW 次常用國字表 marker
- * Bracketed variants count as common characters in that region too, so every
- * Han character on the line goes into the set.
- */
+// Lines may carry bracketed variants (HK 台〔臺〕, JP 𠮟﹝叱﹞) or markers (TW 堔※);
+// the variants are common in that region too, so every Han character counts.
 const HAN = /\p{Script=Han}/gu
 
 export function parseCharList(text: string): string[] {
@@ -297,17 +277,10 @@ export function parseCharList(text: string): string[] {
   return chars
 }
 
-/** Variant glosses: 別﹝别﹞ in the Hong Kong table, 剝﹝剥﹞ in the Japanese one. */
 const GLOSSED_VARIANT = /〔[^〕]*〕|﹝[^﹞]*﹞/g
 
-/**
- * Only the entries a list carries in its own right.
- *
- * The Hong Kong table glosses variants in 〔〕 and the Japanese one supplements
- * alternate glyph forms in ﹝﹞. Those are one character written another way,
- * not a second entry, so anything asking whether a list treats two characters
- * as distinct has to read past them.
- */
+// Bracketed glosses are the same character written another way, not a second
+// entry, so they must not make a list look like it separates two characters.
 export function parsePrimaryCharList(text: string): string[] {
   return parseCharList(text.replaceAll(GLOSSED_VARIANT, ''))
 }
@@ -374,10 +347,8 @@ const UNIHAN_FIELDS = new Set([
   // Unihan offers them; see strokesOf in build-data.ts for how they combine.
   'kAlternateTotalStrokes',
   'kRSAdobe_Japan1_6',
-  // kMandarin deliberately carries only the most frequent reading, so 重 comes
-  // back as zhòng alone. The dictionary fields keep every reading a polyphone
-  // has; kTGHZ2013 is the 2013 standard, the same family as the mainland
-  // character list, with the 1983 one as fallback.
+  // kMandarin has only the most frequent reading (重 is zhòng alone); the 2013
+  // and 1983 dictionaries keep every reading of a polyphone.
   'kTGHZ2013',
   'kXHC1983',
   'kMandarin',
@@ -416,11 +387,8 @@ function hangulPronunciations(value: string): string[] {
 
 const KATAKANA = /^[\u{30A0}-\u{30FF}]/u
 
-/**
- * kAlternateTotalStrokes lists only the IRG sources whose count differs from
- * kTotalStrokes: `12:JK` means Japan and Korea write it in twelve strokes.
- * A lone `-` means every source agrees with kTotalStrokes.
- */
+// Only sources that differ from kTotalStrokes are listed: `12:JK` means Japan
+// and Korea count twelve; a lone `-` means every source agrees.
 function alternateStrokes(value: string): Record<string, number> | undefined {
   const out: Record<string, number> = {}
   for (const entry of value.trim().split(' ')) {
@@ -432,14 +400,8 @@ function alternateStrokes(value: string): Record<string, number> | undefined {
   return Object.keys(out).length > 0 ? out : undefined
 }
 
-/**
- * kRSAdobe_Japan1_6 analyzes the glyph Adobe-Japan1-6 holds for the codepoint:
- * `C+3237+37.3.5` is CID 3237 filed under radical 37, the radical drawn in 3
- * strokes and 5 more besides, so eight in total. A codepoint often carries
- * several entries -- the same glyph filed under a second radical, or a `V`
- * variant form the codepoint does not directly encode -- so only the `C`
- * entries count, and they have to agree before the number means anything.
- */
+// `C+3237+37.3.5`: CID 3237, radical 37 in 3 strokes plus 5 more. `V` entries
+// are unencoded variants, so only `C` entries count, and only if they agree.
 const ADOBE_ENTRY = /^C\+\d{1,5}\+\d{1,3}\.(\d{1,2})\.(\d{1,2})$/
 
 function adobeJapanStrokes(value: string): number | undefined {
@@ -518,8 +480,6 @@ export async function loadUnihan(): Promise<Map<number, UnihanEntry>> {
     }
   }
 
-  // Prefer the 2013 standard, then the 1983 dictionary, then the single
-  // most-frequent reading
   for (const [cp, byField] of mandarin) {
     const readings = byField.kTGHZ2013 ?? byField.kXHC1983 ?? byField.kMandarin
     if (readings?.length) (out.get(cp)!.readings ??= {}).mandarin = readings
@@ -527,14 +487,12 @@ export async function loadUnihan(): Promise<Map<number, UnihanEntry>> {
   return out
 }
 
-/** hanziDB.csv -> character -> frequency rank. */
 export function parseFrequency(text: string): Map<string, number> {
   const map = new Map<string, number>()
   const lines = text.split('\n').slice(1)
   for (const line of lines) {
     if (!line.trim()) continue
-    // Only the first two columns matter, and definition contains commas and
-    // quotes, so the line cannot simply be split
+    // Only the first two columns matter; later ones contain commas and quotes.
     const first = line.indexOf(',')
     const second = line.indexOf(',', first + 1)
     const rank = Number(line.slice(0, first))
@@ -624,7 +582,6 @@ export function rankCharacterCounts(
   return out
 }
 
-/** A CSV count table -> Han character -> normalized frequency rank. */
 export function parseCountFrequencyCsv(
   text: string,
   charColumn: number,
@@ -664,13 +621,8 @@ const xmlAttribute = (tag: string, name: string): string | undefined =>
     new RegExp(String.raw`(?:^|\s)${name}="([^"]*)"`).exec(tag)?.[1] ?? '',
   ) || undefined
 
-/**
- * NAER's workbook -> Han character -> normalized frequency rank.
- *
- * The workbook contains ten sheets. The combined 2023 corpus sheet is found
- * by name rather than position, then its character and count columns are read
- * from the underlying OOXML so the data build needs no spreadsheet runtime.
- */
+// The combined 2023 corpus is one of ten sheets, found by name rather than
+// position; reading the OOXML directly avoids a spreadsheet dependency.
 export function parseTaiwanFrequency(data: Uint8Array): Map<string, number> {
   const zip = unzipSync(data)
   const decoder = new TextDecoder()
