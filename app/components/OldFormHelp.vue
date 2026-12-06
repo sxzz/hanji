@@ -1,200 +1,125 @@
 <script setup lang="ts">
 import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-  watch,
-} from 'vue'
+  onClickOutside,
+  onKeyStroke,
+  useElementBounding,
+  useElementHover,
+  useMediaQuery,
+  useWindowSize,
+} from '@vueuse/core'
+import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { useT } from '~/composables/i18n.ts'
 import { LOCALE_OLD_FORM_WIKIPEDIA } from '~/locales/index.ts'
 
+defineSlots<{ default?: (props: { describedby: string }) => unknown }>()
+
 const { t, locale } = useT()
-const trigger = ref<HTMLButtonElement>()
-const card = ref<HTMLElement>()
-const link = ref<HTMLAnchorElement>()
 const descriptionId = useId()
-const cardId = useId()
+const root = useTemplateRef<HTMLElement>('root')
+const card = useTemplateRef<HTMLElement>('card')
 
-const open = ref(false)
-const below = ref(false)
-const left = ref(0)
-const top = ref(0)
-const width = ref(230)
-let triggerHovered = false
-let cardHovered = false
-let closeTimer: ReturnType<typeof setTimeout> | undefined
+// Hover only counts for a real pointer: touch browsers emulate mouseenter on
+// tap, and iOS swallows the click when that reveals content.
+const canHover = useMediaQuery('(hover: hover)')
+const hovered = useElementHover(root, { delayLeave: 120 })
+const focused = ref(false)
+const pinned = ref(false)
+const dismissed = ref(false)
 
-const wikipedia = computed(() => LOCALE_OLD_FORM_WIKIPEDIA[locale.value])
+const open = computed(
+  () =>
+    !dismissed.value &&
+    ((canHover.value && hovered.value) || focused.value || pinned.value),
+)
 
-function clearCloseTimer() {
-  if (closeTimer !== undefined) clearTimeout(closeTimer)
-  closeTimer = undefined
+watch([hovered, focused], ([hover, focus]) => {
+  if (!hover && !focus) {
+    pinned.value = false
+    dismissed.value = false
+  }
+})
+// relatedTarget, because a focus-within check between focusout and focusin
+// would hide the card while focus is moving into it.
+function leaveFocus(event: FocusEvent) {
+  focused.value = !!root.value?.contains(event.relatedTarget as Node | null)
 }
+onClickOutside(root, () => (pinned.value = false))
+onKeyStroke('Escape', () => {
+  if (open.value) dismissed.value = true
+})
 
-function updatePosition() {
-  if (!trigger.value) return
-  const triggerRect = trigger.value.getBoundingClientRect()
-  const cardHeight = card.value?.getBoundingClientRect().height ?? 88
-  const viewportGap = 8
-  const nextWidth = Math.min(230, window.innerWidth - viewportGap * 2)
+watch(
+  open,
+  (shown) => {
+    if (shown) card.value?.showPopover()
+    else card.value?.hidePopover()
+  },
+  { flush: 'post' },
+)
 
-  width.value = nextWidth
-  left.value = Math.min(
-    Math.max(
-      triggerRect.left + triggerRect.width / 2 - nextWidth / 2,
-      viewportGap,
-    ),
-    window.innerWidth - nextWidth - viewportGap,
+const GAP = 8
+const WIDTH = 230
+const anchor = useElementBounding(root)
+const cardBox = useElementBounding(card)
+const viewport = useWindowSize()
+const position = computed(() => {
+  const width = Math.min(WIDTH, viewport.width.value - GAP * 2)
+  const left = Math.min(
+    Math.max(anchor.left.value + anchor.width.value / 2 - width / 2, GAP),
+    viewport.width.value - width - GAP,
   )
-  below.value = triggerRect.top - viewportGap - cardHeight < viewportGap
-  top.value = below.value
-    ? triggerRect.bottom + viewportGap
-    : triggerRect.top - viewportGap
-}
-
-function show() {
-  clearCloseTimer()
-  open.value = true
-  nextTick(updatePosition)
-}
-
-function scheduleHide() {
-  clearCloseTimer()
-  closeTimer = setTimeout(() => {
-    const active = document.activeElement
-    if (
-      triggerHovered ||
-      cardHovered ||
-      active === trigger.value ||
-      (active && card.value?.contains(active))
-    )
-      return
-    open.value = false
-  }, 120)
-}
-
-function focusLink() {
-  show()
-  nextTick(() => {
-    updatePosition()
-    link.value?.focus()
-  })
-}
-
-function onTriggerEnter() {
-  triggerHovered = true
-  show()
-}
-
-function onTriggerLeave() {
-  triggerHovered = false
-  scheduleHide()
-}
-
-function onCardEnter() {
-  cardHovered = true
-  clearCloseTimer()
-}
-
-function onCardLeave() {
-  cardHovered = false
-  scheduleHide()
-}
-
-const onViewportChange = () => {
-  if (open.value) updatePosition()
-}
-
-onMounted(() => {
-  window.addEventListener('resize', onViewportChange)
-  window.addEventListener('scroll', onViewportChange, true)
+  const below = anchor.top.value - GAP - cardBox.height.value < GAP
+  return {
+    left: `${left}px`,
+    top: `${below ? anchor.bottom.value + GAP : anchor.top.value - GAP}px`,
+    width: `${width}px`,
+    transform: below ? undefined : 'translateY(-100%)',
+  }
 })
-
-onBeforeUnmount(() => {
-  clearCloseTimer()
-  window.removeEventListener('resize', onViewportChange)
-  window.removeEventListener('scroll', onViewportChange, true)
-})
-
-watch(locale, () => nextTick(updatePosition))
 </script>
 
 <template>
-  <span class="old-form-help">
-    <button
-      ref="trigger"
-      type="button"
-      class="old-form-trigger focus-ring"
-      :aria-label="t('region.old.full')"
-      :aria-describedby="descriptionId"
-      :aria-controls="cardId"
-      :aria-expanded="open"
-      @click.stop="focusLink"
-      @mouseenter="onTriggerEnter"
-      @mouseleave="onTriggerLeave"
-      @focus="show"
-      @blur="scheduleHide"
-    >
-      {{ t('region.old.short') }}
-    </button>
-    <span :id="descriptionId" class="sr-only">
-      {{ t('region.old.description') }}
-    </span>
-  </span>
-
-  <Teleport to="body">
-    <Transition name="old-form-pop">
-      <div
-        v-if="open"
-        :id="cardId"
-        ref="card"
-        class="old-form-card"
-        :style="{
-          left: `${left}px`,
-          top: `${top}px`,
-          width: `${width}px`,
-          transform: below ? undefined : 'translateY(-100%)',
-        }"
-        @mouseenter="onCardEnter"
-        @mouseleave="onCardLeave"
-        @focusin="clearCloseTimer"
-        @focusout="scheduleHide"
+  <span
+    ref="root"
+    class="inline-flex"
+    @click="pinned = true"
+    @focusin="focused = true"
+    @focusout="leaveFocus"
+  >
+    <slot :describedby="descriptionId">
+      <button
+        type="button"
+        class="old-form-trigger focus-ring"
+        :aria-label="t('region.old.full')"
+        :aria-describedby="descriptionId"
+        :aria-expanded="open"
       >
-        <p>{{ t('region.old.description') }}</p>
-        <a
-          ref="link"
-          :href="wikipedia"
-          class="old-form-link focus-ring"
-          target="_blank"
-          rel="noopener noreferrer"
-          @click.stop
-        >
-          <span>{{ t('region.old.wikipedia') }}</span>
-          <span
-            class="i-ri-external-link-line block shrink-0"
-            aria-hidden="true"
-          />
-        </a>
-      </div>
-    </Transition>
-  </Teleport>
+        {{ t('region.old.short') }}
+      </button>
+    </slot>
+
+    <div ref="card" popover="manual" class="old-form-card" :style="position">
+      <p :id="descriptionId">{{ t('region.old.description') }}</p>
+      <a
+        :href="LOCALE_OLD_FORM_WIKIPEDIA[locale]"
+        class="old-form-link focus-ring"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>{{ t('region.old.wikipedia') }}</span>
+        <span
+          class="i-ri-external-link-line block shrink-0"
+          aria-hidden="true"
+        />
+      </a>
+    </div>
+  </span>
 </template>
 
 <style scoped>
-.old-form-help {
-  display: inline-flex;
-}
-
 .old-form-trigger {
   padding: 0 0.125rem;
-  border: 0;
-  background: transparent;
   color: inherit;
-  font: inherit;
-  line-height: inherit;
   text-decoration: underline dotted var(--c-rule);
   text-underline-offset: 0.2em;
   cursor: help;
@@ -208,15 +133,19 @@ watch(locale, () => nextTick(updatePosition))
 
 .old-form-card {
   position: fixed;
-  z-index: 50;
+  inset: auto;
+  margin: 0;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--c-rule);
   border-radius: 6px;
   background: var(--c-paper);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.06);
   color: var(--c-ink-soft);
   font-family: var(--font-ui);
   font-size: 0.75rem;
   line-height: 1.5;
+  text-align: start;
+  white-space: normal;
 }
 
 .old-form-link {
@@ -232,15 +161,5 @@ watch(locale, () => nextTick(updatePosition))
 
 .old-form-link:hover {
   text-decoration-color: currentColor;
-}
-
-.old-form-pop-enter-active,
-.old-form-pop-leave-active {
-  transition: opacity 120ms ease;
-}
-
-.old-form-pop-enter-from,
-.old-form-pop-leave-to {
-  opacity: 0;
 }
 </style>
