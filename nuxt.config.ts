@@ -10,10 +10,6 @@ import {
   THEME_COLOR_LIGHT,
 } from '#shared/brand.ts'
 import { LOCALES, messages } from './app/locales/all.ts'
-import {
-  PWA_INSTALL_CAPTURE_SCRIPT,
-  PWA_INSTALL_DISMISSED_KEY,
-} from './app/utils/pwa-install.ts'
 import { RESTORE_SCRIPT } from './app/utils/theme.ts'
 import { PREFERENCE_RESTORE_SCRIPT } from './scripts/preference-restore.ts'
 import type { CharsData } from '#shared/types.ts'
@@ -189,7 +185,7 @@ export default {
       { url: '/data/chars.json', revision: CHARS_REVISION },
     ],
     client: {
-      installPrompt: PWA_INSTALL_DISMISSED_KEY,
+      installPrompt: true,
       periodicSyncForUpdates: 60 * 60,
     },
     manifest: {
@@ -382,7 +378,6 @@ export default {
       script: [
         { innerHTML: RESTORE_SCRIPT, tagPosition: 'head' },
         { innerHTML: PREFERENCE_RESTORE_SCRIPT, tagPosition: 'head' },
-        { innerHTML: PWA_INSTALL_CAPTURE_SCRIPT, tagPosition: 'head' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
