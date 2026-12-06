@@ -23,9 +23,11 @@ const languages = locales.map((code) => ({
   code,
   label: localeName(code),
 }))
-const currentLanguageLabel = computed(
-  () =>
-    `${t('options.language')}${locale.value === 'en-US' ? ': ' : '：'}${localeName(locale.value)}`,
+const currentLanguageLabel = computed(() =>
+  t('common.labeled', {
+    label: t('options.language'),
+    value: localeName(locale.value),
+  }),
 )
 
 const open = ref(false)

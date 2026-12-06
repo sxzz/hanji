@@ -178,9 +178,11 @@ const litRegions = computed(() =>
 
 const label = computed(() =>
   list(
-    forms.value.map(
-      (form) =>
-        `${t(`region.${form.region}.full`)}${locale.value === 'en-US' ? ': ' : '：'}${form.char}`,
+    forms.value.map((form) =>
+      t('common.labeled', {
+        label: t(`region.${form.region}.full`),
+        value: form.char,
+      }),
     ),
     'narrow',
   ),
