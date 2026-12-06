@@ -78,7 +78,7 @@ const iconOnly = computed(
   border: 1px solid var(--c-rule);
   border-radius: 4px;
   background: var(--c-paper-sunk);
-  color: var(--c-ink-mute);
+  color: var(--c-ink-soft);
   line-height: 1;
   transition:
     border-color 150ms ease,
@@ -142,7 +142,7 @@ const iconOnly = computed(
 @media (hover: hover) {
   .region-option-resting:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--c-ink-mute) 45%, var(--c-rule));
-    color: var(--c-ink-soft);
+    color: var(--c-ink);
   }
 
   .region-option-active:hover:not(:disabled) {

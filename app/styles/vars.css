@@ -16,10 +16,10 @@
 :root {
   --c-ink: #16151a; /* ink, softer and slightly cooler than black */
   --c-ink-soft: #4a4852;
-  --c-ink-mute: #86838d;
+  --c-ink-mute: #6b6872; /* 4.5:1 on sunk paper at 11px */
   --c-paper: #fbfaf7; /* paper, a faintly warm off-white */
   --c-paper-sunk: #f2f0ea;
-  --c-rule: #dfdcd4; /* rules and hairlines */
+  --c-rule: #d3cfc6; /* rules and hairlines */
 
   --c-g1: #d1503f; /* proof red */
   --c-g2: #3f72bd; /* blue pencil */
@@ -121,10 +121,10 @@ html[data-style='serif'][lang='ko-KR'] {
 html.dark {
   --c-ink: #e9e7e2;
   --c-ink-soft: #a6a39d;
-  --c-ink-mute: #74716c;
+  --c-ink-mute: #8f8c86;
   --c-paper: #121215;
   --c-paper-sunk: #1b1b1f;
-  --c-rule: #2f2f35;
+  --c-rule: #3a3a41;
 
   /* The proof-sheet accents keep their identities on dark paper. */
   --c-g1: #d2604f;
