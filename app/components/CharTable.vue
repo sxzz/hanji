@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { usePreferredReducedMotion } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import {
+  usePreferredReducedMotion,
+  useResizeObserver,
+  useScroll,
+} from '@vueuse/core'
+import { computed, ref, useTemplateRef } from 'vue'
 import CharRowItem from '~/components/CharRowItem.vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import { injectChars } from '~/composables/chars.ts'
@@ -15,20 +19,23 @@ const motion = usePreferredReducedMotion()
 
 const list = ref<HTMLElement>()
 const headerViewport = ref<HTMLElement>()
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const track = useTemplateRef<HTMLElement>('track')
 
 /**
- * Narrow screens scroll instead of crushing the regional forms together. The
- * fixed allowance covers the overprint thumbnail, gaps and row padding; every
- * visible region then keeps a comfortable character column.
+ * Narrow screens scroll rather than crush the forms: 4.25rem per region plus
+ * the thumbnail column, gap and row padding, so four columns fit a 390px phone.
  */
-const tableMinWidth = computed(() => `${regions.value.length * 4.5 + 8}rem`)
+const tableMinWidth = computed(() => `${regions.value.length * 4.25 + 4.25}rem`)
+
+const { x, arrivedState, measure } = useScroll(scroller)
+useResizeObserver(track, () => measure())
+/** Fade the right edge while more columns wait off screen. */
+const clipped = computed(() => !arrivedState.right)
 
 /** Keep the sticky header aligned with the horizontally moving data rows. */
-function syncHeader(event: Event) {
-  if (headerViewport.value)
-    headerViewport.value.scrollLeft = (
-      event.currentTarget as HTMLElement
-    ).scrollLeft
+function syncHeader() {
+  if (headerViewport.value) headerViewport.value.scrollLeft = x.value
 }
 
 function turnTo(page: number) {
@@ -85,13 +92,19 @@ function turnTo(page: number) {
 
     <div
       v-else
+      ref="scroller"
       role="region"
       tabindex="0"
       :aria-label="t('table.scroll')"
       class="char-table-scroll focus-ring overflow-x-auto overscroll-x-contain"
+      :class="{ clipped }"
       @scroll.passive="syncHeader"
     >
-      <div class="table-track" :style="{ '--table-min-width': tableMinWidth }">
+      <div
+        ref="track"
+        class="table-track"
+        :style="{ '--table-min-width': tableMinWidth }"
+      >
         <CharRowItem
           v-for="row in chars.pageRows.value"
           :key="row.key"
@@ -152,17 +165,12 @@ function turnTo(page: number) {
 
           <span
             class="tabular text-center text-xs text-mute font-mono"
-            :aria-label="
-              t('table.page', {
-                page: chars.page.value,
-                total: chars.pageCount.value,
-              })
-            "
+            aria-live="polite"
           >
             <span aria-hidden="true" class="sm:hidden">
               {{ chars.page.value }}/{{ chars.pageCount.value }}
             </span>
-            <span aria-hidden="true" class="hidden sm:inline">
+            <span class="sr-only sm:not-sr-only">
               {{
                 t('table.page', {
                   page: chars.page.value,
@@ -194,6 +202,10 @@ function turnTo(page: number) {
 .char-table-scroll {
   scrollbar-color: var(--c-rule) transparent;
   scrollbar-width: thin;
+}
+
+.char-table-scroll.clipped {
+  mask-image: linear-gradient(to left, transparent, #000 2rem);
 }
 
 @media (min-width: 640px) {
