@@ -44,7 +44,7 @@ export const opensElsewhere = (event: MouseEvent) =>
   event.ctrlKey ||
   event.shiftKey ||
   event.altKey ||
-  (event.button !== undefined && event.button !== 0)
+  event.button !== 0
 
 /**
  * Open a character with the stack that was clicked morphing into the one on

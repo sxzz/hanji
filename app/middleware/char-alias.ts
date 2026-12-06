@@ -1,5 +1,6 @@
+import { useCharDetails } from '~/composables/char-detail.ts'
 import { charPath } from '~/composables/char-navigation.ts'
-import { defineNuxtRouteMiddleware, navigateTo, useState } from '#app'
+import { defineNuxtRouteMiddleware, navigateTo } from '#app'
 
 /**
  * A character that is not a row key of its own still has a URL: /char/著
@@ -7,15 +8,10 @@ import { defineNuxtRouteMiddleware, navigateTo, useState } from '#app'
  * all falls through to the page, which raises the 404.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
-  // Only the character page uses this middleware; the check narrows the
-  // typed route so `params.key` is known to exist.
+  // Narrows the typed route so `params.key` is known to exist
   if (to.name !== 'char-key') return
   const key = String(to.params.key)
-  const hydratedDetails = useState<Record<string, unknown | null>>(
-    'char-details',
-    () => ({}),
-  )
-  if (import.meta.client && Object.hasOwn(hydratedDetails.value, key)) return
+  if (import.meta.client && Object.hasOwn(useCharDetails().value, key)) return
 
   const { aliasTarget, rowsByKey } = await import('~/composables/chars.ts')
   if (rowsByKey.has(key)) return

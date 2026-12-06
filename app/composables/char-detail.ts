@@ -8,16 +8,17 @@ export interface CharDetailPayload {
   namingRows: CharRow[]
 }
 
+/** Payloads by key; `null` records a key that names no row. */
+export const useCharDetails = () =>
+  useState<Record<string, CharDetailPayload | null>>('char-details', () => ({}))
+
 /**
  * Hydrate a character page from its small prerendered payload. The complete
  * character dataset is imported only on the server, or after a client-side
  * navigation that genuinely needs a new record.
  */
 export async function useCharDetail(key: Ref<string>) {
-  const details = useState<Record<string, CharDetailPayload | null>>(
-    'char-details',
-    () => ({}),
-  )
+  const details = useCharDetails()
   const detail = shallowRef<CharDetailPayload | null>(null)
   let request = 0
 
