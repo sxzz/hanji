@@ -52,9 +52,7 @@ jobs:
         run: pnpm build:fonts
 
       - name: Unit Test
-        id: unit_test
         run: pnpm test
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
 
       - name: Generate site
         env:
@@ -85,7 +83,7 @@ jobs:
         run: pnpm build:og
 
       - name: Upload PR preview artifact
-        if: github.event_name == 'pull_request' && steps.unit_test.outcome == 'success'
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-preview
@@ -146,7 +144,3 @@ jobs:
               --method POST \
               "repos/${GITHUB_REPOSITORY}/deployments/${deployment_id}/statuses" \
               --input -
-
-      - name: Fail Workflow on Unit Test Failure
-        if: ${{ always() && github.event_name == 'pull_request' && steps.unit_test.outcome == 'failure' }}
-        run: exit 1
