@@ -18,8 +18,6 @@ import { listingOptionsFor } from '#shared/listings.ts'
 import { varietyChoice } from '#shared/patterns.ts'
 import { FREQUENCY_REGIONS, REGIONS } from '#shared/types.ts'
 
-const LATIN_LETTER = /^[a-z]/i
-
 const chars = injectChars()
 const { t, list, number, locale } = useT()
 const { flags, columns: visibleColumns, regions: visibleRegions } = usePrefs()
@@ -160,34 +158,24 @@ const strokeHigh = computed({
 /** Tier labels live under char.tier; old forms use region.old. */
 const listingOptions = computed(() =>
   listingOptionsFor(visibleColumns.value).map((entry) => {
-    const oldFull = t('region.old.full')
-    const japanFull = t('region.jp.full')
-    const oldRemainder = oldFull.slice(japanFull.length)
-    // Do not treat an English adjective such as "Japanese" as the region
-    // name "Japan" followed by a suffix.
-    const oldFlagSuffix =
-      oldFull.startsWith(japanFull) && !LATIN_LETTER.test(oldRemainder)
-        ? oldRemainder.trimStart()
-        : undefined
-    const label =
-      entry.kind === 'old'
-        ? oldFull
-        : t(`char.tier.${entry.region}.${entry.tier}`)
-    const title =
-      entry.kind === 'old'
-        ? t('region.old.full')
-        : t(`region.${entry.region}.full`)
+    if (entry.kind === 'old') {
+      const title = t('region.old.full')
+      return {
+        ...entry,
+        title,
+        ariaLabel: title,
+        parts: flags.value
+          ? [{ region: entry.region, suffix: t('region.old.short') }]
+          : [{ suffix: title }],
+      }
+    }
+    const label = t(`char.tier.${entry.region}.${entry.tier}`)
+    const title = t(`region.${entry.region}.full`)
     return {
       ...entry,
-      label,
       title,
-      ariaLabel: entry.kind === 'old' ? title : `${title} ${label}`,
-      parts:
-        entry.kind === 'old'
-          ? flags.value && oldFlagSuffix
-            ? [{ region: entry.region, suffix: oldFlagSuffix }]
-            : [{ suffix: oldFull }]
-          : [{ region: entry.region, suffix: label }],
+      ariaLabel: `${title} ${label}`,
+      parts: [{ region: entry.region, suffix: label }],
     }
   }),
 )
