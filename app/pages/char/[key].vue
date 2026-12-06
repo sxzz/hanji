@@ -33,11 +33,15 @@ import {
   signatureIndexOf,
 } from '#shared/row.ts'
 import { strokeDataRef } from '#shared/strokes.ts'
-import { REGIONS, type Column, type Region } from '#shared/types.ts'
+import {
+  REGIONS,
+  type CharRow,
+  type Column,
+  type Region,
+} from '#shared/types.ts'
 import { formatCodePoint } from '#shared/unicode.ts'
 
-// char-alias sends the regional forms -- /char/国, /char/著 -- to the row they
-// belong to, so only a character naming no row at all reaches the 404 below.
+// Redirects regional forms (/char/国) to their row, so only unknown keys 404
 definePageMeta({ middleware: 'char-alias' })
 
 const route = useRoute()
@@ -56,26 +60,11 @@ if (!row.value) {
   })
 }
 
-/**
- * The columns this row offers: the five regions, and Japan's pre-reform form
- * where there is one. The kyujitai is compared alongside the rest rather than
- * noted underneath, because it is usually the very character Hong Kong and
- * Taiwan still write, and that reads off the table itself.
- *
- * A column the reader has switched off is not on offer at all -- it leaves no
- * cell to tick and no group to count, so what remains is partitioned among
- * itself.
- */
 const columns = computed<Column[]>(() =>
   visibleColumns.value.filter((column) => column !== 'old' || row.value?.old),
 )
 
-/**
- * Columns taking part in the comparison. Clearing every box reads as no
- * narrowing at all rather than an empty page, so the comparison falls back to
- * all of them -- while the boxes stay cleared, because putting the ticks back
- * would be answering a different question than the reader asked.
- */
+// Clearing every box compares all columns, but the boxes stay cleared
 const picked = ref<Column[]>([...columns.value])
 const hoveredGroup = ref<number>()
 watch([key, columns], () => {
@@ -86,12 +75,8 @@ const compared = computed(() =>
   picked.value.length ? picked.value : [...columns.value],
 )
 
-/**
- * Toggling reads the reader's own selection, never the all-columns fallback.
- * Reading the fallback made the first tick after clearing everything mean
- * "all but this one", which is the opposite of what the tick says -- and left
- * the box the browser had just ticked disagreeing with the state behind it.
- */
+// Toggles the reader's own selection, never the all-columns fallback, so the
+// first tick after clearing everything means "this one", not "all but this".
 function toggle(group: Column[]) {
   const on = group.every((column) => picked.value.includes(column))
   picked.value = on
@@ -101,13 +86,9 @@ function toggle(group: Column[]) {
       )
 }
 
-/** Where the reader came from, so returning keeps their filters and place. */
 const backTo = computed(() => listPlace.value?.fullPath ?? '/')
 
-/**
- * Glyph groups renumbered over the columns on show, so the accents start at
- * the first one and the stack beside the table is colored the same way.
- */
+// Renumbered over the columns on show, so accents match the overprint
 const groups = computed(() =>
   projectSignature(
     glyphSignature(row.value!),
@@ -123,34 +104,29 @@ const cells = computed(() =>
       const old = here.old!
       return {
         column,
+        group,
         char: old.char,
         font: oldFontRegionOf(here),
-        lang: COLUMN_LANG.old,
-        codePoint: formatCodePoint(old.char),
-        strokes: String(old.strokes || '—'),
+        strokes: old.strokes,
         freq: old.freq ?? null,
         tier: 0,
         listing: undefined,
-        group,
       }
     }
     const index = REGIONS.indexOf(column)
     return {
       column,
+      group,
       char: here.chars[index]!,
       font: fontRegionOf(here, index),
-      lang: COLUMN_LANG[column],
-      codePoint: formatCodePoint(here.chars[index]!),
-      strokes: String(here.strokes[index] || '—'),
+      strokes: here.strokes[index]!,
       freq: here.freq?.[index] ?? null,
       tier: here.tier[index]!,
       listing: here.listing[index]!,
-      group,
     }
   }),
 )
 
-/** Distinct forms among the columns currently being compared. */
 const variety = computed(
   () =>
     new Set(
@@ -160,7 +136,6 @@ const variety = computed(
     ).size,
 )
 
-/** The wording follows the comparison rather than assuming every column. */
 const summary = computed(() => {
   if (compared.value.length === 1) return t('char.onePicked')
   return variety.value === 1
@@ -169,20 +144,21 @@ const summary = computed(() => {
 })
 
 type Cell = (typeof cells.value)[number]
+interface Run {
+  cell: Cell
+  text: string
+  from: number
+  span: number
+}
 
-/**
- * Merge neighboring cells carrying the same value, one row at a time.
- *
- * The columns stay one per region: only the values decide what merges, so a
- * row like the listing level -- which genuinely differs region by region --
- * keeps its regional cells while the codepoint row collapses into one.
- */
-function runs(keyOf: (cell: Cell) => string) {
-  const out: { cell: Cell; span: number; from: number }[] = []
-  for (const [index, cell] of cells.value.entries()) {
+/** Merge neighboring cells of one table row that show the same text. */
+function runs(text: (cell: Cell) => string): Run[] {
+  const out: Run[] = []
+  for (const [from, cell] of cells.value.entries()) {
+    const value = text(cell)
     const last = out.at(-1)
-    if (last && keyOf(last.cell) === keyOf(cell)) last.span++
-    else out.push({ cell, span: 1, from: index })
+    if (last?.text === value) last.span++
+    else out.push({ cell, text: value, from, span: 1 })
   }
   return out
 }
@@ -194,38 +170,52 @@ const tierLabel = (cell: Cell) => {
   return cell.listing === 'glossed' ? `${label} · ${t('char.glossed')}` : label
 }
 
-/** True when every column writes the character the same way. */
 const singleForm = computed(
   () => new Set(cells.value.map((cell) => cell.group)).size === 1,
 )
 
-/** The character itself always merges: one form, drawn once. */
 const charRuns = computed(() => runs((cell) => `${cell.char} ${cell.font}`))
 
-/**
- * The header does not. With nothing to compare there is no checkbox and no
- * grouping to show, so each column keeps its own label -- the reader still
- * needs to see which places the one form covers.
- */
-const headerRuns = computed(() =>
+// With one form there is nothing to tick, but every place it covers is named
+const headerRuns = computed<Run[]>(() =>
   singleForm.value
-    ? cells.value.map((cell, from) => ({ cell, span: 1, from }))
+    ? cells.value.map((cell, from) => ({ cell, text: '', from, span: 1 }))
     : charRuns.value,
 )
 
-/** The columns a merged run covers. */
-const columnsOf = (run: { from: number; span: number }) =>
+const factRows = computed(() => [
+  {
+    label: t('char.codePoint'),
+    class: 'tabular font-mono text-sm',
+    runs: runs((cell) => formatCodePoint(cell.char)),
+  },
+  {
+    label: t('char.strokes'),
+    class: 'tabular font-mono text-sm',
+    runs: runs((cell) => String(cell.strokes || '—')),
+  },
+  {
+    label: t('char.freq'),
+    class: 'tabular font-mono text-sm text-mute',
+    runs: runs((cell) => (cell.freq === null ? '—' : `#${number(cell.freq)}`)),
+  },
+  {
+    label: t('char.listed'),
+    class: 'text-xs sm:text-sm',
+    runs: runs(tierLabel),
+  },
+])
+
+const columnsOf = (run: Run) =>
   columns.value.slice(run.from, run.from + run.span)
 
 const headerControlPrefix = useId().replaceAll(':', '')
 const headerControlId = (from: number) => `${headerControlPrefix}-${from}`
-const columnLabel = (column: Column) =>
-  column === 'old' ? t('region.old.full') : t(`region.${column}.full`)
-const headerLabel = (run: { from: number; span: number }) =>
-  columnsOf(run).map(columnLabel).join(' + ')
+const headerLabel = (run: Run) =>
+  columnsOf(run)
+    .map((column) => t(`region.${column}.full`))
+    .join(' + ')
 
-const columnRegion = (column: Column): Region =>
-  column === 'old' ? 'jp' : column
 const strokeChoices = computed<StrokeOrderChoice[]>(() => {
   const here = row.value!
   return mergeStrokeOrderChoices(
@@ -236,31 +226,31 @@ const strokeChoices = computed<StrokeOrderChoice[]>(() => {
     }),
   )
 })
-const codePointRuns = computed(() => runs((cell) => cell.codePoint))
-const strokeRuns = computed(() => runs((cell) => cell.strokes))
-const frequencyRuns = computed(() => runs((cell) => String(cell.freq ?? '')))
-const tierRuns = computed(() => runs(tierLabel))
-const readingRows = computed(() => {
-  const readings = row.value?.readings
-  if (!readings) return []
-  return (['mandarin', 'cantonese', 'on', 'kun', 'korean'] as const)
-    .map((kind) => ({ kind, values: readings[kind] ?? [] }))
-    .filter((entry) => entry.values.length > 0)
-})
 
-/**
- * Every reading gets a cell of its own rather than one run-on line, so the
- * longest row sets the grid the shorter ones are read against.
- */
+type ReadingKind = keyof NonNullable<CharRow['readings']>
+// Romanized readings inherit the page language
+const READING_LANG: Record<ReadingKind, string | undefined> = {
+  mandarin: undefined,
+  cantonese: undefined,
+  on: 'ja',
+  kun: 'ja',
+  korean: 'ko',
+}
+const readingRows = computed(() =>
+  (Object.keys(READING_LANG) as ReadingKind[]).flatMap((kind) => {
+    const values = row.value!.readings?.[kind] ?? []
+    return values.length ? [{ kind, values, lang: READING_LANG[kind] }] : []
+  }),
+)
+
+// The longest row sets the grid the shorter ones are padded to
 const readingCols = computed(() =>
   Math.max(1, ...readingRows.value.map((entry) => entry.values.length)),
 )
 
 /**
- * Characters that belong to two groups at once. Japan writes 缺 as 欠 and 罐 as
- * 缶, Taiwan writes 着 as 著 -- and 欠, 缶, 著 are all current characters with
- * groups of their own. Each side names the other rather than pretending it is
- * not there.
+ * Rows this one points to, and rows pointing here: Japan writes 缺 as 欠 and
+ * Taiwan writes 着 as 著, while 欠 and 著 are rows of their own.
  */
 const alsoSee = computed(() => {
   const here = row.value!
@@ -270,8 +260,6 @@ const alsoSee = computed(() => {
       out.push({ key, text })
   }
 
-  // A column of this row that heads a group of its own. Every one of these
-  // names a region, so a region off the page has nothing to say here either.
   const canonicalKeys = new Set(detail.value?.canonicalKeys ?? [])
   for (const region of visibleRegions.value) {
     const char = here.chars[REGIONS.indexOf(region)]!
@@ -279,10 +267,8 @@ const alsoSee = computed(() => {
       add(char, t('char.alsoOut', { region: t(`region.${region}.full`), char }))
   }
 
-  // Groups that write one of their columns with this row's key
   for (const other of detail.value?.namingRows ?? []) {
-    const index = other.chars.indexOf(here.key)
-    const region = REGIONS[index]
+    const region = REGIONS[other.chars.indexOf(here.key)]
     if (region && visibleRegions.value.includes(region))
       add(
         other.key,
@@ -293,11 +279,10 @@ const alsoSee = computed(() => {
       )
   }
 
-  // A deliberately unmerged relationship with only one region of evidence.
-  // It is a navigation hint, not another searchable name for either row.
+  // Unmerged relations with one region of evidence: a hint, not an alias
   const uncertain = new Map<
     string,
-    { chars: Set<string>; regions: Set<(typeof REGIONS)[number]> }
+    { chars: Set<string>; regions: Set<Region> }
   >()
   for (const relation of here.uncertain ?? []) {
     const evidence = relation.regions.filter((region) =>
@@ -306,7 +291,7 @@ const alsoSee = computed(() => {
     if (evidence.length === 0) continue
     const group = uncertain.get(relation.key) ?? {
       chars: new Set<string>(),
-      regions: new Set<(typeof REGIONS)[number]>(),
+      regions: new Set<Region>(),
     }
     group.chars.add(relation.char)
     for (const region of evidence) group.regions.add(region)
@@ -326,24 +311,14 @@ const alsoSee = computed(() => {
   return out
 })
 
-/** One row of references per character the group is written with. */
-const dictionaryRegions = computed(() =>
-  dictionaryRegionsFor(locale.value, visibleRegions.value),
-)
 const references = computed(() =>
   dictGroups(row.value!, {
     formRegions: visibleRegions.value,
-    dictionaryRegions: dictionaryRegions.value,
+    dictionaryRegions: dictionaryRegionsFor(locale.value, visibleRegions.value),
   }),
 )
 
-/**
- * Receives the morph from the list. The name goes on whatever the thumbnail
- * grows into: the stack when there is something to compare, the single
- * character when all visible regions agree.
- *
- * It is left in place afterwards so going back animates in reverse.
- */
+// Receives the morph from the list; left in place so going back animates too
 const morphing = useMorphingKey()
 const morph = computed(() =>
   morphing.value?.key === key.value ? morphName(key.value) : undefined,
@@ -362,22 +337,16 @@ const seoDescription = computed(() => {
   )
   return t('meta.charDescription', { char: key.value, forms })
 })
-const seoTitle = computed(() => `${key.value} · ${t('meta.title')}`)
-const ogImageAlt = computed(() => t('meta.charImageAlt', { char: key.value }))
 
-/**
- * A row has one address, the one keyed by its orthodox form. The regional
- * forms redirect here, and the canonical metadata keeps that identity for
- * anything reading the page without following the redirect.
- */
+// Canonical metadata names the row key, which regional forms redirect to
 usePageSeo({
   path: () => charPath(row.value!.key),
   pageType: 'ItemPage',
   title: () => key.value,
-  socialTitle: seoTitle,
+  socialTitle: () => `${key.value} · ${t('meta.title')}`,
   description: seoDescription,
   imagePath: () => charOgPath(row.value!.key),
-  imageAlt: ogImageAlt,
+  imageAlt: () => t('meta.charImageAlt', { char: key.value }),
   ogType: 'article',
 })
 </script>
@@ -393,10 +362,7 @@ usePageSeo({
       {{ t('nav.back') }}
     </NuxtLink>
 
-    <!-- The character holds the left column for the whole page and stays put
-         while the tables scroll past it. -->
     <div class="flex flex-col gap-10 md:flex-row md:items-start md:gap-12">
-      <!-- Sticky under the nav rather than under the top of the viewport -->
       <div
         class="shrink-0 self-center md:sticky md:top-[calc(var(--nav-h)_+_2rem)] md:self-start"
       >
@@ -439,27 +405,18 @@ usePageSeo({
                       />
                       <template v-for="column in columnsOf(run)" :key="column">
                         <OldFormHelp v-if="column === 'old'" />
-                        <label
-                          v-else-if="!singleForm"
-                          :for="headerControlId(run.from)"
-                          class="inline-flex cursor-pointer items-center"
-                          :title="t(`region.${column}.full`)"
-                        >
-                          <RegionLabel
-                            :flag="flagsOn"
-                            :region="columnRegion(column)"
-                          />
-                        </label>
-                        <span
+                        <component
+                          :is="singleForm ? 'span' : 'label'"
                           v-else
+                          :for="
+                            singleForm ? undefined : headerControlId(run.from)
+                          "
                           class="inline-flex items-center"
+                          :class="{ 'cursor-pointer': !singleForm }"
                           :title="t(`region.${column}.full`)"
                         >
-                          <RegionLabel
-                            :flag="flagsOn"
-                            :region="columnRegion(column)"
-                          />
-                        </span>
+                          <RegionLabel :flag="flagsOn" :region="column" />
+                        </component>
                       </template>
                     </span>
                   </th>
@@ -480,66 +437,29 @@ usePageSeo({
                     @mouseleave="hoveredGroup = undefined"
                   >
                     <span
-                      :lang="run.cell.lang"
+                      :lang="COLUMN_LANG[run.cell.column]"
                       :class="`hanji-${run.cell.font}`"
                       class="text-[4rem] leading-none sm:text-[5rem]"
                       >{{ run.cell.char }}</span
                     >
                   </td>
                 </tr>
-                <tr class="border-b border-rule/60">
+                <tr
+                  v-for="fact in factRows"
+                  :key="fact.label"
+                  class="border-b border-rule/60 last:border-b-0"
+                >
                   <th class="py-3 pr-4 text-left eyebrow font-normal">
-                    {{ t('char.codePoint') }}
+                    {{ fact.label }}
                   </th>
                   <td
-                    v-for="run in codePointRuns"
+                    v-for="run in fact.runs"
                     :key="run.from"
                     :colspan="run.span"
-                    class="tabular border-l border-rule/40 py-3 text-center text-sm font-mono first:border-l-0"
+                    class="border-l border-rule/40 py-3 text-center first:border-l-0"
+                    :class="fact.class"
                   >
-                    {{ run.cell.codePoint }}
-                  </td>
-                </tr>
-                <tr class="border-b border-rule/60">
-                  <th class="py-3 pr-4 text-left eyebrow font-normal">
-                    {{ t('char.strokes') }}
-                  </th>
-                  <td
-                    v-for="run in strokeRuns"
-                    :key="run.from"
-                    :colspan="run.span"
-                    class="tabular border-l border-rule/40 py-3 text-center text-sm font-mono first:border-l-0"
-                  >
-                    {{ run.cell.strokes }}
-                  </td>
-                </tr>
-                <tr class="border-b border-rule/60">
-                  <th class="py-3 pr-4 text-left eyebrow font-normal">
-                    {{ t('char.freq') }}
-                  </th>
-                  <td
-                    v-for="run in frequencyRuns"
-                    :key="run.from"
-                    :colspan="run.span"
-                    class="tabular border-l border-rule/40 py-3 text-center text-sm text-mute font-mono first:border-l-0"
-                  >
-                    <template v-if="run.cell.freq !== null">
-                      #{{ number(run.cell.freq) }}
-                    </template>
-                    <template v-else>—</template>
-                  </td>
-                </tr>
-                <tr>
-                  <th class="py-3 pr-4 text-left eyebrow font-normal">
-                    {{ t('char.listed') }}
-                  </th>
-                  <td
-                    v-for="run in tierRuns"
-                    :key="run.from"
-                    :colspan="run.span"
-                    class="border-l border-rule/40 py-3 text-center text-xs first:border-l-0 sm:text-sm"
-                  >
-                    {{ tierLabel(run.cell) }}
+                    {{ run.text }}
                   </td>
                 </tr>
               </tbody>
@@ -568,17 +488,10 @@ usePageSeo({
                   v-for="(reading, index) in entry.values"
                   :key="index"
                   class="whitespace-nowrap border-l border-rule/40 px-3 py-2.5 text-center text-soft"
-                  :lang="
-                    entry.kind === 'korean'
-                      ? 'ko'
-                      : entry.kind === 'on' || entry.kind === 'kun'
-                        ? 'ja'
-                        : undefined
-                  "
+                  :lang="entry.lang"
                 >
                   {{ reading }}
                 </td>
-                <!-- Pad the short rows so every row ends on the same edge -->
                 <td
                   v-if="entry.values.length < readingCols"
                   :colspan="readingCols - entry.values.length"
@@ -618,8 +531,7 @@ usePageSeo({
 
         <section class="flex flex-col gap-6">
           <span class="eyebrow">{{ t('char.dict') }}</span>
-          <!-- One line per character the group is written with; a group with
-               a single character needs no heading to tell them apart. -->
+          <!-- A group written with a single character needs no heading -->
           <div
             v-for="group in references"
             :key="group.form.char"
