@@ -1,6 +1,6 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useT } from '~/composables/i18n.ts'
-import { useHead, useRuntimeConfig, useSeoMeta } from '#app'
+import { useHead, useSeoMeta } from '#app'
 import {
   LOGO_PATH,
   OG_IMAGE_HEIGHT,
@@ -9,6 +9,7 @@ import {
   TWITTER_SITE,
 } from '#shared/brand.ts'
 import { schemaOrgPage, type SchemaOrgPageType } from '#shared/seo.ts'
+import { useSiteConfig } from '#site-config/app'
 
 interface PageSeoOptions {
   description: MaybeRefOrGetter<string>
@@ -24,7 +25,7 @@ interface PageSeoOptions {
 /** Full metadata shared by every indexable page. */
 export function usePageSeo(options: PageSeoOptions) {
   const { t, meta } = useT()
-  const siteUrl = useRuntimeConfig().public.siteUrl
+  const siteUrl = useSiteConfig().url
   const pageUrl = computed(() => new URL(toValue(options.path), siteUrl).href)
   const imageUrl = computed(
     () => new URL(toValue(options.imagePath), siteUrl).href,
