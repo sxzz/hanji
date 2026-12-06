@@ -13,6 +13,7 @@ import HanjiLogo from '~/components/HanjiLogo.vue'
 import HanjiMark from '~/components/HanjiMark.vue'
 import { useT } from '~/composables/i18n.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
+import { moveMenuFocus } from '~/utils/menu-keys.ts'
 import { useRoute } from '#app'
 import { NuxtLink } from '#components'
 
@@ -95,36 +96,11 @@ function handleTriggerKeydown(event: KeyboardEvent) {
   openMenu()
 }
 
-function menuItems(): HTMLElement[] {
-  return menu.value
-    ? [...menu.value.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-    : []
-}
-
 function handleMenuKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     event.preventDefault()
     closeMenu(true)
-    return
-  }
-
-  const items = menuItems()
-  if (!items.length) return
-  const current = Math.max(
-    0,
-    items.indexOf(document.activeElement as HTMLElement),
-  )
-  let next: number | undefined
-
-  if (event.key === 'ArrowDown') next = (current + 1) % items.length
-  if (event.key === 'ArrowUp')
-    next = (current - 1 + items.length) % items.length
-  if (event.key === 'Home') next = 0
-  if (event.key === 'End') next = items.length - 1
-  if (next === undefined) return
-
-  event.preventDefault()
-  items[next]?.focus()
+  } else moveMenuFocus(event, menu.value)
 }
 
 /* eslint-disable baseline-js/use-baseline -- falls back to writeText */

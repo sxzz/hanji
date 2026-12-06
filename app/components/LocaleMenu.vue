@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onClickOutside, onKeyStroke } from '@vueuse/core'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { localeName, type Locale } from '~/locales/index.ts'
+import { moveMenuFocus } from '~/utils/menu-keys.ts'
 
 const { t } = useT()
 const { locale, choose, locales } = useLocaleChoice()
@@ -33,6 +34,13 @@ const currentLanguageLabel = computed(() =>
 const open = ref(false)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
+const menu = useTemplateRef<HTMLElement>('menu')
+
+watch(open, async (shown) => {
+  if (!shown) return
+  await nextTick()
+  menu.value?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+})
 
 onClickOutside(root, () => (open.value = false))
 onKeyStroke('Escape', () => {
@@ -74,8 +82,11 @@ async function select(code: Locale) {
     <Transition name="pop">
       <div
         v-if="open"
+        ref="menu"
         role="menu"
+        :aria-label="t('options.language')"
         class="absolute right-0 top-full z-30 mt-2 w-44 border border-rule rounded-lg bg-paper p-1.5 text-ink shadow-black/5 shadow-lg"
+        @keydown="moveMenuFocus($event, menu)"
       >
         <button
           v-for="language in languages"
