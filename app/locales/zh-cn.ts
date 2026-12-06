@@ -151,8 +151,6 @@ export const zhCN = {
     alsoUncertain: '「{char}」在{region}的对应关系尚未确认',
     glossed: '括注异体',
     unlistedFallback: '未收录 · 显示参考字形',
-    stacked: '叠印',
-    split: '并排',
     strokeOrder: '笔顺',
     strokeHint: '连续播放，也可前后单步查看。',
     strokePlay: '播放',

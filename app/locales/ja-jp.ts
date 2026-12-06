@@ -155,8 +155,6 @@ export const jaJP: typeof zhCN = {
     alsoUncertain: '「{char}」の{region}における対応関係は未確認です',
     glossed: '括注異体字',
     unlistedFallback: '未収録 · 参考字形を表示',
-    stacked: '重ね表示',
-    split: '並列表示',
     strokeOrder: '筆順',
     strokeHint: '連続再生と一画ずつの前後移動ができます。',
     strokePlay: '再生',

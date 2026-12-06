@@ -155,8 +155,6 @@ export const koKR: typeof zhCN = {
     alsoUncertain: '‘{char}’의 {region} 대응 관계는 아직 확인되지 않았습니다',
     glossed: '괄호 병기 이체자',
     unlistedFallback: '미수록 · 참고 자형 표시',
-    stacked: '겹쳐 보기',
-    split: '나란히 보기',
     strokeOrder: '필순',
     strokeHint: '연속 재생하거나 앞뒤로 한 획씩 볼 수 있습니다.',
     strokePlay: '재생',

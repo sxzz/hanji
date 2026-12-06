@@ -151,8 +151,6 @@ export const zhTW: typeof zhCN = {
     alsoUncertain: '「{char}」在{region}的對應關係尚未確認',
     glossed: '括注異體',
     unlistedFallback: '未收錄 · 顯示參考字形',
-    stacked: '疊印',
-    split: '並排',
     strokeOrder: '筆順',
     strokeHint: '可連續播放，也可前後單步查看。',
     strokePlay: '播放',

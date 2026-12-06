@@ -158,8 +158,6 @@ export const enUS: typeof zhCN = {
     alsoUncertain: 'The relationship to “{char}” in {region} is unconfirmed',
     glossed: 'Parenthetical variant',
     unlistedFallback: 'Unlisted · showing reference form',
-    stacked: 'Overprint',
-    split: 'Side by side',
     strokeOrder: 'Stroke order',
     strokeHint: 'Play continuously or step through one stroke at a time.',
     strokePlay: 'Play',
