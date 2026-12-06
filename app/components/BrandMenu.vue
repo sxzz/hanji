@@ -127,48 +127,21 @@ function handleMenuKeydown(event: KeyboardEvent) {
   items[next]?.focus()
 }
 
-function legacyCopy(source: string) {
-  const field = document.createElement('textarea')
-  field.value = source
-  field.readOnly = true
-  field.style.position = 'fixed'
-  field.style.opacity = '0'
-  field.style.pointerEvents = 'none'
-  document.body.append(field)
-  field.select()
-  const copied = document.execCommand('copy')
-  field.remove()
-  if (!copied) throw new Error('Legacy clipboard copy failed')
-}
-
-/* eslint-disable baseline-js/use-baseline -- Clipboard support is feature-detected with a legacy fallback. */
+/* eslint-disable baseline-js/use-baseline -- falls back to writeText */
 async function writeLogo(source: Promise<string>) {
-  const clipboard = navigator.clipboard
-
-  if (clipboard?.write && typeof ClipboardItem !== 'undefined') {
-    const representations: Record<string, Promise<Blob>> = {
-      'text/plain': source.then(
-        (svg) => new Blob([svg], { type: 'text/plain' }),
-      ),
-      'text/html': source.then((svg) => new Blob([svg], { type: 'text/html' })),
-    }
-    if (ClipboardItem.supports?.('image/svg+xml')) {
-      representations['image/svg+xml'] = source.then(
-        (svg) => new Blob([svg], { type: 'image/svg+xml' }),
-      )
-    }
-
-    try {
-      await clipboard.write([new ClipboardItem(representations)])
-      return
-    } catch (error: unknown) {
-      if (!clipboard.writeText) throw error
-    }
+  try {
+    const types = ['text/plain', 'text/html']
+    if (ClipboardItem.supports?.('image/svg+xml')) types.push('image/svg+xml')
+    const blobs = types.map((type) => [
+      type,
+      source.then((svg) => new Blob([svg], { type })),
+    ])
+    await navigator.clipboard.write([
+      new ClipboardItem(Object.fromEntries(blobs)),
+    ])
+  } catch {
+    await navigator.clipboard.writeText(await source)
   }
-
-  const svg = await source
-  if (clipboard?.writeText) await clipboard.writeText(svg)
-  else legacyCopy(svg)
 }
 /* eslint-enable baseline-js/use-baseline */
 
