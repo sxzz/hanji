@@ -11,7 +11,6 @@ import {
   strokeVariantIndex,
   type AnimCJKRegion,
   type PackedAnimCJK,
-  type PackedMedians,
   type PackedStrokeGroup,
   type PackedStrokeShard,
 } from '#shared/strokes.ts'
@@ -33,102 +32,34 @@ const DIRECT_STROKE_COLUMNS = COLUMNS.filter(
   (column) => column !== 'hk',
 ) as Exclude<Column, 'hk'>[]
 
-interface AnimCJKRecord {
-  character?: unknown
-  medians?: unknown
-  strokes?: unknown
-}
-
-function packMedians(value: unknown, character: string): PackedMedians {
-  if (!Array.isArray(value) || value.length === 0)
-    throw new Error(`AnimCJK ${character} has no medians`)
-
-  return value.map((stroke, strokeIndex) => {
-    if (!Array.isArray(stroke) || stroke.length < 2)
-      throw new Error(
-        `AnimCJK ${character} stroke ${strokeIndex + 1} has too few points`,
-      )
-    const packed: number[] = []
-    for (const point of stroke) {
-      if (
-        !Array.isArray(point) ||
-        point.length !== 2 ||
-        point.some((coordinate) => !Number.isFinite(coordinate))
-      )
-        throw new Error(
-          `AnimCJK ${character} stroke ${strokeIndex + 1} has an invalid point`,
-        )
-      packed.push(Number(point[0]), Number(point[1]))
-    }
-    return packed
-  })
-}
-
-function packOutlines(value: unknown, character: string): string[] {
-  if (!Array.isArray(value) || value.length === 0)
-    throw new Error(`AnimCJK ${character} has no outlines`)
-
-  return value.map((outline, strokeIndex) => {
-    if (
-      typeof outline !== 'string' ||
-      !/^\s*m/i.test(outline) ||
-      /[<>]/.test(outline)
-    )
-      throw new Error(
-        `AnimCJK ${character} stroke ${strokeIndex + 1} has an invalid outline`,
-      )
-    return outline
-  })
-}
-
-/** Read only selected characters, retaining the official clipped-animation data. */
 export function parseAnimCJKGraphics(
   source: string,
   selected: ReadonlySet<string>,
 ): Map<string, PackedAnimCJK> {
   const out = new Map<string, PackedAnimCJK>()
-  for (const [index, line] of source.split('\n').entries()) {
-    if (!line.trim()) continue
-    let record: AnimCJKRecord
-    try {
-      record = JSON.parse(line) as AnimCJKRecord
-    } catch {
-      throw new Error(`invalid AnimCJK JSON on line ${index + 1}`)
+  for (const line of source.split('\n')) {
+    if (!line) continue
+    const record = JSON.parse(line) as {
+      character: string
+      medians: number[][][]
+      strokes: string[]
     }
-    if (
-      typeof record.character !== 'string' ||
-      Array.from(record.character).length !== 1
-    )
-      throw new Error(`invalid AnimCJK character on line ${index + 1}`)
     if (!selected.has(record.character)) continue
-    if (out.has(record.character))
-      throw new Error(`duplicate AnimCJK character: ${record.character}`)
-    const medians = packMedians(record.medians, record.character)
-    const outlines = packOutlines(record.strokes, record.character)
-    if (medians.length !== outlines.length)
-      throw new Error(`AnimCJK ${record.character} stroke count mismatch`)
-    out.set(record.character, { medians, outlines })
+    out.set(record.character, {
+      medians: record.medians.map((stroke) => stroke.flat()),
+      outlines: record.strokes,
+    })
   }
   return out
 }
-
-const compareCharacters = (left: string, right: string) =>
-  left.codePointAt(0)! - right.codePointAt(0)!
 
 function wantedCharacters(rows: readonly CharRow[]) {
   const wanted = Object.fromEntries(
     ANIMCJK_REGIONS.map((region) => [region, new Set<string>()]),
   ) as Record<AnimCJKRegion, Set<string>>
-
-  const cn = REGIONS.indexOf('cn')
-  const tw = REGIONS.indexOf('tw')
-  const jp = REGIONS.indexOf('jp')
-  const kr = REGIONS.indexOf('kr')
   for (const row of rows) {
-    wanted.cn.add(row.chars[cn]!)
-    wanted.tw.add(row.chars[tw]!)
-    wanted.jp.add(row.chars[jp]!)
-    wanted.kr.add(row.chars[kr]!)
+    for (const region of ANIMCJK_REGIONS)
+      wanted[region].add(row.chars[REGIONS.indexOf(region)]!)
     if (row.old) wanted.jp.add(row.old.char)
   }
   return wanted
@@ -186,22 +117,14 @@ export async function buildStrokeData(rows: readonly CharRow[]): Promise<void> {
       break
     }
 
-    // The Unihan chain initializes row.strokes. A resolved stroke-order
-    // drawing takes priority everywhere, including the detail page.
-    for (const [index, region] of REGIONS.entries()) {
-      const variant = strokeVariantIndex(strokeMap, region)
-      const count =
-        variant === undefined
-          ? undefined
-          : group.variants[variant]?.outlines.length
-      if (count) row.strokes[index] = count
+    // A drawn stroke order overrides the Unihan stroke count everywhere.
+    for (const column of COLUMNS) {
+      const variant = strokeVariantIndex(strokeMap, column)
+      if (variant === undefined) continue
+      const count = group.variants[variant]!.outlines.length
+      if (column === 'old') row.old!.strokes = count
+      else row.strokes[REGIONS.indexOf(column)] = count
     }
-    const oldVariant = strokeVariantIndex(strokeMap, 'old')
-    const oldCount =
-      oldVariant === undefined
-        ? undefined
-        : group.variants[oldVariant]?.outlines.length
-    if (row.old && oldCount) row.old.strokes = oldCount
 
     if (group.variants.length > 0) {
       row.strokeMap = strokeMap
@@ -215,9 +138,9 @@ export async function buildStrokeData(rows: readonly CharRow[]): Promise<void> {
   let outputBytes = 0
   for (const [index, shard] of shards.entries()) {
     const groups = Object.fromEntries(
-      [...shard]
-        .toSorted(([left], [right]) => compareCharacters(left, right))
-        .map(([groupKey, group]) => [groupKey, group]),
+      [...shard].toSorted(
+        ([left], [right]) => left.codePointAt(0)! - right.codePointAt(0)!,
+      ),
     )
     const output: PackedStrokeShard = {
       _meta: {
