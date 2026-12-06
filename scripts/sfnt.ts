@@ -2,7 +2,6 @@ import { Buffer } from 'node:buffer'
 
 export interface SfntNames {
   family: string
-  fullName?: string
   postscriptName: string
 }
 
@@ -64,11 +63,10 @@ export function renameSfnt(font: Buffer, names: SfntNames): Buffer {
 
   const count = output.readUInt16BE(name.offset + 2)
   const strings = name.offset + output.readUInt16BE(name.offset + 4)
-  const fullName = names.fullName ?? names.family
   const replacements: Partial<Record<number, string>> = {
     1: names.family,
     3: names.postscriptName,
-    4: fullName,
+    4: names.family,
     6: names.postscriptName,
     16: names.family,
     21: names.family,

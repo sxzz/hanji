@@ -9,11 +9,12 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import * as fontkit from 'fontkit'
+import { create, type Font } from 'fontkit'
 import { describe, expect, it } from 'vitest'
 import { messages } from '../app/locales/all.ts'
 import { LOCALE_META, type Locale } from '../app/locales/index.ts'
 import { partitionSignature } from '../scripts/cmap.ts'
+import { UI_FONT_LOCALES, unicodeRange } from '../scripts/font-utils.ts'
 import { DATA_DIR, FONT_DIR } from '../scripts/sources.ts'
 import { frequencyRankOf } from '#shared/frequency.ts'
 import { formsOf } from '#shared/links.ts'
@@ -41,13 +42,6 @@ const data: CharsData = JSON.parse(
 )
 const rows = new Map(data.rows.map((row) => [row.key, row]))
 const locales = Object.keys(messages) as Locale[]
-const uiFontLocales = locales.filter(
-  (locale, index) =>
-    locales.findIndex(
-      (candidate) =>
-        LOCALE_META[candidate].uiFamily === LOCALE_META[locale].uiFamily,
-    ) === index,
-)
 
 /** The data, rather than this test, decides which codepoints Noto cannot draw. */
 const supplementalChars = Object.fromEntries(
@@ -67,23 +61,6 @@ for (const row of data.rows) {
   }
 }
 
-function unicodeRange(chars: Iterable<string>): string {
-  const points = [...chars]
-    .map((char) => char.codePointAt(0)!)
-    .toSorted((left, right) => left - right)
-  const parts: string[] = []
-  for (let index = 0; index < points.length;) {
-    let end = index
-    while (end + 1 < points.length && points[end + 1] === points[end]! + 1)
-      end++
-    const start = points[index]!.toString(16).toUpperCase()
-    const finish = points[end]!.toString(16).toUpperCase()
-    parts.push(index === end ? `U+${start}` : `U+${start}-${finish}`)
-    index = end + 1
-  }
-  return parts.join(',')
-}
-
 /** Which chunk holds a character is not known up front, so open them all. */
 const fontsOf = (region: string) =>
   readdirSync(FONT_DIR)
@@ -93,18 +70,16 @@ const fontsOf = (region: string) =>
     .toSorted()
     .map((name) => ({
       name,
-      font: fontkit.create(readFileSync(join(FONT_DIR, name))) as fontkit.Font,
+      font: create(readFileSync(join(FONT_DIR, name))) as Font,
     }))
 
 const fonts = Object.fromEntries(REGIONS.map((r) => [r, fontsOf(r)]))
 const supplementalFonts = Object.fromEntries(
   STYLES.map((style) => [
     style,
-    fontkit.create(
-      readFileSync(join(FONT_DIR, `hanji-rare-${style}.woff2`)),
-    ) as fontkit.Font,
+    create(readFileSync(join(FONT_DIR, `hanji-rare-${style}.woff2`))) as Font,
   ]),
-) as Record<Style, fontkit.Font>
+) as Record<Style, Font>
 
 /** Glyph IDs are not comparable across subsets, so compare outlines. */
 function outline(region: string, char: string): string {
@@ -280,7 +255,7 @@ describe('subset loading', () => {
     for (const style of STYLES) {
       for (const region of REGIONS)
         expect(css).toContain(`hanji-${style}-${region}-0.woff2`)
-      for (const locale of uiFontLocales) {
+      for (const locale of UI_FONT_LOCALES) {
         for (let index = 0; index < 4; index++) {
           const stylesheet =
             style === 'sans' && locale === 'zh-CN' ? css : uiCss
@@ -304,9 +279,7 @@ describe('interface subset coverage', () => {
       )
       .map((name) => ({
         name,
-        font: fontkit.create(
-          readFileSync(join(FONT_DIR, name)),
-        ) as fontkit.Font,
+        font: create(readFileSync(join(FONT_DIR, name))) as Font,
       }))
 
   it('carries every Korean reading in every distinct UI font family', () => {
@@ -316,7 +289,7 @@ describe('interface subset coverage', () => {
       ),
     ]
     const uiFonts = Object.fromEntries(
-      uiFontLocales.map((locale) => [locale, uiFontsFor('sans', locale)]),
+      UI_FONT_LOCALES.map((locale) => [locale, uiFontsFor('sans', locale)]),
     )
 
     expect(hangul.length).toBeGreaterThan(300)
