@@ -366,6 +366,7 @@ usePageSeo({
       <div
         class="shrink-0 self-center md:sticky md:top-[calc(var(--nav-h)_+_2rem)] md:self-start"
       >
+        <h1 class="sr-only">{{ row.key }}</h1>
         <OverprintChar
           :row="row"
           :only="compared"
