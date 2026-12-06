@@ -31,17 +31,15 @@ const homeFontPreloads = [
 useHead({
   titleTemplate: (title) => {
     if (title) return `${title} \u00B7 ${t('meta.title')}`
-    // The home page names the brand in both scripts unless they coincide.
+    // Home: both names, unless the locale's title already is the Latin one.
     const brand =
       t('meta.title') === t('meta.name')
         ? t('meta.title')
         : `${t('meta.title')} ${t('meta.name')}`
     return `${brand} \u00B7 ${t('meta.slogan')}`
   },
-  // Font-face declarations do not style the fallback frame themselves. Fetch
-  // later unicode ranges at high priority without making their CSS block the
-  // first paint; each preload becomes a stylesheet as soon as it arrives. A
-  // small critical sheet discovers the initial fonts before the first paint.
+  // Only the small critical sheet blocks first paint; the full @font-face
+  // sheets load as non-blocking preloads that turn into stylesheets.
   link: () => [
     { rel: 'stylesheet' as const, href: criticalFontStylesheet },
     ...(isHome.value
