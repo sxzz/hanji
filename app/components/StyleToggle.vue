@@ -16,16 +16,7 @@ const markOf = (option: string) => FACE_MARKS[option]![t(`style.${option}`)]
 </script>
 
 <template>
-  <!--
-    One control, not two targets: the pair reads as a single switch, and the
-    label shows which side is on.
-
-    Which half looks active is decided by `data-style` on the root, not by a
-    class binding. The root attribute is written by an inline script before
-    first paint, whereas a class rendered at prerender time says "sans" and
-    hydration does not rewrite it -- so a reader who chose serif would come
-    back to a switch pointing at the wrong one.
-  -->
+  <!-- The active half is styled from root data-style, which survives prerendering -->
   <button
     type="button"
     class="focus-ring h-8 flex items-center rounded px-1"

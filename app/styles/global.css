@@ -1,12 +1,7 @@
 html {
   color-scheme: light;
   background: var(--c-paper);
-  /*
-   * Height of the sticky nav, which AppHeader pins to the row it draws. Also
-   * the offset anything sticky below it has to clear -- the table head, the
-   * character on a detail page -- and the room the browser leaves when it
-   * scrolls to a target of its own.
-   */
+  /* Sticky nav height, cleared by everything sticky below it */
   --nav-h: 4rem;
   scroll-padding-top: var(--nav-h);
 }
@@ -14,13 +9,8 @@ html.dark {
   color-scheme: dark;
 }
 
-/*
- * The static page is always rendered with default preferences. An inline head
- * script adds this attribute only when local state says Vue will replace that
- * first frame. Keeping the body hidden turns a wrong-content flash into one
- * reveal after hydration. With JavaScript disabled the attribute is never
- * added, so the complete SSG page remains available.
- */
+/* Set by the head script when stored preferences differ from the prerendered
+   defaults; hides one wrong frame until hydration */
 html[data-restoring-preferences] body {
   visibility: hidden;
 }
@@ -33,11 +23,8 @@ html[data-restoring-preferences] body {
 
 body {
   font-family: var(--font-ui);
-  /* Spaces between Han and Latin/digits are the renderer's job, so the copy
-     itself carries none. Browsers without support simply set it tight. */
+  /* The copy carries no Han–Latin spaces; the renderer adds them */
   text-autospace: normal;
-  /* Prefer a slightly earlier wrap over leaving one orphaned character on the
-     final line. Browsers without the newer algorithm fall back naturally. */
   text-wrap: pretty;
   color: var(--c-ink);
   background: var(--c-paper);
@@ -78,23 +65,8 @@ body {
   }
 }
 
-/*
- * The five Han columns, pinned to their own region and never following the
- * interface language. Noto remains the measured regional face; a dynamically
- * subset project font follows it for explicit codepoints Noto does not cover.
- * Both are unicode-range subsets, so only the file that contains a visible
- * character is requested.
- *
- * The typeface is chosen by `data-style` on the root rather than by a class
- * binding. The root attribute is set by an inline script before first paint,
- * so a reader who chose serif sees serif immediately -- whereas a class
- * binding would be rendered as sans at prerender time and hydration does not
- * rewrite it.
- *
- * scripts/build-fonts.ts generates the @font-face rules into Vite-built sans
- * and serif stylesheets, chunked by unicode-range, so the browser fetches only
- * the chunks holding characters on screen.
- */
+/* Han columns are pinned to their region's face, never the interface
+   language. data-style on the root is set before first paint. */
 .hanji-cn {
   font-family: 'Hanji Sans CN', 'Hanji Rare Sans', sans-serif;
 }
@@ -127,11 +99,7 @@ html[data-style='serif'] .hanji-kr {
   font-family: 'Hanji Serif KR', 'Hanji Rare Serif', serif;
 }
 
-/*
- * Table grid. The Han columns keep their shape at every width -- the run
- * underline has to span all of them for "count the runs" to work, so narrow
- * screens scale the characters down rather than reflowing into 2x2.
- */
+/* Thumbnail column plus the region columns */
 .row-grid {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
@@ -143,18 +111,12 @@ html[data-style='serif'] .hanji-kr {
   }
 }
 
-/*
- * Keyboard focus. Written by hand rather than composed from utilities because
- * outline-width alone does nothing while outline-style is still `none`.
- */
 .focus-ring:focus-visible {
   outline: 2px solid var(--c-g2);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Circle flags keep the same optical weight as the one-character labels they
-   replace, without depending on each platform's emoji artwork. */
 .region-flag {
   display: inline-block;
   width: 1.35em;
@@ -163,8 +125,7 @@ html[data-style='serif'] .hanji-kr {
   vertical-align: -0.2em;
 }
 
-/* Named character thumbnails morph into their detail-page stack. These
-   pseudo-elements live on the root, out of reach of scoped styles. */
+/* Root pseudo-elements, out of reach of scoped styles */
 ::view-transition-group(*) {
   animation-duration: 420ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
@@ -178,9 +139,7 @@ html[data-style='serif'] .hanji-kr {
   }
 }
 
-/* See the comment in StyleToggle.vue: the active option is chosen by the root
-   attribute so it survives prerendering. */
-/* Each half is set in the face it names, whichever one is currently active. */
+/* The active half follows the root attribute so it survives prerendering */
 .style-option {
   color: var(--c-ink-mute);
 }
@@ -192,8 +151,7 @@ html[data-style='serif'] .style-option[data-option='serif'] {
   color: var(--c-ink);
 }
 
-/* See the comment in ThemeToggle.vue: which icon shows follows the root class
-   rather than a binding, so it survives prerendering. */
+/* Follows the root class rather than a binding, to survive prerendering */
 .theme-icon {
   display: none;
 }
@@ -205,7 +163,6 @@ html.dark .theme-icon-light {
   display: none;
 }
 
-/* Nav links say where you are by weight of color, not by a rule underneath. */
 .nav-link:hover,
 .nav-link.router-link-exact-active {
   color: var(--c-ink);

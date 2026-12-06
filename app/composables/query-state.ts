@@ -2,13 +2,8 @@ import { useRouteQuery } from '@vueuse/router'
 import { toValue, type MaybeRefOrGetter, type Ref } from 'vue'
 
 /**
- * Two-way bind a piece of state to a URL query parameter.
- *
- * The raw stored value is always the serialized string, so VueUse's identity
- * check against the default works for tuples and arrays too -- which is what
- * keeps `?st=1-36` out of the URL when the stroke range was never touched.
- * VueUse batches several writes in one tick into a single navigation, so
- * clearing four filters at once clears all four rather than only the last.
+ * Stores the serialized string so VueUse's default check works for tuples
+ * too, keeping e.g. `?st=1-36` out of the URL until it is touched.
  */
 export interface QueryCodec<T> {
   /** Throws on a value it cannot read, which falls back to the default. */

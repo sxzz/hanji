@@ -19,12 +19,7 @@ function skipToTable() {
 </script>
 
 <template>
-  <!--
-    Stuck to the top: the reader changes typeface, language and columns while
-    reading the table, and having to scroll back up to reach them made those
-    controls feel further away than they are. Height is fixed rather than
-    padded so --nav-h can be relied on by everything sticky underneath.
-  -->
+  <!-- Fixed height so --nav-h holds for everything sticky below -->
   <header class="sticky top-0 z-40 bg-paper">
     <a
       v-if="route.name === 'index'"
@@ -34,13 +29,10 @@ function skipToTable() {
       >{{ t('table.skip') }}</a
     >
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <!-- Positioned for the options panel, which drops to the full width of
-           this row on a narrow screen. -->
+      <!-- Anchors the options panel, full width on narrow screens -->
       <div class="relative h-[var(--nav-h)] flex items-center">
         <BrandMenu />
 
-        <!-- Once the nav has room, the install action precedes “关于”; only a
-             narrow phone keeps it beside the hero's character-details link. -->
         <nav class="flex items-center gap-1 text-sm text-mute md:gap-3">
           <ClientOnly>
             <PwaInstallPrompt

@@ -10,7 +10,6 @@ import { COLUMNS } from '#shared/types.ts'
 const { t } = useT()
 const { flags, outline, shown, locked, toggleColumn } = usePrefs()
 
-/** Reader preferences, each labeled by `options.<key>` and `<key>Hint`. */
 const options = [
   { key: 'flags', model: flags },
   { key: 'outline', model: outline },
@@ -58,8 +57,7 @@ onKeyStroke('Escape', () => {
             class="focus-ring mt-0.5 size-4 shrink-0 accent-$c-g2"
           />
           <span>
-            <!-- The panel hangs inside a muted nav, so the label has to
-                 reclaim ink color or it inherits the nav's gray -->
+            <!-- Reclaim ink from the muted nav -->
             <span class="text-sm text-ink font-medium">{{
               t(`options.${option.key}`)
             }}</span>
@@ -69,10 +67,6 @@ onKeyStroke('Escape', () => {
           </span>
         </label>
 
-        <!-- One track per column, in the order the table itself draws them,
-             kyujitai included: what the row switches off is exactly what stops
-             appearing, in the same places. Every control shares RegionOption's
-             edge-and-key selected state. -->
         <div class="mt-3 border-t border-rule pt-3">
           <span class="text-sm text-ink font-medium">{{
             t('options.columns')

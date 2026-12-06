@@ -86,15 +86,13 @@ export function useOverprintCycle(
   const { start: openGrace, stop: cancelGrace } = useTimeoutFn(
     () => {
       step.value = 0
-      // A reader who has asked for less motion still gets the fan and the
-      // first form; what they are spared is the loop that keeps changing it.
+      // Reduced motion still lights the first form, without the loop
       if (motion.value !== 'reduce') resume()
     },
     GRACE_MS,
     { immediate: false },
   )
 
-  /** Stop walking the forms, whether or not the pointer is still on the stack. */
   function stopWalking() {
     cancelGrace()
     pause()
@@ -130,7 +128,7 @@ export function useOverprintCycle(
 
   function drag(event: PointerEvent) {
     if (!scrubbing.value) return
-    // No button held: the release happened where the page never saw it.
+    // The button was released outside the page
     if (!event.buttons) return release(event)
     const travel = event.clientX - origin
     if (Math.abs(travel) > DRAG_SLOP) dragged.value = true
@@ -164,7 +162,6 @@ export function useOverprintCycle(
     return step.value === undefined ? undefined : list[step.value % list.length]
   })
 
-  /** Only while a hand is on it; the stylesheet owns every other resting place. */
   const fan = computed(() =>
     scrubbing.value ? `${reach.value.toFixed(2)}px` : undefined,
   )
@@ -181,7 +178,6 @@ export function useOverprintCycle(
       pointerdown: down,
       pointermove: drag,
       pointerup: release,
-      // Losing the pointer ends the scrub, whatever took it away.
       lostpointercapture: release,
       pointercancel: (event) => {
         release(event)

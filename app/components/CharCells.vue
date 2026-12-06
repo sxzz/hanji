@@ -25,14 +25,12 @@ const signature = computed(() =>
 )
 const segments = computed(() => segmentsOf(signature.value))
 
-/** One run means one form everywhere, which color cannot usefully encode. */
 const colorOf = (group: number) =>
   segments.value.length === 1 ? 'var(--c-rule)' : groupColor(group)
 
 const cells = computed(() =>
   regions.value.map((region) => {
     const index = REGIONS.indexOf(region)
-    // REGIONS and chars have the same length, so this index is always in range
     const char = props.row.chars[index]!
     return {
       region,
@@ -40,7 +38,6 @@ const cells = computed(() =>
       font: fontRegionOf(props.row, index),
       lang: COLUMN_LANG[region],
       codePoint: formatCodePoint(char),
-      // Only Japan has a second historical form to show
       old: region === 'jp' && showOld.value ? props.row.old?.char : undefined,
     }
   }),
@@ -75,10 +72,6 @@ const cells = computed(() =>
       </span>
     </div>
 
-    <!--
-      Regions in one group join into a single run; the number of runs is the
-      number of distinct forms.
-    -->
     <div
       class="grid mt-1.5 gap-[3px]"
       :style="{

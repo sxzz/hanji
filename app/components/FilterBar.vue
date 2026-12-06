@@ -61,7 +61,6 @@ function reverseSort() {
   chars.order.value = chars.order.value === 'asc' ? 'desc' : 'asc'
 }
 
-/** Region choices in the table's column order. */
 const regionChoices = <T extends Region>(regions: readonly T[]) =>
   COLUMNS.filter((column): column is T =>
     (regions as readonly string[]).includes(column),
@@ -92,10 +91,7 @@ function patternLabel(signature: string): string {
   })}`
 }
 
-/**
- * Zero-count choices normally stay out of the way, except when selected: an
- * active choice must remain on screen so the reader can always turn it off.
- */
+// A selected choice stays visible at zero so it can be turned off
 const varieties = computed(() => {
   const selected = new Set(chars.patterns.value)
   return chars.patternGroups.value
@@ -154,7 +150,6 @@ const strokeHigh = computed({
     ]),
 })
 
-/** Tier labels live under char.tier; old forms use region.old. */
 const listingOptions = computed(() =>
   listingOptionsFor(visibleColumns.value).map((entry) => {
     if (entry.kind === 'old') {
@@ -268,8 +263,7 @@ function toggleRegion(region: string) {
             :options="sorts"
             @repeat="reverseSort"
           />
-          <!-- Frequency needs its own regional corpus choice. Stroke sorting
-               reuses the always-visible region beside the stroke range. -->
+          <!-- Stroke sorting reuses the region beside the stroke range -->
           <RegionChoice
             v-if="chars.sortKey.value === 'freq'"
             v-model="chars.freqRegion.value"
@@ -313,12 +307,7 @@ function toggleRegion(region: string) {
       </div>
     </div>
 
-    <!--
-      Every partition the columns on show can describe -- fifteen of them for
-      four columns, five for three. Broad “N forms” choices share the first row;
-      exact regional partitions share the second so either level scans as one
-      set instead of several separate groups.
-    -->
+    <!-- Broad “N forms” choices on the first row, exact partitions on the second -->
     <div class="filter-field filter-field-start">
       <span class="filter-label h-7 flex items-center eyebrow">{{
         t('filter.pattern')
@@ -353,16 +342,8 @@ function toggleRegion(region: string) {
 </template>
 
 <style scoped>
-/*
- * One layout system the whole way down: every level here is flex, so a field
- * behaves the same whether it stands on its own row or shares one.
- *
- * A field is a label and its control side by side. Every field that opens a row
- * gives its label a fixed width, so the controls down the left edge -- search,
- * common, listed, dimension, pattern -- all start on the same line. Only a
- * field that joins a row already opened by another takes just the width of its
- * word: it has nothing above or below it to line up with.
- */
+/* A field that opens a row gets a fixed label width so controls on the left
+   edge align; a field joining a row sizes its label to its word. */
 .filter-form {
   --filter-label-width: 4.5rem;
   --filter-column-gap: 0.5rem;
@@ -449,9 +430,7 @@ function toggleRegion(region: string) {
   }
 }
 
-/* The complete search row, including its result count, first fits at 46rem.
-   Below that width a later field can wrap, so every field keeps the shared
-   label column. Once the row fits, inline labels can shrink to their copy. */
+/* Once the whole search row fits, inline labels shrink to their copy */
 @media (min-width: 46rem) {
   .filter-line .filter-field ~ .filter-field .filter-label {
     width: auto;

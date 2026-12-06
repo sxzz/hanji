@@ -1,25 +1,12 @@
-/*
- * Proof-sheet palette.
- * The accents encode grouping, not region: regional identity comes from
- * column position and its label. The primary signal for grouping is the gap
- * between runs, with color as a redundant second channel, so the grouping
- * stays readable in grayscale and with color vision deficiency.
- *
- * The first group takes ink rather than an accent -- see groupColor() -- so
- * five accents cover the six columns a row can offer, and the accents carry
- * only departures from the baseline form.
- *
- * These accents continue the proof-sheet language in bars and filters. The
- * overprint itself has a separate equal-strength plate palette below: no one
- * region is promoted to the ink baseline there.
- */
+/* Accents encode grouping, not region, and back up the gaps between runs so
+   grouping survives grayscale and color vision deficiency. */
 :root {
-  --c-ink: #16151a; /* ink, softer and slightly cooler than black */
+  --c-ink: #16151a;
   --c-ink-soft: #4a4852;
   --c-ink-mute: #6b6872; /* 4.5:1 on sunk paper at 11px */
-  --c-paper: #fbfaf7; /* paper, a faintly warm off-white */
+  --c-paper: #fbfaf7;
   --c-paper-sunk: #f2f0ea;
-  --c-rule: #d3cfc6; /* rules and hairlines */
+  --c-rule: #d3cfc6;
 
   --c-g1: #d1503f; /* proof red */
   --c-g2: #3f72bd; /* blue pencil */
@@ -27,38 +14,22 @@
   --c-g4: #8d5cb4; /* violet */
   --c-g5: #1f8d81; /* verdigris */
 
-  /*
-   * Five fixed, equal-strength overprint inks. Low chroma keeps dense strokes
-   * legible; wide hue spacing still separates the outlines without making a
-   * region's plate brighter or darker than its peers.
-   */
+  /* Equal-strength overprint inks: low chroma keeps dense strokes legible */
   --c-o1: oklch(0.5 0.065 24);
   --c-o2: oklch(0.5 0.065 247);
   --c-o3: oklch(0.5 0.065 104);
   --c-o4: oklch(0.5 0.065 315);
   --c-o5: oklch(0.5 0.065 175);
 
-  /*
-   * Keep overlaps bounded: a fourth plate should reveal another form, not
-   * compound the shared strokes into an opaque block.
-   */
+  /* A fourth plate should reveal another form, not darken shared strokes */
   --overprint-blend: darken;
 
-  /* Interface body type, which follows the interface language: a page about
-     glyph differences must not itself set its own copy in the wrong regional
-     forms. Latin comes from a face designed for it, Han from our subset of
-     the copy. Every face here is served by us -- the Noto names further along
-     are only picked up if the reader happens to have them installed, and
-     nothing reaches a font CDN. */
+  /* Follows the interface language so the copy never shows the wrong regional
+     forms. All faces are self-hosted; the Noto names only match local installs. */
   --font-ui:
     'UI Latin Sans', 'UI zh-CN Sans', 'Hanji Rare Sans', 'Noto Sans',
     'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
-  /* The data columns -- codepoints, stroke counts, frequency ranks -- used to
-     have a face of their own. They no longer need one: Noto Sans and Noto
-     Serif set their figures on a fixed width already, so the columns line up
-     in the interface face, and following it keeps the numbers in step with
-     the language and with the typeface switch. The monospace tail is a last
-     resort for a reader whose webfonts never arrive. */
+  /* Noto figures are already fixed-width; monospace is only a last resort */
   --font-mono: var(--font-ui), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -86,8 +57,7 @@ html[lang='ko-KR'] {
     'Noto Sans KR', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The typeface switch reaches the whole interface, not only the table. The
-   language pairs stay more specific so they keep winning. */
+/* Language pairs below stay more specific so they keep winning */
 html[data-style='serif'] {
   --font-ui:
     'UI Latin Serif', 'UI zh-CN Serif', 'Hanji Rare Serif', 'Noto Serif',
@@ -126,7 +96,6 @@ html.dark {
   --c-paper-sunk: #1b1b1f;
   --c-rule: #3a3a41;
 
-  /* The proof-sheet accents keep their identities on dark paper. */
   --c-g1: #d2604f;
   --c-g2: #5d8fd4;
   --c-g3: #c08f33;
@@ -139,6 +108,6 @@ html.dark {
   --c-o4: oklch(0.68 0.055 315);
   --c-o5: oklch(0.68 0.055 175);
 
-  /* The lightest visible plate wins on dark paper without accumulating glare. */
+  /* Lightest plate wins, so overlaps don't accumulate glare */
   --overprint-blend: lighten;
 }

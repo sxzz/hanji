@@ -34,11 +34,7 @@ const iconOnly = computed(
 </script>
 
 <template>
-  <!--
-    Regional artwork is content, never state. Selection therefore lives on
-    the control's edge and surface contrast, where neither a flag nor a short
-    text label can cover it. Muting resting flags is only a supporting cue.
-  -->
+  <!-- Flags are content, not state: selection lives on the edge and surface -->
   <button
     type="button"
     class="region-option focus-ring"
@@ -119,26 +115,15 @@ const iconOnly = computed(
   gap: 0.375rem;
 }
 
-/*
- * The edge stays a hairline in every state; what separates them is how dark it
- * is. Selected takes soft ink, a charcoal nowhere near any gray the resting
- * range can reach, so the two never meet in the middle.
- */
+/* Selected takes soft ink, far from any gray the resting range reaches */
 .region-option-active {
   border-color: var(--c-ink-soft);
   background: var(--c-paper);
   color: var(--c-ink);
 }
 
-/*
- * Hover stays inside the range its own state already owns: a resting option
- * lifts its ink but keeps a pale edge, well short of the selected one, because
- * a border darkened all the way to ink-mute used to read as selected on its
- * own. Gated behind a real pointer because a touch browser leaves :hover on
- * whatever was tapped last -- the column you just switched off would otherwise
- * keep wearing the hover look until you tapped somewhere else, which is exactly
- * when the two states were hardest to tell apart.
- */
+/* Hover keeps a pale edge so it never reads as selected. Touch browsers leave
+   :hover on the last tap, so only real pointers get it. */
 @media (hover: hover) {
   .region-option-resting:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--c-ink-mute) 45%, var(--c-rule));

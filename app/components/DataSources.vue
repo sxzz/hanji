@@ -63,13 +63,8 @@ const { t, locale } = useT()
 </template>
 
 <style scoped>
-/*
- * Three columns of Han text will not fit a phone -- squeezed to a third of
- * 390px, a heading like “简繁、港台异体、日本新旧字体对应” sets one character
- * per line. So below sm each source reads as a block instead: what it is for,
- * what it is, what it is licensed under. The header row then has nothing left
- * to head, and the first cell carries its own label register.
- */
+/* Three Han columns set one character per line on a phone, so below sm each
+   source stacks as a block */
 .sources,
 .sources tbody,
 .sources tr,

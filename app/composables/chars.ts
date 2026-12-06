@@ -54,19 +54,14 @@ async function loadCharsData(): Promise<CharsData> {
     return JSON.parse(raw) as CharsData
   }
 
-  // The first page is already in SSR HTML. Keep this hydration-only dataset
-  // behind the CSS and fonts that determine the first visible paint.
+  // The first page is in the SSR HTML, so this can wait behind CSS and fonts
   const response = await fetch('/data/chars.json', { priority: 'low' })
   if (!response.ok)
     throw new Error(`character data returned ${response.status}`)
   return (await response.json()) as CharsData
 }
 
-/**
- * Keep the 3 MiB dataset out of the production JavaScript parser. SSR and the
- * dev client read the Vite-managed source; production browsers reuse the
- * separately cached public JSON.
- */
+/** Fetched as JSON in production to keep 3 MiB out of the JS parser. */
 const data = await loadCharsData()
 
 export const DIMENSIONS = ['glyph', 'cp'] as const
@@ -97,12 +92,7 @@ const namesOf = (row: CharRow): string[] => [
   ),
 ]
 
-/**
- * Character -> row indices. All five columns, the row key and the kyujitai go
- * into the index, so searching 国 and searching 國 land on the same row. That
- * is the "normalize, then match" behavior, without rerunning any conversion
- * at runtime.
- */
+/** Character -> row indices, so searching 国 or 國 finds the same row. */
 const charIndex = ((): Map<string, number[]> => {
   const index = new Map<string, number[]>()
   for (const [position, row] of data.rows.entries()) {
@@ -117,12 +107,7 @@ const charIndex = ((): Map<string, number[]> => {
   return index
 })()
 
-/**
- * A row's partition signature under the chosen comparison dimension, read over
- * the columns on show. Hiding a column repartitions what is left, so a row
- * whose shown regions ran CN | JP | HK+TW becomes a two-form row once Japan is
- * out -- and lands under the chip that says so.
- */
+/** A row's partition signature over the columns on show. */
 export const signatureOf = (
   row: CharRow,
   dimension: Dimension,
@@ -130,8 +115,7 @@ export const signatureOf = (
 ): string =>
   projectSignature(dimension === 'glyph' ? row.glyph : row.cp, columns)
 
-/** Group patterns by how many distinct ways of writing they describe.
- * Run count is variety count, which is the real structure of the content. */
+/** Group patterns by how many distinct forms they describe. */
 function byVariety(
   patterns: Iterable<string>,
 ): { variety: number; patterns: string[] }[] {
@@ -154,14 +138,9 @@ const strokeCount = (row: CharRow, region: Region): number =>
   row.strokes[REGIONS.indexOf(region)]!
 
 /**
- * Characters that appear in a row without being its key: the mainland 国 under
- * the row keyed 國, or 著 under 着. Each is a URL of its own that redirects to
- * the row it belongs to, rather than a 404.
- *
- * A handful stand for more than one row -- 发 is both 發 and 髮, 个 is both 個
- * and 箇 -- and take the row that comes first in the default order, which is
- * the one nearly every reader means. Characters that key a row of their own
- * (台, 里, 后) are left alone: they are not aliases of anything.
+ * Characters in a row that are not its key (国 under 國), whose URLs redirect
+ * to that row. One naming several rows (发: 發, 髮) takes the first in default
+ * order; characters keying their own row are not aliases.
  */
 export const aliasTarget = ((): Map<string, string> => {
   const out = new Map<string, string>()
@@ -248,8 +227,7 @@ export function useChars() {
       for (const index of charIndex.get(char) ?? []) hits.add(index)
     if (hits.size) return hits
 
-    // Fall back to a reading prefix: pinyin, jyutping, kana or Hangul all work,
-    // and tone marks are optional so `nian` finds nián
+    // Fall back to a reading prefix; tone marks are optional
     const lower = plainReading(text)
     for (const [index, row] of data.rows.entries()) {
       const readings = row.readings
@@ -273,11 +251,7 @@ export function useChars() {
 
   /**
    * Everything except the pattern filter, so chip counts react to the rest.
-   *
-   * A hidden column takes its own controls off the page, so its share of the
-   * selection is left out of the match too -- rather than narrowing the list
-   * from behind a control the reader can no longer see. The selection itself
-   * is kept, and comes back with the column.
+   * Selections for hidden columns are kept but not applied.
    */
   const base = computed(() => {
     const hits = searchHits.value
@@ -309,10 +283,6 @@ export function useChars() {
     return tally
   })
 
-  /**
-   * The partition chips are rebuilt whenever a column goes, because each
-   * number of visible regions has a different set of possible partitions.
-   */
   const patternGroups = computed(() => {
     const all = new Set<string>()
     for (const row of data.rows)
@@ -332,8 +302,7 @@ export function useChars() {
   }
 
   const rows = computed(() => {
-    // A selection made against a different set of columns describes partitions
-    // that no longer exist; it waits, unapplied, until those columns return.
+    // Patterns chosen under other columns wait until those columns return
     const available = patternGroups.value.flatMap((group) => group.patterns)
     const chosen = applicablePatternChoices(patterns.value, available)
     const filtered = chosen.length
@@ -348,8 +317,7 @@ export function useChars() {
     const compare = comparators[sortKey.value]
     const sign = order.value === 'desc' ? -1 : 1
     return filtered.toSorted((a, b) => {
-      // Reversing a frequency sort reverses ranked characters, not the meaning
-      // of “unranked”: rows absent from the selected corpus stay at the end.
+      // Unranked rows stay last in either direction
       if (sortKey.value === 'freq') {
         const left = frequencyRankOf(a, freqRegion.value)
         const right = frequencyRankOf(b, freqRegion.value)
@@ -395,19 +363,13 @@ export function useChars() {
     { immediate: true, flush: 'sync' },
   )
 
-  /** Rows on the current page. */
   const pageRows = computed(() => {
     if (!paged.value) return rows.value
     const start = (page.value - 1) * pageSize.value
     return rows.value.slice(start, start + pageSize.value)
   })
 
-  /**
-   * Watching `rows` would reset the page on every navigation: vue-router
-   * swaps the whole query object, so every filter computed re-evaluates and
-   * `toSorted` hands back a fresh array even when nothing relevant changed.
-   * Watch what the reader actually set instead.
-   */
+  // Not `rows`: every navigation re-sorts it into a fresh array
   const filterKey = computed(() =>
     JSON.stringify([
       dimension.value,
@@ -423,12 +385,8 @@ export function useChars() {
       pageSize.value,
     ]),
   )
-  /**
-   * Armed only once the first URL has settled. On a prerendered page the
-   * router starts out on the route as generated -- with no query -- and fills
-   * the real parameters in a moment later, which looks exactly like a filter
-   * change and would throw away a shared link's page number.
-   */
+  // A prerendered page fills in its query after mount, which must not reset
+  // a shared link's page number
   const settled = ref(false)
   onMounted(() => nextTick(() => (settled.value = true)))
   watch(filterKey, () => {
@@ -494,10 +452,7 @@ export type CharsState = ReturnType<typeof useChars>
 
 const CHARS_KEY: InjectionKey<CharsState> = Symbol('chars')
 
-/**
- * One instance per page. Filtering 7,000 rows is not free, and every component
- * that reads the state must see the same result set.
- */
+/** One instance per page, so filtering runs once and every reader agrees. */
 export function provideChars(): CharsState {
   const state = useChars()
   provide(CHARS_KEY, state)
