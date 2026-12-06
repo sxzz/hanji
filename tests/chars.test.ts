@@ -188,7 +188,7 @@ describe('taking either typeface as agreement', () => {
 describe('per-region stroke counts', () => {
   it('uses stroke-order geometry as the single value everywhere', () => {
     expect(row('以').strokes).toEqual([4, 5, 5, 5, 5])
-    expect(row('那').strokes).toEqual([6, 7, 7, 7, 6])
+    expect(row('那').strokes).toEqual([6, 7, 7, 7, 7])
     for (const region of REGIONS)
       expect(strokeDataRef(row('以'), region)).toBeDefined()
   })
@@ -196,7 +196,7 @@ describe('per-region stroke counts', () => {
   it.each([
     ['摒', 'jp', 14, 'kAlternateTotalStrokes'],
     ['屢', 'jp', 14, 'kRSAdobe_Japan1_6'],
-    ['那', 'kr', 6, 'kTotalStrokes'],
+    ['那', 'kr', 7, 'kTotalStrokes'],
   ] as const)(
     'falls back for %s in %s to %i from %s',
     (key, region, strokes) => {

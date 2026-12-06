@@ -235,14 +235,14 @@ describe('generated stroke shards', () => {
     expect(packedGroups).toBeGreaterThan(0)
     expect(packedGroups).toBeLessThanOrEqual(charsData.rows.length)
 
-    const timeShard = shards[Number.parseInt(strokeShardId('時'), 16)]!
-    const time = timeShard.groups['時']!
-    const timeRow = rows.get('時')!
-    const cn = strokeDataRef(timeRow, 'cn')!
-    const hk = strokeDataRef(timeRow, 'hk')!
-    const tw = strokeDataRef(timeRow, 'tw')!
-    const jp = strokeDataRef(timeRow, 'jp')!
-    expect(time.variants[cn.variant]).toBeDefined()
+    const intervalShard = shards[Number.parseInt(strokeShardId('間'), 16)]!
+    const interval = intervalShard.groups['間']!
+    const intervalRow = rows.get('間')!
+    const cn = strokeDataRef(intervalRow, 'cn')!
+    const hk = strokeDataRef(intervalRow, 'hk')!
+    const tw = strokeDataRef(intervalRow, 'tw')!
+    const jp = strokeDataRef(intervalRow, 'jp')!
+    expect(interval.variants[cn.variant]).toBeDefined()
     expect(tw.variant).toBe(jp.variant)
     expect(hk.variant).toBe(tw.variant)
     expect(cn.variant).not.toBe(tw.variant)
@@ -300,15 +300,15 @@ describe('generated stroke shards', () => {
     expect(group('要').variants).toHaveLength(1)
     expect(new Set(wantVariants)).toEqual(new Set([0]))
 
-    const haveRow = rows.get('有')!
-    const haveCn = strokeDataRef(haveRow, 'cn')!
-    const haveJp = strokeDataRef(haveRow, 'jp')!
-    const haveCnOutlines = group('有').variants[haveCn.variant]!.outlines
-    const haveJpOutlines = group('有').variants[haveJp.variant]!.outlines
-    expect(group('有').variants).toHaveLength(2)
-    expect(haveCn.variant).not.toBe(haveJp.variant)
-    expect(haveCnOutlines).not.toEqual(haveJpOutlines)
-    expect(haveCnOutlines.toSorted()).toEqual(haveJpOutlines.toSorted())
+    const exitRow = rows.get('出')!
+    const exitCn = strokeDataRef(exitRow, 'cn')!
+    const exitJp = strokeDataRef(exitRow, 'jp')!
+    const exitCnOutlines = group('出').variants[exitCn.variant]!.outlines
+    const exitJpOutlines = group('出').variants[exitJp.variant]!.outlines
+    expect(group('出').variants).toHaveLength(2)
+    expect(exitCn.variant).not.toBe(exitJp.variant)
+    expect(exitCnOutlines).not.toEqual(exitJpOutlines)
+    expect(exitCnOutlines.toSorted()).toEqual(exitJpOutlines.toSorted())
   })
 
   it('records direct availability and hides regions without data', () => {
@@ -317,6 +317,6 @@ describe('generated stroke shards', () => {
       char: '一',
       region: 'tw',
     })
-    expect(strokeDataRef(rows.get('骨')!, 'tw')).toBeUndefined()
+    expect(strokeDataRef(rows.get('兵')!, 'tw')).toBeUndefined()
   })
 })

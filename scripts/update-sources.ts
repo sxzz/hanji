@@ -124,7 +124,7 @@ async function githubLatestReleaseAsset(
 async function unicodeVersion(): Promise<string> {
   const res = await fetch(UNICODE_README)
   if (!res.ok) throw new Error(`cannot resolve latest Unicode: ${res.status}`)
-  const match = /for Version (\d+\.\d+\.\d+) of the Unicode Standard/.exec(
+  const match = /\bfor version (\d+\.\d+\.\d+) of the\s+Unicode\b/i.exec(
     await res.text(),
   )
   if (!match) throw new Error('cannot parse latest Unicode version')

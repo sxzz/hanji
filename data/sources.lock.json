@@ -1,120 +1,120 @@
 {
   "version": 1,
   "revisions": {
-    "github:zispace/hanzi-chars@main": "105544909cab18db1fedfd41a42c87408fbaac59",
-    "github:BYVoid/OpenCC@master": "f5de4dd6eb96186e5ab9973043e19873ed678288",
-    "github:parsimonhi/animCJK@master": "ec5e17cca76c87587790bcbce5ea0b4d4fb753d6",
+    "github:zispace/hanzi-chars@main": "6970aa7e4030253e22accfa5297d7e292d75a597",
+    "github:BYVoid/OpenCC@master": "3c518094b40d5fe2a2761b5845b911b7943d4252",
+    "github:parsimonhi/animCJK@master": "5bcfadee2ecdea8f87bea22fef6985017b116191",
     "github:adobe-fonts/source-han-sans@master": "0b993716f6910f0c8e00f957c767ab3cf5cb7602",
     "github:adobe-fonts/source-han-serif@master": "4356704ff7c68e9a84bf2bd489c9ebe186a9e2ef",
     "github:ruddfawcett/hanziDB.csv@master": "3e9f908d25f70674862343b201f6b641a36cd226",
     "github:scriptin/kanji-frequency@master": "62df93626e51a61c3dec58b51bfa20bef79491d7",
     "github:notofonts/noto-cjk@main": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
-    "github:Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project@main": "cfcb7cc869562443d6c6f85c935d0dd8dbdd69b6",
-    "github:takushun-wu/WenJinMincho@main": "a9b9653cf12857e10bdf1c22455afaa4e21dd9a3",
-    "github:notofonts/notofonts.github.io@main": "3c16704cb6f6e7c02268f7bc0cf86aaee598d16f",
+    "github:Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project@main": "43ca26e348e62dd5de7fe68ad602ad1847948246",
+    "github:takushun-wu/WenJinMincho@main": "51aaadf925717c89069e7f3b4f0a69ca9e80e5a6",
+    "github:notofonts/notofonts.github.io@main": "bfc31afe577504bc57290a92d067747a4331e3a3",
     "github-release:Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project": "V2.9.5795",
-    "unicode:ucd": "17.0.0"
+    "unicode:ucd": "18.0.0"
   },
   "assets": {
     "charlist/cn-1.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%B8%80%E7%BA%A7%E5%AD%97.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%B8%80%E7%BA%A7%E5%AD%97.txt",
       "sha256": "3b46d0e204271a86d2d7f990f408d8e01dbd20fc5ea9f0cea3ef4e6c46b19e44",
       "size": 14133
     },
     "charlist/cn-2.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%BA%8C%E7%BA%A7%E5%AD%97.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%BA%8C%E7%BA%A7%E5%AD%97.txt",
       "sha256": "cd584c8e2ae39fb0cabf6d793f47c0383ee7c1dd3210b5a5e1f114cb4832e954",
       "size": 12064
     },
     "charlist/cn-3.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%B8%89%E7%BA%A7%E5%AD%97.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E3%80%8A%E9%80%9A%E7%94%A8%E8%A7%84%E8%8C%83%E6%B1%89%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882013%E5%B9%B4%EF%BC%89%E4%B8%89%E7%BA%A7%E5%AD%97.txt",
       "sha256": "0ed75010dd3fbcf4e0362ac80463af240d4a08fa902f5f27cd6c6543b96ca573",
       "size": 6674
     },
     "charlist/tw-common.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E8%87%BA%E7%81%A3%E3%80%8A%E5%B8%B8%E7%94%A8%E5%9C%8B%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%881982%E5%B9%B4%EF%BC%89.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E8%87%BA%E7%81%A3%E3%80%8A%E5%B8%B8%E7%94%A8%E5%9C%8B%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%881982%E5%B9%B4%EF%BC%89.txt",
       "sha256": "d5247938cdb37a89ce2dc6f940342a8d1414dcd70e6fa65d51ebf5151cbc8058",
       "size": 19675
     },
     "charlist/tw-sub.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E8%87%BA%E7%81%A3%E3%80%8A%E6%AC%A1%E5%B8%B8%E7%94%A8%E5%9C%8B%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%881982%E5%B9%B4%EF%BC%89.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E8%87%BA%E7%81%A3%E3%80%8A%E6%AC%A1%E5%B8%B8%E7%94%A8%E5%9C%8B%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%881982%E5%B9%B4%EF%BC%89.txt",
       "sha256": "23491aa6b46b8a2a150c9e1a55773897415e69bb57a5dc6e4b8af7d512093d37",
       "size": 26690
     },
     "charlist/hk-common.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E9%A6%99%E6%B8%AF%E3%80%8A%E5%B8%B8%E7%94%A8%E5%AD%97%E8%A1%A8%E3%80%8B.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E9%A6%99%E6%B8%AF%E3%80%8A%E5%B8%B8%E7%94%A8%E5%AD%97%E8%A1%A8%E3%80%8B.txt",
       "sha256": "18f42fb2c8e57fae5fa79d4f185a23abbc0f64d3d9b8e5cb3fc083640e14f3e4",
       "size": 21938
     },
     "charlist/jp-joyo.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E6%97%A5%E6%9C%AC%E3%80%8A%E5%B8%B8%E7%94%A8%E6%BC%A2%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882010%E5%B9%B4%EF%BC%89.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E6%97%A5%E6%9C%AC%E3%80%8A%E5%B8%B8%E7%94%A8%E6%BC%A2%E5%AD%97%E8%A1%A8%E3%80%8B%EF%BC%882010%E5%B9%B4%EF%BC%89.txt",
       "sha256": "9075456c2901972a1094bb0ef8b898894f7d1dd5cab928459c3855cce36c41fc",
       "size": 10625
     },
     "charlist/jp-grade.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E6%97%A5%E6%9C%AC%E3%80%8A%E5%AD%A6%E5%B9%B4%E5%88%A5%E6%BC%A2%E5%AD%97%E9%85%8D%E5%BD%93%E8%A1%A8%E3%80%8B%EF%BC%882017%E5%B9%B4%EF%BC%89.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E6%97%A5%E6%9C%AC%E3%80%8A%E5%AD%A6%E5%B9%B4%E5%88%A5%E6%BC%A2%E5%AD%97%E9%85%8D%E5%BD%93%E8%A1%A8%E3%80%8B%EF%BC%882017%E5%B9%B4%EF%BC%89.txt",
       "sha256": "633eb2960f222b1beca821723c37605fb4af09571cdc5dc728787242a6300fdb",
       "size": 4432
     },
     "charlist/kr-basic.txt": {
-      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/105544909cab18db1fedfd41a42c87408fbaac59/data-charlist/%E9%9F%A9%E5%9B%BD%E3%80%8A%E6%BC%A2%E6%96%87%E6%95%99%E8%82%B2%E7%94%A8%E5%9F%BA%E7%A4%8E%E6%BC%A2%E5%AD%97%E3%80%8B%EF%BC%882000%E5%B9%B4%E7%89%88%EF%BC%89.txt",
+      "url": "https://raw.githubusercontent.com/zispace/hanzi-chars/6970aa7e4030253e22accfa5297d7e292d75a597/data-charlist/%E9%9F%A9%E5%9B%BD%E3%80%8A%E6%BC%A2%E6%96%87%E6%95%99%E8%82%B2%E7%94%A8%E5%9F%BA%E7%A4%8E%E6%BC%A2%E5%AD%97%E3%80%8B%EF%BC%882000%E5%B9%B4%E7%89%88%EF%BC%89.txt",
       "sha256": "2f719e3c8ed6fc20629c4925009a5aeccff9e518f539b8cbcb49306a877653f2",
       "size": 7466
     },
     "opencc/STCharacters.txt": {
-      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f5de4dd6eb96186e5ab9973043e19873ed678288/data/dictionary/STCharacters.txt",
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/STCharacters.txt",
       "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
       "size": 36026
     },
     "opencc/TSCharacters.txt": {
-      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f5de4dd6eb96186e5ab9973043e19873ed678288/data/dictionary/TSCharacters.txt",
-      "sha256": "737c21c66f55a419dd6956cb3089476cdefc5a36877452631617696df1e5d925",
-      "size": 104516
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/TSCharacters.txt",
+      "sha256": "9ff46a7d30e5765375eb13d33f2b03a34d298913caf2b120380679f33ae1642d",
+      "size": 104520
     },
     "opencc/TWVariants.txt": {
-      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f5de4dd6eb96186e5ab9973043e19873ed678288/data/dictionary/TWVariants.txt",
-      "sha256": "e187278e119c427ca561180ac5da5b20e9f8681190458f35c327ce499e95a6a5",
-      "size": 986
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/TWVariants.txt",
+      "sha256": "245b94eb5842957e735dd44b7e7d4ff469a3643126cc8fa511adda5281e9cb86",
+      "size": 978
     },
     "opencc/HKVariants.txt": {
-      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f5de4dd6eb96186e5ab9973043e19873ed678288/data/dictionary/HKVariants.txt",
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/HKVariants.txt",
       "sha256": "e5cd4345303224587102f2c9e4d2b67d2b7e349c6ce9152e4a118f4656cf7302",
       "size": 1001
     },
     "opencc/JPShinjitaiCharacters.txt": {
-      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f5de4dd6eb96186e5ab9973043e19873ed678288/data/dictionary/JPShinjitaiCharacters.txt",
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/JPShinjitaiCharacters.txt",
       "sha256": "12cec7250b873ef52b36d8f92218d4f92c0aaf5d8cd7c58fe42d9785bdcdc43a",
       "size": 12442
     },
     "strokes/animcjk-ja.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/graphicsJa.txt",
-      "sha256": "2bcd1c6d186e5376c5f9202b4eae2eaeff13c2566675a55f1c9dd548a2ef31c8",
-      "size": 21862957
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsJa.txt",
+      "sha256": "60d53220b3b09935c912a8cf1b7d3ba256af0803b7b0abb3b1bb1ba5f1c3e795",
+      "size": 23294938
     },
     "strokes/animcjk-zh-hans.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/graphicsZhHans.txt",
-      "sha256": "5a5c157fddd0fd9bfaf5580b25c20a1ba2b0cabc0b7142e09f6149cbd5547798",
-      "size": 22561924
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsZhHans.txt",
+      "sha256": "bb8fb4e896b3148fd90d459febb8e86b0973925667e96de0d914b47989853656",
+      "size": 24596150
     },
     "strokes/animcjk-zh-hant.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/graphicsZhHant.txt",
-      "sha256": "731fe26345833745dc7d37c8213f3ca91585aa0ee18179c0ccda91be41ff6aec",
-      "size": 2988095
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsZhHant.txt",
+      "sha256": "0ef2ff93d3b9724b6bb12d2d8c805bf075e911bd0c11e69b774339808e02c7c8",
+      "size": 6326634
     },
     "strokes/animcjk-ko.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/graphicsKo.txt",
-      "sha256": "7e703f34df54080281252a5c87a7106b85034b81fdbf93d37c07009a1448202e",
-      "size": 1387824
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsKo.txt",
+      "sha256": "0477707a2682f2ee0fbe549140c3a07ba4079595143e523649d49acb246b92be",
+      "size": 1401403
     },
     "strokes/animcjk-APL.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/licenses/APL/english/ARPHICPL.TXT",
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/licenses/APL/english/ARPHICPL.TXT",
       "sha256": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d",
       "size": 6901
     },
     "strokes/animcjk-COPYING.txt": {
-      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/ec5e17cca76c87587790bcbce5ea0b4d4fb753d6/licenses/COPYING.txt",
-      "sha256": "4d284bbcd461e3fbaa6e2b61740ad68b281fce92ab8be817a0be5267d632a71f",
-      "size": 1476
+      "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/licenses/COPYING.txt",
+      "sha256": "19baa5148c9709776a95d78bf451a909086d7eb424b548c044c70fc1bf8330f2",
+      "size": 1495
     },
     "cmap/sans-CN.txt": {
       "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/0b993716f6910f0c8e00f957c767ab3cf5cb7602/UniSourceHanSansCN-UTF32-H",
@@ -173,8 +173,8 @@
     },
     "frequency/words-hk.csv": {
       "url": "https://words.hk/faiman/analysis/charcount.csv",
-      "sha256": "0497442be943c90c09ded51701cfd855be7d18133c9994b9cc9c13de8e5b99a7",
-      "size": 50168
+      "sha256": "eb60c5210e7b196f80ebefd1a37034b75eae57c4602fba4a97dc135429bcd7a4",
+      "size": 50204
     },
     "frequency/naer-112.xlsx": {
       "url": "https://teric.naer.edu.tw/wSite/DoDownload?xmlId=2068770&fileName=1761555949158&format=xlsx",
@@ -187,9 +187,9 @@
       "size": 146925
     },
     "unihan/Unihan.zip": {
-      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip",
-      "sha256": "f7a48b2b545acfaa77b2d607ae28747404ce02baefee16396c5d2d7a8ef34b5e",
-      "size": 8518517
+      "url": "https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip",
+      "sha256": "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e",
+      "size": 8340649
     },
     "font/NotoSansCJKsc-Regular.otf": {
       "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf",
@@ -247,32 +247,32 @@
       "size": 20410664
     },
     "font/Plangothic-OFL.txt": {
-      "url": "https://raw.githubusercontent.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/cfcb7cc869562443d6c6f85c935d0dd8dbdd69b6/LICENSE-OFL.txt",
+      "url": "https://raw.githubusercontent.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/43ca26e348e62dd5de7fe68ad602ad1847948246/LICENSE-OFL.txt",
       "sha256": "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
       "size": 4302
     },
     "font/WenJinMinchoP2-Regular.otf": {
-      "url": "https://raw.githubusercontent.com/takushun-wu/WenJinMincho/a9b9653cf12857e10bdf1c22455afaa4e21dd9a3/otf/WenJinMinchoP2-Regular.otf",
-      "sha256": "8ed6e637aafd659e517b2af230b66ae587f23412223c054a29c1e2e64dbf1642",
-      "size": 22041624
+      "url": "https://raw.githubusercontent.com/takushun-wu/WenJinMincho/51aaadf925717c89069e7f3b4f0a69ca9e80e5a6/otf/WenJinMinchoP2-Regular.otf",
+      "sha256": "fbe5afe671986294a130ba9ab96e3e3cb1565f3cffb77227c7b7c8bccc9b9b76",
+      "size": 21204168
     },
     "font/WenJinMincho-OFL.md": {
-      "url": "https://raw.githubusercontent.com/takushun-wu/WenJinMincho/a9b9653cf12857e10bdf1c22455afaa4e21dd9a3/LICENSE.md",
+      "url": "https://raw.githubusercontent.com/takushun-wu/WenJinMincho/51aaadf925717c89069e7f3b4f0a69ca9e80e5a6/LICENSE.md",
       "sha256": "3f47d592920dbb67d90e2b248b26295703b3892cfeec465f1814fd71b2e902ef",
       "size": 5356
     },
     "font/NotoSans-VF.ttf": {
-      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/3c16704cb6f6e7c02268f7bc0cf86aaee598d16f/fonts/NotoSans/unhinted/variable-ttf/NotoSans%5Bwdth,wght%5D.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/bfc31afe577504bc57290a92d067747a4331e3a3/fonts/NotoSans/unhinted/variable-ttf/NotoSans%5Bwdth,wght%5D.ttf",
       "sha256": "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5",
       "size": 1581884
     },
     "font/NotoSansMono-Regular.ttf": {
-      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/3c16704cb6f6e7c02268f7bc0cf86aaee598d16f/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/bfc31afe577504bc57290a92d067747a4331e3a3/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf",
       "sha256": "65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d",
       "size": 596428
     },
     "font/NotoSerif-VF.ttf": {
-      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/3c16704cb6f6e7c02268f7bc0cf86aaee598d16f/fonts/NotoSerif/unhinted/variable-ttf/NotoSerif%5Bwdth,wght%5D.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/bfc31afe577504bc57290a92d067747a4331e3a3/fonts/NotoSerif/unhinted/variable-ttf/NotoSerif%5Bwdth,wght%5D.ttf",
       "sha256": "8918809882ffe61eb32baf3f4b3420fda6c022f2219b1b0272755d70ecabc7de",
       "size": 1887176
     },
