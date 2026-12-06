@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { shouldUseViewTransition } from '../app/utils/view-transition.ts'
+import middleware from '../app/middleware/view-transition.global.ts'
+import type { RouteLocationNormalized } from 'vue-router'
+
+function transition(from: string, to: string) {
+  const meta: Record<string, unknown> = {}
+  middleware(
+    { path: to, meta } as RouteLocationNormalized,
+    { path: from } as RouteLocationNormalized,
+  )
+  return meta.viewTransition
+}
 
 describe('route view transitions', () => {
   it.each([
@@ -7,7 +17,7 @@ describe('route view transitions', () => {
     ['/char/返', '/'],
     ['/char/%E8%BF%94', '/'],
   ])('enables %s -> %s', (from, to) => {
-    expect(shouldUseViewTransition(from, to)).toBe(true)
+    expect(transition(from, to)).toBe(true)
   })
 
   it.each([
@@ -18,6 +28,6 @@ describe('route view transitions', () => {
     ['/char/返', '/char/後'],
     ['/', '/'],
   ])('disables %s -> %s', (from, to) => {
-    expect(shouldUseViewTransition(from, to)).toBe(false)
+    expect(transition(from, to)).toBe(false)
   })
 })

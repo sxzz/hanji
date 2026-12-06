@@ -1,10 +1,12 @@
-import { shouldUseViewTransition } from '~/utils/view-transition.ts'
-import { defineNuxtRouteMiddleware } from '#app'
+import type { RouteMiddleware } from '#app'
 
-/**
- * Nuxt normally decides from the destination alone. Set the option for each
- * navigation instead, because both ends must be home and a character detail.
- */
-export default defineNuxtRouteMiddleware((to, from) => {
-  to.meta.viewTransition = shouldUseViewTransition(from.path, to.path)
-})
+const DETAIL_PATH = /^\/char\/[^/]+\/?$/
+
+/** Only the list and a character detail morph into each other, both ways. */
+const viewTransition: RouteMiddleware = (to, from) => {
+  to.meta.viewTransition =
+    (from.path === '/' && DETAIL_PATH.test(to.path)) ||
+    (DETAIL_PATH.test(from.path) && to.path === '/')
+}
+
+export default viewTransition
