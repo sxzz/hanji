@@ -3,11 +3,12 @@ import { computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import DataSources from '~/components/DataSources.vue'
 import { useDocumentHead } from '~/composables/document.ts'
-import { useT } from '~/composables/i18n.ts'
+import { useBrandName, useT } from '~/composables/i18n.ts'
 import { useHead, useRoute } from '#app'
 import { NuxtLink, NuxtPage } from '#components'
 
 const { t } = useT()
+const brandName = useBrandName()
 const route = useRoute()
 useDocumentHead()
 
@@ -31,12 +32,7 @@ const homeFontPreloads = [
 useHead({
   titleTemplate: (title) => {
     if (title) return `${title} \u00B7 ${t('meta.title')}`
-    // Home: both names, unless the locale's title already is the Latin one.
-    const brand =
-      t('meta.title') === t('meta.name')
-        ? t('meta.title')
-        : `${t('meta.title')} ${t('meta.name')}`
-    return `${brand} \u00B7 ${t('meta.slogan')}`
+    return `${brandName.value} \u00B7 ${t('meta.slogan')}`
   },
   // Only the small critical sheet blocks first paint; the full @font-face
   // sheets load as non-blocking preloads that turn into stylesheets.
