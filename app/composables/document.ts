@@ -1,7 +1,9 @@
+import { useLocalStorage } from '@vueuse/core'
 import { nextTick, ref, watch, watchEffect } from 'vue'
 import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { useStyle } from '~/composables/style.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
+import { COLOR_KEY, themeColorMeta, type ColorMode } from '~/utils/theme.ts'
 import { useHead } from '#app'
 
 /**
@@ -11,6 +13,7 @@ import { useHead } from '#app'
 export function useDocumentHead(): void {
   const { t, meta } = useT()
   const style = useStyle()
+  const colorMode = useLocalStorage<ColorMode>(COLOR_KEY, 'auto')
 
   // The prerendered page is always the default locale. If the head script hid
   // it, reveal it once the translated DOM is in place.
@@ -43,6 +46,9 @@ export function useDocumentHead(): void {
         ? [{ rel: 'stylesheet', href: '/fonts/fonts-serif.css' }]
         : [],
     meta: () => [
+      // Unhead owns these tags and would revert direct DOM edits.
+      themeColorMeta('light', colorMode.value),
+      themeColorMeta('dark', colorMode.value),
       { name: 'application-name', content: t('meta.title') },
       { name: 'apple-mobile-web-app-title', content: t('meta.title') },
     ],

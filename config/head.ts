@@ -1,11 +1,8 @@
 import { messages } from '../app/locales/all.ts'
 import { DEFAULT_LOCALE } from '../app/locales/index.ts'
 import { HEAD_SCRIPT } from '../app/utils/head-script.ts'
-import {
-  BRAND_DESCRIPTION,
-  THEME_COLOR_DARK,
-  THEME_COLOR_LIGHT,
-} from '#shared/brand.ts'
+import { themeColorMeta } from '../app/utils/theme.ts'
+import { BRAND_DESCRIPTION } from '#shared/brand.ts'
 import type { NuxtConfig } from 'nuxt/schema'
 
 const TITLE = messages[DEFAULT_LOCALE].meta.title
@@ -34,16 +31,8 @@ export const head = {
       name: 'viewport',
       content: 'width=device-width, initial-scale=1, viewport-fit=cover',
     },
-    {
-      name: 'theme-color',
-      media: '(prefers-color-scheme: light)',
-      content: THEME_COLOR_LIGHT,
-    },
-    {
-      name: 'theme-color',
-      media: '(prefers-color-scheme: dark)',
-      content: THEME_COLOR_DARK,
-    },
+    themeColorMeta('light', 'auto'),
+    themeColorMeta('dark', 'auto'),
     { name: 'mobile-web-app-capable', content: 'yes' },
     { name: 'apple-mobile-web-app-capable', content: 'yes' },
     { name: 'application-name', content: TITLE },
