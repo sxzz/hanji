@@ -74,13 +74,12 @@ pnpm install
 pnpm build:data   # Generate the character table and font subsets; the first run downloads about 302 MiB, then uses the cache
 pnpm update:sources # Check and pin updated third-party data; download and regenerate when content changes
 pnpm dev
-pnpm dev:pwa # Enable the development Service Worker to test install UI, the manifest, and standalone mode
 pnpm test
 pnpm generate # Generate the static application without OG images
 pnpm build:og # Optional; generate the complete OG image set
 ```
 
-To debug the PWA installation experience, start `pnpm dev:pwa` and open `http://localhost:3000` in Chromium. The development Service Worker uses Network Only navigation and does not download the complete production offline cache, so it does not interfere with HMR; verify complete offline behavior against the output of `pnpm generate`. The install entry point never opens a prompt automatically and appears only when the browser provides a native installation prompt. On desktop it sits to the left of About in the navigation bar; on mobile it sits to the right of View details on the home page. It is absent in iOS, Safari, and other environments without the native install event. If an older development Service Worker still controls the page, update or unregister it in the DevTools Application panel, then reload once.
+The development server registers no Service Worker; verify PWA installation, offline, and update behavior in Chromium against the output of `pnpm generate && pnpm preview`. The install entry point never opens a prompt automatically and appears only when the browser provides a native installation prompt. On desktop it sits to the left of About in the navigation bar; on mobile it sits to the right of View details on the home page. It is absent in iOS, Safari, and other environments without the native install event.
 
 Each row uses its row name as its address (`/char/着`). The five displayed forms, `aka`, and `alternatives` also work as addresses and are redirected on the client to the owning row—for example, `/char/国`, `/char/郞`, and `/char/缐`. The page’s `rel=canonical` points back to the row-name address. Unconfirmed relations are not URL aliases.
 

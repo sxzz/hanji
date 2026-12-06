@@ -21,7 +21,6 @@
   },
   "scripts": {
     "dev": "nuxt dev",
-    "dev:pwa": "NUXT_PWA_DEV=1 nuxt dev",
     "prebuild": "pnpm build:pwa-icons",
     "build": "nuxt build",
     "pregenerate": "pnpm build:pwa-icons",

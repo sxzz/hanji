@@ -72,7 +72,6 @@ const SITEMAP_ROUTES = [
   ...CHAR_KEYS.map((key) => `/char/${key}`),
 ]
 const SITE_URL = process.env.NUXT_SITE_URL || 'https://hanji.sxzz.moe'
-const PWA_DEV = process.env.NUXT_PWA_DEV === '1'
 
 // Chrome and Edge 148+ choose these values from the browser's language
 // preferences. The default remains Simplified Chinese for older browsers.
@@ -181,12 +180,6 @@ export default {
   pwa: {
     registerType: 'autoUpdate',
     manifestFilename: 'manifest.webmanifest',
-    devOptions: {
-      enabled: PWA_DEV,
-      // The development worker exists only for installability testing. It
-      // stays network-only below so it cannot cache Vite's HMR responses.
-      suppressWarnings: true,
-    },
     // The worker bundler mangles Workbox's export names when minifying, which
     // leaves scripts/check-pwa-output.ts nothing stable to verify. Keep the
     // worker readable; Workbox's runtime only grows by about 30 KB.
@@ -252,7 +245,6 @@ export default {
     generateSW: {
       cacheId: 'hanji',
       cleanupOutdatedCaches: true,
-      disableDevLogs: true,
       globPatterns: [
         '_nuxt/**/*',
         '200.html',
@@ -284,33 +276,26 @@ export default {
           }
         },
       ],
-      navigationPreload: !PWA_DEV,
+      navigationPreload: true,
       // The module defaults this to `/`, which would register a precached
       // route before the Network First handler below and bypass the network.
-      // In development it also turns a null fallback into `/`; an empty string
-      // survives and keeps `/` out of the development worker's precache.
-      navigateFallback: PWA_DEV ? '' : null,
+      navigateFallback: null,
       runtimeCaching: [
-        PWA_DEV
-          ? {
-              urlPattern: ({ request }) => request.mode === 'navigate',
-              handler: 'NetworkOnly',
-            }
-          : {
-              urlPattern: ({ request }) => request.mode === 'navigate',
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'hanji-pages',
-                networkTimeoutSeconds: 3,
-                cacheableResponse: { statuses: [0, 200] },
-                expiration: {
-                  maxEntries: 64,
-                  maxAgeSeconds: 30 * 24 * 60 * 60,
-                  purgeOnQuotaError: true,
-                },
-                precacheFallback: { fallbackURL: '/200.html' },
-              },
+        {
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'hanji-pages',
+            networkTimeoutSeconds: 3,
+            cacheableResponse: { statuses: [0, 200] },
+            expiration: {
+              maxEntries: 64,
+              maxAgeSeconds: 30 * 24 * 60 * 60,
+              purgeOnQuotaError: true,
             },
+            precacheFallback: { fallbackURL: '/200.html' },
+          },
+        },
       ],
     },
   },
