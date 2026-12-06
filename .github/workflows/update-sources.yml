@@ -1,0 +1,106 @@
+name: Update sources
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-sources
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: chore/update-sources
+      BOT_NAME: github-actions[bot]
+      BOT_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
+
+    steps:
+      - name: Setup JS
+        uses: sxzz/workflows/setup-js@19612e6e321d316969f4231a8da63a0020f47c60
+        with:
+          persist-credentials: true
+
+      - name: Restore source downloads
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          # Keep this aligned with deploy.yml so all workflows share downloads.
+          key: sources-v1-${{ runner.os }}-${{ hashFiles('data/sources.lock.json') }}
+          restore-keys: sources-v1-${{ runner.os }}-
+
+      - name: Snapshot current data
+        run: |
+          pnpm build:dataset
+          node scripts/source-changes.ts snapshot "$RUNNER_TEMP/before"
+
+      - name: Update sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm update:sources
+
+      - name: Check lockfile
+        id: lock
+        run: |
+          if git diff --quiet -- data/sources.lock.json; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save source downloads
+        if: steps.lock.outputs.changed == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: sources-v1-${{ runner.os }}-${{ hashFiles('data/sources.lock.json') }}
+
+      - name: Unit Test
+        id: unit_test
+        if: steps.lock.outputs.changed == 'true'
+        continue-on-error: true
+        run: pnpm test
+
+      - name: Open pull request
+        if: steps.lock.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST_OUTCOME: ${{ steps.unit_test.outcome }}
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          node scripts/source-changes.ts report "$RUNNER_TEMP/before" \
+            --tests "$TEST_OUTCOME" --run-url "$RUN_URL" --output "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+
+          pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
+          # Never overwrite fixes someone pushed to the open update PR.
+          if test -n "$pr" &&
+            gh pr view "$pr" --json commits --jq '.commits[].authors[].email' |
+            grep -vxF "$BOT_EMAIL" > /dev/null; then
+            echo "::warning::#$pr has commits from someone else; merge or close it to receive newer updates."
+            exit 0
+          fi
+
+          git switch --force-create "$BRANCH"
+          git add data/sources.lock.json
+          git -c user.name="$BOT_NAME" -c user.email="$BOT_EMAIL" \
+            commit --message 'Update data sources'
+          git push --force origin "$BRANCH"
+
+          if test -n "$pr"; then
+            gh pr edit "$pr" --body-file "$body"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title 'Update data sources' --body-file "$body"
+          fi
+
+      - name: Fail workflow on unit test failure
+        if: steps.unit_test.outcome == 'failure'
+        run: exit 1
