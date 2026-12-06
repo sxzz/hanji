@@ -10,8 +10,7 @@ import {
   THEME_COLOR_LIGHT,
 } from '#shared/brand.ts'
 import { LOCALES, messages } from './app/locales/all.ts'
-import { RESTORE_SCRIPT } from './app/utils/theme.ts'
-import { PREFERENCE_RESTORE_SCRIPT } from './scripts/preference-restore.ts'
+import { HEAD_SCRIPT } from './app/utils/head-script.ts'
 import type { CharsData } from '#shared/types.ts'
 import type { NuxtConfig } from 'nuxt/schema'
 
@@ -372,13 +371,7 @@ export default {
     viewTransition: false,
     head: {
       htmlAttrs: { lang: 'zh-CN', 'data-style': 'sans' },
-      // app.vue does not render into Nitro's client-only fallback documents.
-      // Keep the bootstraps static so 200.html and 404.html also restore the
-      // theme and suppress a mismatching preference frame before first paint.
-      script: [
-        { innerHTML: RESTORE_SCRIPT, tagPosition: 'head' },
-        { innerHTML: PREFERENCE_RESTORE_SCRIPT, tagPosition: 'head' },
-      ],
+      script: [{ innerHTML: HEAD_SCRIPT, tagPosition: 'head' }],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         {

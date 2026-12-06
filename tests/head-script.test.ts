@@ -1,5 +1,6 @@
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
+import { HEAD_SCRIPT } from '../app/utils/head-script.ts'
 import {
   FLAGS_KEY,
   HIDDEN_KEY,
@@ -7,38 +8,73 @@ import {
   OUTLINE_KEY,
   RESTORING_ATTRIBUTE,
 } from '../app/utils/preference-restore.ts'
-import { PREFERENCE_RESTORE_SCRIPT } from '../scripts/preference-restore.ts'
+import { COLOR_KEY, STYLE_KEY } from '../app/utils/theme.ts'
+import { THEME_COLOR_DARK } from '#shared/brand.ts'
 
 interface RunOptions {
   storage?: Record<string, string>
   languages?: string[]
+  prefersDark?: boolean
 }
 
-function runRestore({ storage = {}, languages = ['zh-CN'] }: RunOptions = {}) {
+function runRestore({
+  storage = {},
+  languages = ['zh-CN'],
+  prefersDark = false,
+}: RunOptions = {}) {
   const attributes = new Set<string>()
+  const classes = new Set<string>()
   const timers: (() => void)[] = []
+  const themeColor = { content: '' }
   const documentElement = {
     lang: 'zh-CN',
+    dataset: { style: 'sans' },
+    classList: { add: (name: string) => classes.add(name) },
     hasAttribute: (name: string) => attributes.has(name),
     setAttribute: (name: string) => attributes.add(name),
     removeAttribute: (name: string) => attributes.delete(name),
   }
 
-  runInNewContext(PREFERENCE_RESTORE_SCRIPT, {
-    document: { documentElement },
+  runInNewContext(HEAD_SCRIPT, {
+    document: { documentElement, querySelectorAll: () => [themeColor] },
     localStorage: {
       getItem: (key: string) => storage[key] ?? null,
     },
+    matchMedia: () => ({ matches: prefersDark }),
     navigator: { languages, language: languages[0] ?? '' },
     setTimeout: (callback: () => void) => timers.push(callback),
   })
 
   return {
+    dark: () => classes.has('dark'),
+    style: () => documentElement.dataset.style,
+    themeColor: () => themeColor.content,
     htmlLang: () => documentElement.lang,
     isRestoring: () => attributes.has(RESTORING_ATTRIBUTE),
     runFallback: () => timers.forEach((callback) => callback()),
   }
 }
+
+describe('theme restoration', () => {
+  it('applies a stored style and colour scheme', () => {
+    const page = runRestore({
+      storage: { [STYLE_KEY]: '"serif"', [COLOR_KEY]: 'dark' },
+    })
+    expect(page.style()).toBe('serif')
+    expect(page.dark()).toBe(true)
+    expect(page.themeColor()).toBe(THEME_COLOR_DARK)
+  })
+
+  it('follows the system scheme unless light is stored', () => {
+    expect(runRestore({ prefersDark: true }).dark()).toBe(true)
+    expect(
+      runRestore({
+        prefersDark: true,
+        storage: { [COLOR_KEY]: 'light' },
+      }).dark(),
+    ).toBe(false)
+  })
+})
 
 describe('preference restoration screen', () => {
   it('leaves the static page visible when every preference is default', () => {
