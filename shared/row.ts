@@ -33,6 +33,20 @@ export function fontRegionOf(row: CharRow, region: number): Region {
   return REGIONS[fontIndexOf(row, region)]!
 }
 
+/** The kyūjitai shares a region's font when it is that region's form (學), so it merges into that group. */
+export function oldFontIndexOf(row: CharRow): number {
+  const old = row.old
+  if (old)
+    for (let i = 0; i < REGIONS.length; i++)
+      if (row.chars[i] === old.char && Number(row.glyph[i]) === old.glyph)
+        return i
+  return REGIONS.indexOf('jp')
+}
+
+export function oldFontRegionOf(row: CharRow): Region {
+  return REGIONS[oldFontIndexOf(row)]!
+}
+
 /** Whether this column uses the bundled supplemental face for this style. */
 export function usesSupplementalFont(
   row: CharRow,

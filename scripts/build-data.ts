@@ -13,7 +13,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
-import { fontIndexOf } from '#shared/row.ts'
+import { fontIndexOf, oldFontIndexOf } from '#shared/row.ts'
 import { SOURCES } from '#shared/sources.ts'
 import {
   STYLES,
@@ -536,7 +536,11 @@ function buildRow(
       const font = fontIndexOf(row, region)
       if (!maps[font]!.has(codePoints[region]!)) columns.push(id)
     }
-    if (hasOld && oldPoint !== undefined && !maps[JP_INDEX]!.has(oldPoint))
+    if (
+      hasOld &&
+      oldPoint !== undefined &&
+      !maps[oldFontIndexOf(row)]!.has(oldPoint)
+    )
       columns.push('old')
     if (columns.length > 0) supplementalFont[style] = columns
   }

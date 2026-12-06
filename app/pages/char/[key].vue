@@ -28,6 +28,7 @@ import { dictGroups } from '#shared/links.ts'
 import {
   fontRegionOf,
   glyphSignature,
+  oldFontRegionOf,
   projectSignature,
   signatureIndexOf,
 } from '#shared/row.ts'
@@ -125,8 +126,7 @@ const cells = computed(() =>
       return {
         column,
         char: old.char,
-        // The kyujitai is Japan's own, so Japan's font draws it
-        font: 'jp',
+        font: oldFontRegionOf(here),
         lang: COLUMN_LANG.old,
         codePoint: hex(old.char),
         strokes: String(old.strokes || '—'),

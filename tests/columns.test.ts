@@ -6,7 +6,9 @@ import { formsOf } from '#shared/links.ts'
 import { listingOptionsFor } from '#shared/listings.ts'
 import { overprintCommonGroups } from '#shared/overprint.ts'
 import {
+  fontRegionOf,
   glyphSignature,
+  oldFontRegionOf,
   projectSignature,
   signatureIndexOf,
   varietyOf,
@@ -118,6 +120,43 @@ describe('reading a partition over the columns on show', () => {
 
   it('has nothing to say about a row with no old form', () => {
     expect(glyphSignature(row('返'))).toBe(row('返').glyph)
+  })
+
+  /**
+   * The detail page draws a run of cells as one form when they share a
+   * character and a font, so the kyujitai must borrow the font of the regions
+   * whose glyph group it joins -- and only theirs.
+   */
+  it.each([
+    // Hong Kong, Taiwan and Korea still write the old form
+    ['學', ['hk', 'tw', 'kr']],
+    ['國', ['hk', 'tw', 'kr']],
+    // Every region but Japan writes it; the others borrow the mainland font,
+    // and so does the old form
+    ['黑', ['cn', 'hk', 'tw', 'kr']],
+    // Written like none of the five
+    ['產', []],
+    // No old form at all
+    ['骨', undefined],
+  ] as const)('merges the kyujitai of %s with %j', (key, expected) => {
+    const here = row(key)
+    const old = here.old
+    if (expected === undefined) {
+      expect(old).toBeUndefined()
+      return
+    }
+    const sameForm = REGIONS.filter(
+      (region, i) =>
+        here.chars[i] === old!.char &&
+        fontRegionOf(here, i) === oldFontRegionOf(here),
+    )
+    const sameGroup = REGIONS.filter(
+      (region) =>
+        glyphSignature(here)[signatureIndexOf(region)] ===
+        glyphSignature(here)[signatureIndexOf('old')],
+    )
+    expect(sameForm).toEqual(expected)
+    expect(sameGroup).toEqual(expected)
   })
 })
 

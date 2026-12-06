@@ -38,7 +38,11 @@ import {
 } from '../app/locales/index.ts'
 import { dictLinks, formsOf } from '#shared/links.ts'
 import { LIST_PAGE_SIZE } from '#shared/listings.ts'
-import { fontIndexOf, usesSupplementalFont } from '#shared/row.ts'
+import {
+  fontIndexOf,
+  oldFontIndexOf,
+  usesSupplementalFont,
+} from '#shared/row.ts'
 import { SOURCES } from '#shared/sources.ts'
 import {
   FREQUENCY_REGIONS,
@@ -154,12 +158,11 @@ const collect = (row: (typeof data.rows)[number]) => {
       }
       need(style, REGIONS[fontIndexOf(row, i)]!, row.chars[i]!)
     }
-    // The Japanese column also shows kyujitai, which has no group to share
-    // with.
+    // The kyujitai borrows a region's font when it is that region's form.
     if (row.old) {
       if (usesSupplementalFont(row, 'old', style))
         supplement(style, row.old.char)
-      else need(style, 'jp', row.old.char)
+      else need(style, REGIONS[oldFontIndexOf(row)]!, row.old.char)
     }
     // A key or merged-in name the columns never show still appears on the
     // character page, next to the references that look it up.

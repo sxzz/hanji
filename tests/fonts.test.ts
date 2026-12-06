@@ -21,6 +21,7 @@ import { LIST_PAGE_SIZE } from '#shared/listings.ts'
 import {
   fontIndexOf,
   fontRegionOf,
+  oldFontRegionOf,
   projectSignature,
   usesSupplementalFont,
   varietyOf,
@@ -211,15 +212,25 @@ describe('subset coverage', () => {
     }
   })
 
-  it('carries the kyujitai in the Japanese font', () => {
+  it('carries the kyujitai in the font that draws it', () => {
     const withOld = data.rows.filter((r) => r.old).slice(0, 40)
     expect(withOld.length).toBeGreaterThan(0)
     for (const row of withOld)
       expect(() =>
         usesSupplementalFont(row, 'old', 'sans')
           ? supplementalOutline('sans', row.old!.char)
-          : outline('jp', row.old!.char),
+          : outline(oldFontRegionOf(row), row.old!.char),
       ).not.toThrow()
+  })
+
+  it.each([
+    ['學', 'hk'],
+    ['黑', 'cn'],
+    ['產', 'jp'],
+  ] as const)('draws the kyujitai of %s from the %s font', (key, region) => {
+    const row = rows.get(key)!
+    expect(oldFontRegionOf(row)).toBe(region)
+    outline(region, row.old!.char)
   })
 })
 

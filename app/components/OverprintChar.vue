@@ -12,6 +12,7 @@ import {
 import {
   fontRegionOf,
   glyphSignature,
+  oldFontRegionOf,
   projectSignature,
   signatureIndexOf,
 } from '#shared/row.ts'
@@ -99,8 +100,11 @@ const layers = computed(() => {
     const group = Number(groups.value[position])
     if (seen.has(group)) continue
     if (column === 'old') {
-      // The kyujitai is Japan's own, so Japan's font draws it
-      seen.set(group, { char: props.row.old!.char, region: 'jp', group })
+      seen.set(group, {
+        char: props.row.old!.char,
+        region: oldFontRegionOf(props.row),
+        group,
+      })
       continue
     }
     const index = REGIONS.indexOf(column as Region)
