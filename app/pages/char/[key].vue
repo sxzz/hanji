@@ -43,7 +43,7 @@ const route = useRoute()
 const { t, list, number, locale } = useT()
 const { flagsOn, visibleColumns, visibleRegions } = usePrefs()
 
-const key = computed(() => decodeURIComponent(String(route.params.key)))
+const key = computed(() => String(route.params.key))
 const detail = await useCharDetail(key)
 const row = computed(() => detail.value?.row)
 
