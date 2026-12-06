@@ -1,15 +1,5 @@
-/**
- * Generates the character dataset and stroke assets consumed by Vite.
- *
- * A row is a character group: one abstract character, with each of the five
- * columns holding the codepoint that region actually uses. The row key is the
- * orthodox (traditional) form, derived by deterministic normalization rather
- * than union-find -- many-to-one relations like 台 -> 臺/檯/颱 and 发 -> 發/髮
- * make union-find merge chains blow up.
- *
- * Every common character is listed, including the ~40% written identically
- * everywhere. Difference is a facet to filter on, not the entry condition.
- */
+// One row per abstract character, keyed by its orthodox form, with the
+// codepoint each region writes. Many-to-one mappings (发 -> 發/髮) yield several rows.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fontIndexOf, oldFontIndexOf } from '#shared/row.ts'
@@ -40,6 +30,7 @@ import {
   rawText,
   reverseDict,
 } from './sources.ts'
+
 const dict = async (name: string) =>
   parseDict(await rawText(`opencc/${name}.txt`))
 
@@ -87,24 +78,13 @@ const frequencyByRegion = [
   undefined,
 ] as const
 
-// Regional form -> OpenCC standard form. JPShinjitaiCharacters already runs
-// shinjitai -> orthodox, so it needs no reversing.
+// JPShinjitaiCharacters already maps shinjitai -> orthodox, so it is not reversed.
 const twToStandard = reverseDict(twVariants)
 const hkToStandard = reverseDict(hkVariants)
 const standardToCn = reverseDict(st)
 
-/**
- * Korean education-list form -> the shared character used as row identity.
- *
- * These are encoded regional/old forms, not merely KR-font outlines: Korea's
- * source list enters 靑 while the other four enter 青, for example. Unicode
- * IRG N2200 reproduces the official education list and its permitted standard
- * forms; U+2E569 is its encoded replacement for the listed old form of 衰.
- * Keeping the finite cross-codepoint pairs here lets the Korean column retain
- * the official form without inventing a second abstract character.
- *
- * https://www.unicode.org/L2/L2017/17173-irgn2200-unihan-db.pdf
- */
+// Korean list forms encoded at their own codepoints (靑 for 青), per IRG N2200:
+// https://www.unicode.org/L2/L2017/17173-irgn2200-unihan-db.pdf
 const krToStandard = new Map<string, string[]>([
   ['鎭', ['鎮']],
   ['竝', ['並']],
@@ -124,13 +104,9 @@ const krToStandard = new Map<string, string[]>([
   ['脣', ['唇']],
 ])
 const standardToKr = reverseDict(krToStandard)
-/**
- * Orthodox form -> the shinjitai Japan writes.
- *
- * Several shinjitai can share one orthodox form, and taking whichever came
- * first hands Japan a character its tables never mention: 鹽 came back as 䀋
- * rather than 塩, 莊 as 庄 rather than 荘. Japan's own tables break the tie.
- */
+
+// Several shinjitai can share one orthodox form (鹽 -> 塩/䀋); prefer the one
+// Japan's own lists carry.
 const standardToJp = ((): Map<string, string[]> => {
   const japanese = (char: string) => listingOf(JP_INDEX, char) !== undefined
   const out = new Map<string, string[]>()
@@ -146,35 +122,17 @@ const standardToJp = ((): Map<string, string[]> => {
   return out
 })()
 
-/** Does one of a region's own row-generating lists enter this character? */
 const listsChar = (region: number, char: string) =>
   rowEntries[region]!.has(char)
 
-/**
- * True when one region's own lists carry both characters.
- *
- * OpenCC's variant tables mix two relations. One is a regional way of writing
- * a single character (裏 / 裡) -- an identity, and reversing it is right. The
- * other is one character standing in for another: Taiwan writes 着 as 著,
- * postwar Japan writes 缺 as 欠, 罐 as 缶, 辯 as 弁. Reversing those is wrong,
- * because the character on the arrow's tail is current in its own right.
- *
- * A region listing the two side by side is that region saying they are two
- * characters, which is the evidence this uses -- no hand-kept exception list.
- */
+// OpenCC variant tables mix true variants (裏/裡) with substitutions (Taiwan
+// writes 着 as 著). A region listing both characters says they are two.
 function listedTogether(a: string, b: string): boolean {
   return rowEntries.some((entries) => entries.has(a) && entries.has(b))
 }
 
-/**
- * Map any regional form back to its orthodox form. This can yield several --
- * 发 normalizes to both 發 and 髮, which are genuinely different characters.
- *
- * A character listed among its own ST values is itself a traditional form
- * (台, 里, 后, 只, 面, 干). Those keep themselves as a key, and additionally
- * keep whatever orthodox form they stand in for as a simplified or shinjitai
- * character.
- */
+// A character among its own ST values (台, 里, 后) is itself traditional and
+// stays a key of its own.
 function normalize(char: string): string[] {
   const keys = new Set<string>()
 
@@ -192,28 +150,15 @@ function normalize(char: string): string[] {
 
   if (keys.size === 0) keys.add(char)
 
-  // Folded into another character that its own region lists separately: keep
-  // a row of its own as well, so 著 is not only "how Taiwan writes 着".
+  // Keep 著 a row of its own, not only "how Taiwan writes 着"
   if ([...keys].some((key) => key !== char && listedTogether(char, key)))
     keys.add(char)
 
   return [...keys]
 }
 
-/**
- * Keys that name the same character.
- *
- * `JPShinjitaiCharacters` names the character itself alongside the orthodox
- * form when the two are one character written two ways: `群 -> 群 羣`,
- * `唇 -> 唇 脣`, `峰 -> 峰 峯`. Both then become keys -- the regional variant
- * tables point the other way -- and the character ends up with two rows, one
- * of them carrying Hong Kong's form and one everybody else's.
- *
- * The self-naming is what marks the relation. A substitution names only the
- * other character (`台 -> 臺`, `欠 -> 缺`), and a simplification that stands
- * for several characters comes from STCharacters instead (`复 -> 復 複 覆`),
- * so neither is caught here.
- */
+// Union-find over keys naming one character. JPShinjitaiCharacters marks such
+// pairs by naming the character itself (群 -> 群 羣); substitutions (台 -> 臺) do not.
 const nameParent = new Map<string, string>()
 const rootName = (name: string): string => {
   const parent = nameParent.get(name)
@@ -227,10 +172,8 @@ const sameName = (a: string, b: string) => {
   if (ra !== rb) nameParent.set(rb, ra)
 }
 
-// Unlike a simplification that can stand for several characters, every pair
-// in the Korean normalization table is explicitly one character. Joining the
-// names here prevents a many-to-one ST mapping (鸡 -> 雞/鷄) from generating a
-// second Korean-only row for the regional form.
+// Every Korean pair is one character; this keeps ST's 鸡 -> 雞/鷄 from adding a
+// Korean-only row.
 for (const [regional, standards] of krToStandard)
   for (const standard of standards) sameName(standard, regional)
 
@@ -241,8 +184,6 @@ for (const set of rowCovers)
     const forms = jpShinjitai.get(char) ?? []
     if (forms.includes(char))
       for (const form of forms)
-        // Unless a region's own table enters them side by side, in which case
-        // that region has already said they are two characters
         if (!listedTogether(char, form)) sameName(char, form)
   }
 
@@ -250,24 +191,11 @@ console.error(
   `union of the five common-character lists: ${new Set(rowCovers.flatMap((s) => [...s])).size} chars -> ${keys.size} orthodox keys`,
 )
 
-/** IRG source letter per region, per https://www.unicode.org/irg/prefixes.html */
+// https://www.unicode.org/irg/prefixes.html
 const IRG_SOURCE: RegionalTuple<string> = ['G', 'H', 'T', 'J', 'K']
 
-/**
- * Unihan fallback for regions without a resolved stroke-order drawing.
- *
- * 1. kAlternateTotalStrokes names the IRG sources whose count differs from
- *    kTotalStrokes, so a region listed there is answered outright. It is the
- *    purpose-built field and the most authoritative, but it reaches only
- *    about a hundred codepoints.
- * 2. kRSAdobe_Japan1_6 analyzes the glyph in Adobe-Japan1-6, a Japanese
- *    collection, so radical plus residue is the count for the Japanese form
- *    -- 突 8 rather than 9, 海 9 rather than 10. It covers about 90% of the
- *    Japanese column, and applies to that column alone.
- * 3. kTotalStrokes otherwise. It carries at most two values, the first
- *    preferred for zh-Hans and the second for zh-Hant, with no finer split,
- *    so HK/TW/JP/KR fall back to the second.
- */
+// Per-source kAlternateTotalStrokes first, then the Japanese glyph's Adobe-Japan1
+// count (海 9, not 10), then kTotalStrokes, whose second value is for zh-Hant.
 function unihanStrokeFallback(char: string, region: number): number {
   const entry = unihan.get(char.codePointAt(0)!)
   const alternate = entry?.altStrokes?.[IRG_SOURCE[region]!]
@@ -278,11 +206,6 @@ function unihanStrokeFallback(char: string, region: number): number {
   return region === 0 ? values[0]! : (values[1] ?? values[0])!
 }
 
-function initialStrokesOf(chars: RegionalTuple<string>): RegionalTuple<number> {
-  return chars.map(unihanStrokeFallback) as RegionalTuple<number>
-}
-
-/** Keep only the named keys, dropping the ones that are absent. */
 function pick<T extends object, K extends keyof T>(
   source: T | undefined,
   ...keys: K[]
@@ -293,23 +216,13 @@ function pick<T extends object, K extends keyof T>(
   return out
 }
 
-/**
- * Two regions write a character the same way if EITHER typeface gives them one
- * glyph. Source Han Sans hands Japan its own glyph for a fifth of common
- * characters; for a couple of hundred of those the serif faces do not, which
- * marks the difference as that typeface's design decision rather than a
- * regional one. Agreement in either face is therefore taken as agreement. If
- * neither face covers a codepoint, its same-codepoint columns remain one
- * unmeasured group; different codepoints still remain distinct and are drawn
- * by the project's supplemental fonts.
- *
- * The union of two equivalence relations need not be transitive, so the groups
- * are the connected components rather than the pairs themselves.
- */
+// Two regions agree if EITHER typeface gives them one glyph: a difference only
+// the sans faces make (了, 人) is a design choice. The union is not transitive,
+// so groups are connected components.
 function unifiedSignature(
   sans: (number | undefined)[],
   serif: (number | undefined)[],
-  codePoints?: (number | undefined)[],
+  codePoints: number[],
 ): string {
   const parent = sans.map((_, i) => i)
   const find = (x: number): number =>
@@ -320,8 +233,8 @@ function unifiedSignature(
 
   for (let i = 0; i < parent.length; i++)
     for (let j = i + 1; j < parent.length; j++) {
+      // Neither face covers it: only the codepoint can say they agree
       const sameUnmeasuredCodePoint =
-        codePoints?.[i] !== undefined &&
         codePoints[i] === codePoints[j] &&
         sans[i] === undefined &&
         sans[j] === undefined &&
@@ -332,15 +245,11 @@ function unifiedSignature(
       const [ri, rj] = [find(i), find(j)]
       if (ri !== rj) parent[rj] = ri
     }
-  // Groups are numbered by first appearance, so adding a participant at the
-  // end never renumbers the ones before it.
   return partitionSignature(parent.map((_, i) => find(i)))
 }
 
 let rows: CharRow[] = []
-let done = 0
 
-/** Every form OpenCC says a region can write an orthodox form as. */
 const choices = (
   fallback: string,
   ...groups: (string[] | undefined)[]
@@ -352,9 +261,8 @@ const choices = (
 const mainlandCandidates = (key: string): string[] => {
   const direct = ts.get(key)
   const reversed = standardToCn.get(key)
-  // ST contains lexical substitutions as well as missing reverse mappings.
-  // When both sides are independent mainland entries, the reverse evidence
-  // remains an alternative but cannot replace the row's own listed form.
+  // ST also holds substitutions; a reversed form the mainland lists separately
+  // stays an alternative rather than replacing the key.
   if (
     !direct?.length &&
     listsChar(0, key) &&
@@ -383,26 +291,19 @@ function buildRow(
   const sansCids = codePoints.map((cp, i) => sansCMaps[i]!.get(cp))
   const serifCids = codePoints.map((cp, i) => serifCMaps[i]!.get(cp))
 
-  /**
-   * Japan's pre-reform form must be an explicit JPShinjitaiCharacters pair.
-   * A different key and Japanese column alone proves nothing: it can also be
-   * a regional substitution or a conservative unlisted fallback.
-   */
+  // Only an explicit JPShinjitaiCharacters pair makes the key Japan's old form
   const oldChar = standardToJp.get(key)?.includes(chars[JP_INDEX]!)
     ? key
     : undefined
   const oldPoint = oldChar?.codePointAt(0)
-  const oldSans =
-    oldPoint === undefined ? undefined : sansCMaps[JP_INDEX]!.get(oldPoint)
-  const hasOld = oldChar !== undefined
-  const oldSerif =
-    oldPoint === undefined ? undefined : serifCMaps[JP_INDEX]!.get(oldPoint)
-
-  const signature = unifiedSignature(
-    hasOld ? [...sansCids, oldSans] : sansCids,
-    hasOld ? [...serifCids, oldSerif] : serifCids,
-    hasOld ? [...codePoints, oldPoint] : codePoints,
-  )
+  const signature =
+    oldPoint === undefined
+      ? unifiedSignature(sansCids, serifCids, codePoints)
+      : unifiedSignature(
+          [...sansCids, sansCMaps[JP_INDEX]!.get(oldPoint)],
+          [...serifCids, serifCMaps[JP_INDEX]!.get(oldPoint)],
+          [...codePoints, oldPoint],
+        )
   const glyph = signature.slice(0, REGIONS.length)
   const cp = partitionSignature(codePoints)
 
@@ -411,8 +312,7 @@ function buildRow(
   const listing = listings.map((entry) =>
     entry ? (entry.primary ? 'primary' : 'glossed') : 'unlisted',
   ) as CharRow['listing']
-  // Readings belong to the character, and each region's own codepoint carries
-  // its own: 国 has the Mandarin reading, 国 the Japanese one.
+  // Each language's reading comes from its own region's codepoint
   const readings = {
     ...unihan.get(codePoints[0])?.readings,
     ...pick(unihan.get(codePoints[1])?.readings, 'cantonese'),
@@ -430,7 +330,7 @@ function buildRow(
     ...(alternatives && Object.keys(alternatives).length > 0
       ? { alternatives }
       : {}),
-    ...(hasOld
+    ...(oldChar
       ? {
           old: {
             char: oldChar,
@@ -444,7 +344,7 @@ function buildRow(
       : {}),
     cp,
     glyph,
-    strokes: initialStrokesOf(chars),
+    strokes: chars.map(unihanStrokeFallback) as RegionalTuple<number>,
     ...(freq.some((rank) => rank !== null) ? { freq } : {}),
     tier,
     listing,
@@ -452,23 +352,15 @@ function buildRow(
     ...(Object.keys(readings).length > 0 ? { readings } : {}),
   }
 
-  const mapsByStyle: Record<Style, typeof sansCMaps> = {
-    sans: sansCMaps,
-    serif: serifCMaps,
-  }
   const supplementalFont: Partial<Record<Style, Column[]>> = {}
   for (const style of STYLES) {
-    const maps = mapsByStyle[style]
+    const maps = style === 'sans' ? sansCMaps : serifCMaps
     const columns: Column[] = []
     for (const [region, id] of REGIONS.entries()) {
       const font = fontIndexOf(row, region)
       if (!maps[font]!.has(codePoints[region]!)) columns.push(id)
     }
-    if (
-      hasOld &&
-      oldPoint !== undefined &&
-      !maps[oldFontIndexOf(row)]!.has(oldPoint)
-    )
+    if (oldPoint !== undefined && !maps[oldFontIndexOf(row)]!.has(oldPoint))
       columns.push('old')
     if (columns.length > 0) supplementalFont[style] = columns
   }
@@ -484,7 +376,6 @@ for (const key of keys) {
   const row = buildRow(key, chars)
   candidatesByRow.set(row, candidates)
   rows.push(row)
-  if (++done % 1000 === 0) console.error(`  ${done}/${keys.size}`)
 }
 
 interface PendingUncertain {
@@ -500,20 +391,16 @@ const rootsByRow = new WeakMap<CharRow, string[]>()
 const listedRegions = (char: string) =>
   REGIONS.filter((_, region) => listingOf(region, char) !== undefined).length
 
-/** How many of the first `regions` regions' row-generating lists cover it. */
 const rowListedRegions = (char: string, regions: number = REGIONS.length) =>
   rowCovers.slice(0, regions).filter((covers) => covers.has(char)).length
 
-/** Prefer a group name; use a proven-safe displayed form only as a fallback. */
 function chooseKey(
   names: string[],
   chars: RegionalTuple<string>,
   fallback: string[] = [],
 ): string {
-  // Korea is opt-in, so adding its often older encoded forms must not rename
-  // an established row or canonical URL. Choose exactly as the original
-  // CN/HK/TW/JP table would when it has any evidence; Korean-only rows still
-  // fall through to the full five-region choice below.
+  // Korean forms must not rename rows (and URLs) that CN/HK/TW/JP already
+  // settle, so those four decide the key whenever they can.
   const baseChars = chars.slice(0, JP_INDEX + 1)
   const baseEligible = names.filter(
     (name) =>
@@ -541,23 +428,10 @@ function chooseKey(
   )[0]!
 }
 
-/**
- * Fold the rows that name one character into a single one.
- *
- * Two things can put a character in the table twice. The tables can disagree
- * about which form is orthodox, which `sameName` has already recorded -- 群
- * and 羣, 唇 and 脣, 戸 and 戶. Or two orthodox forms can simply come out with
- * the same five columns, as 才 and 纔 do.
- *
- * The columns are settled first and the key chosen from them afterwards. A
- * key that no table maps anywhere fills all five of its own columns, which
- * would otherwise make it look like the form everyone writes: 戸 fills 戸戸戸戸
- * only because OpenCC has nothing to say about it, while 戶 knows it is 户 on
- * the mainland.
- */
+// Merge rows whose keys name one character (群/羣) or that share all five
+// columns (才/纔). Columns are settled before the key: an unmapped 戸 fills all
+// five only because OpenCC knows nothing about it.
 function fold(all: CharRow[]): CharRow[] {
-  // Rows join a group either because the tables call their keys one character
-  // or because they come out with the same five columns anyway
   const byQuad = new Map<string, string>()
   for (const row of all) {
     const quad = row.chars.join('')
@@ -594,18 +468,14 @@ function fold(all: CharRow[]): CharRow[] {
   const out: CharRow[] = []
   for (const [groupRoot, group] of groups) {
     const names = [...new Set(group.flatMap((r) => [r.key, ...(r.aka ?? [])]))]
-    /** All OpenCC candidates survive until the regional form is selected. */
     const regionalCandidates = REGIONS.map((_, region) => [
       ...new Set(group.flatMap((row) => candidatesByRow.get(row)![region])),
     ]) as RegionalTuple<string[]>
 
     const ownersOf = (char: string): Set<string> => {
-      // A name is authoritative for its own group even when that spelling is
-      // also a simplification standing for other characters (台, 后, 里).
+      // Even when the name is also a simplification of others (台, 后, 里)
       if (names.includes(char)) return new Set([groupRoot])
       const owners = rootsOf(char)
-      // A form known only through this group's explicit regional mapping has
-      // no competing final group, so it belongs here unless evidence appears.
       return owners.size > 0 ? owners : new Set([groupRoot])
     }
     const belongsOnlyHere = (char: string) => {
@@ -613,7 +483,6 @@ function fold(all: CharRow[]): CharRow[] {
       return owners.size === 1 && owners.has(groupRoot)
     }
 
-    /** Forms safe to carry across regions because no other final group owns them. */
     const safeForms = [
       ...new Set([...names, ...regionalCandidates.flat()]),
     ].filter(belongsOnlyHere)
@@ -629,9 +498,8 @@ function fold(all: CharRow[]): CharRow[] {
 
     const allowed = regionalCandidates.map((candidates, region) =>
       candidates.filter((char) => {
-        // The conservative split applies to a group attested in exactly one
-        // region. A zero-attestation normalization target still needs its
-        // source region's explicit form in order to represent that source.
+        // A group attested in one region only keeps forms it does not share,
+        // and records the shared ones as uncertain links instead
         if (belongsOnlyHere(char) || support !== 1) return true
         for (const other of ownersOf(char))
           if (other !== groupRoot)
@@ -645,30 +513,15 @@ function fold(all: CharRow[]): CharRow[] {
       }),
     ) as RegionalTuple<string[]>
 
-    /**
-     * What each region writes. OpenCC's answer wins when that region's own
-     * table lists it; otherwise whichever form of the group the table does
-     * list, because the standard tables are what this app is built on.
-     *
-     * Looking across the whole group rather than at one column matters:
-     * `JPShinjitaiCharacters` records Japanese pre-reform shapes -- 郎 -> 郞,
-     * 研 -> 硏, 晃 -> 晄 -- as plain orthodox forms, and unlike 群 -> 群 羣 it
-     * does not name the character itself, so the pre-reform shape became the
-     * key and OpenCC had nothing to convert it back to for the other three
-     * columns. They ended up showing a form no region writes, with a listing
-     * level of zero to match.
-     */
+    // A listed form wins, searched across the whole group: JPShinjitaiCharacters
+    // keys pre-reform shapes (郞 for 郎) that OpenCC cannot map back.
     const chars = REGIONS.map((_, region) => {
       const produced = allowed[region]!
       return (
-        // This region's explicit mapping, when its own table enters it
         produced.find((char) => listsChar(region, char)) ??
-        // A group name or uniquely-owned form may safely cross regions
         names.find((name) => listsChar(region, name)) ??
         safeForms.find((char) => listsChar(region, char)) ??
-        // Otherwise retain a drawable form from this region's own mapping
         produced.find((char) => sansCMaps[region]!.has(char.codePointAt(0)!)) ??
-        // With no listing evidence, preserve the group's inherited name
         reference
       )
     }) as RegionalTuple<string>
@@ -706,18 +559,11 @@ function fold(all: CharRow[]): CharRow[] {
   return out
 }
 
-// A normalization target that no region lists and that accounts for no source
-// entry is not a row of its own (戱 is already represented by 戯 under 戲).
+// An unlisted normalization target is not a row (戱 is covered by 戯 under 戲)
 rows = fold(rows).filter((row) => row.common > 0)
 
-/**
- * Every primary source entry must be represented as either the displayed form
- * or a listed alternative. A few mainland entries have an ST mapping whose
- * orthodox target is absent from the reverse TS table (昵 -> 暱, 稆 -> 穭).
- * Anything normalization still failed to account for gets its own row rather
- * than disappearing; font coverage is recorded separately by buildRow and
- * never changes the codepoint selected here.
- */
+// Give any primary list entry normalization lost its own row, e.g. ST targets
+// missing from TS (昵 -> 暱).
 const accounted = REGIONS.map(
   (region, index) =>
     new Set(
@@ -739,10 +585,7 @@ for (const [region, source] of rowEntries.entries())
     rows.push(fallback)
   }
 
-/**
- * Substituting a form can leave two rows with the same five columns -- one of
- * them named by a pre-reform shape nobody writes. One group, one row.
- */
+// Fallback rows can duplicate another row's five columns; merge them
 {
   const byQuad = new Map<string, CharRow[]>()
   for (const row of rows) {
@@ -786,7 +629,7 @@ for (const [region, source] of rowEntries.entries())
   })
 }
 
-/** Resolve conservative relationships only after every root has its final key. */
+// Resolve uncertain links once every root has its final row
 {
   const rowByRoot = new Map<string, CharRow>()
   for (const row of rows)
@@ -829,7 +672,7 @@ for (const [region, source] of rowEntries.entries())
   }
 }
 
-/** Duplicate identities make aliases and row lookup silently overwrite data. */
+// Duplicates would make key and alias lookups silently overwrite each other
 {
   const keysSeen = new Set<string>()
   const quadsSeen = new Set<string>()
@@ -857,7 +700,6 @@ for (const [region, source] of rowEntries.entries())
           )
 }
 
-// Default order: most regions first, then mainland frequency, unranked last
 const FREQ_LAST = Number.MAX_SAFE_INTEGER
 rows.sort(
   (a, b) =>

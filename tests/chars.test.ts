@@ -1,9 +1,5 @@
-/**
- * Validates the generated chars.json.
- *
- * These are golden samples measured from the Adobe CMaps while planning, so a
- * change upstream shows up here instead of silently reaching the page.
- */
+// Golden samples from the generated chars.json, so upstream data changes
+// surface here instead of on the page.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

@@ -98,15 +98,8 @@ export interface CharRow {
   /** Codepoint partition signature; "00000" when all five share a codepoint. */
   cp: string
   /**
-   * Glyph partition signature: how many distinct ways of writing the character
-   * the five regions use.
-   *
-   * Two regions count as writing it the same way if EITHER the sans or the
-   * serif faces give them one glyph. Source Han Sans hands Japan its own glyph
-   * for a fifth of common characters, and for a couple of hundred of them the
-   * serif faces do not -- 了, 人, 子, 水, 金 among them. A difference only one
-   * typeface makes is a design decision, not a regional one, so agreement in
-   * either face is taken as agreement.
+   * Glyph partition signature. Regions agree if either the sans or the serif
+   * faces give them one glyph.
    */
   glyph: string
   /** Stroke count per region, shared by the list and detail page. */

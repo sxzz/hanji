@@ -330,8 +330,7 @@ interface UnihanEntry {
 
 const UNIHAN_FIELDS = new Set([
   'kTotalStrokes',
-  // Stroke counts that are specific to one IRG source, in the two forms
-  // Unihan offers them; see strokesOf in build-data.ts for how they combine.
+  // Per-source stroke counts; see unihanStrokeFallback in build-data.ts
   'kAlternateTotalStrokes',
   'kRSAdobe_Japan1_6',
   // kMandarin has only the most frequent reading (重 is zhòng alone); the 2013
