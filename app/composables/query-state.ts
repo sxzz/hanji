@@ -10,11 +10,16 @@ import { toValue, type MaybeRefOrGetter, type Ref } from 'vue'
  * VueUse batches several writes in one tick into a single navigation, so
  * clearing four filters at once clears all four rather than only the last.
  */
+export interface QueryCodec<T> {
+  /** Throws on a value it cannot read, which falls back to the default. */
+  parse: (raw: string) => T
+  serialize: (value: T) => string
+}
+
 export function useQueryState<T>(
   name: string,
   defaultValue: MaybeRefOrGetter<T>,
-  parse: (raw: string) => T,
-  serialize: (value: T) => string,
+  { parse, serialize }: QueryCodec<T>,
 ): Ref<T> {
   const fallback = () => serialize(toValue(defaultValue))
 
@@ -33,17 +38,19 @@ export function useQueryState<T>(
   })
 }
 
-export const asText = {
-  parse: (raw: string) => raw,
-  serialize: (value: string) => value,
+export const asText: QueryCodec<string> = {
+  parse: (raw) => raw,
+  serialize: (value) => value,
 }
 
-export const asList = {
+export const asList: QueryCodec<string[]> = {
   parse: (raw: string) => raw.split(',').filter(Boolean),
   serialize: (value: string[]) => value.toSorted().join(','),
 }
 
-export function asOneOf<T extends string>(options: readonly T[]) {
+export function asOneOf<T extends string>(
+  options: readonly T[],
+): QueryCodec<T> {
   return {
     parse: (raw: string): T => {
       if (!(options as readonly string[]).includes(raw))
@@ -54,8 +61,8 @@ export function asOneOf<T extends string>(options: readonly T[]) {
   }
 }
 
-export const asRange = {
-  parse: (raw: string): [number, number] => {
+export const asRange: QueryCodec<[number, number]> = {
+  parse: (raw) => {
     const [loRaw, hiRaw, extra] = raw.split('-', 3)
     if (!loRaw?.trim() || !hiRaw?.trim() || extra !== undefined)
       throw new Error('bad range')
@@ -67,5 +74,5 @@ export const asRange = {
 
     return [lo, hi]
   },
-  serialize: ([lo, hi]: [number, number]) => `${lo}-${hi}`,
+  serialize: ([lo, hi]) => `${lo}-${hi}`,
 }

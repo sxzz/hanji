@@ -213,70 +213,37 @@ export function useChars() {
     () => LOCALE_DICTIONARY_REGION[locale.value],
   )
 
-  const asDimension = asOneOf(DIMENSIONS)
-  const dimension = useQueryState(
-    'd',
-    'glyph' as Dimension,
-    asDimension.parse,
-    asDimension.serialize,
-  )
+  const dimension = useQueryState('d', 'glyph', asOneOf(DIMENSIONS))
   const patterns = useQueryState(
     'p',
     [...DEFAULT_PATTERN_CHOICES] as string[],
-    parsePatternChoices,
-    serializePatternChoices,
+    { parse: parsePatternChoices, serialize: serializePatternChoices },
   )
-  const sortKey = useQueryState(
-    's',
-    'freq' as SortKey,
-    asOneOf(SORT_KEYS).parse,
-    asOneOf(SORT_KEYS).serialize,
-  )
+  const sortKey = useQueryState('s', 'freq', asOneOf(SORT_KEYS))
   const freqRegion = useQueryState(
     'fr',
     defaultFrequencyRegion,
-    asOneOf(FREQUENCY_REGIONS).parse,
-    asOneOf(FREQUENCY_REGIONS).serialize,
+    asOneOf(FREQUENCY_REGIONS),
   )
   const strokeRegion = useQueryState(
     'sr',
     defaultStrokeRegion,
-    asOneOf(REGIONS).parse,
-    asOneOf(REGIONS).serialize,
+    asOneOf(REGIONS),
   )
-  const order = useQueryState(
-    'o',
-    'asc' as Order,
-    asOneOf(ORDERS).parse,
-    asOneOf(ORDERS).serialize,
-  )
-  const query = useQueryState('q', '', asText.parse, asText.serialize)
-  const strokes = useQueryState(
-    'st',
-    STROKE_BOUNDS,
-    asRange.parse,
-    asRange.serialize,
-  )
-  const common = useQueryState(
-    'c',
-    [] as string[],
-    asList.parse,
-    asList.serialize,
-  )
+  const order = useQueryState('o', 'asc', asOneOf(ORDERS))
+  const query = useQueryState('q', '', asText)
+  const strokes = useQueryState('st', STROKE_BOUNDS, asRange)
+  const common = useQueryState('c', [] as string[], asList)
   const style = useStyle()
-  const tiers = useQueryState(
-    't',
-    [] as string[],
-    asList.parse,
-    asList.serialize,
-  )
-  const page = useQueryState(
-    'page',
-    1,
-    (raw) => Math.max(1, Math.trunc(Number(raw)) || 1),
-    String,
-  )
-  const pageSize = useQueryState('size', PAGE_SIZE, parseListPageSize, String)
+  const tiers = useQueryState('t', [] as string[], asList)
+  const page = useQueryState('page', 1, {
+    parse: (raw) => Math.max(1, Math.trunc(Number(raw)) || 1),
+    serialize: String,
+  })
+  const pageSize = useQueryState('size', LIST_PAGE_SIZE, {
+    parse: parseListPageSize,
+    serialize: String,
+  })
 
   /** Row indices matching the search, or null when there is no query. */
   const searchHits = computed<Set<number> | null>(() => {
@@ -411,12 +378,10 @@ export function useChars() {
   })
 
   /** Paging can be switched off once the list is small enough to render whole. */
-  const paged = useQueryState(
-    'all',
-    true,
-    (raw) => raw !== '1',
-    (value) => (value ? '' : '1'),
-  )
+  const paged = useQueryState('all', true, {
+    parse: (raw) => raw !== '1',
+    serialize: (value) => (value ? '' : '1'),
+  })
   const canShowAll = computed(() => rows.value.length <= SHOW_ALL_LIMIT)
 
   /** A hand-edited URL must not bypass the rendering safety limit. */
