@@ -401,8 +401,6 @@ function unifiedSignature(
 }
 
 let rows: CharRow[] = []
-const byGlyph: Record<string, number> = {}
-const byCp: Record<string, number> = {}
 let done = 0
 
 /** Every form OpenCC says a region can write an orthodox form as. */
@@ -1016,11 +1014,6 @@ for (const [region, source] of rowEntries.entries())
           )
 }
 
-for (const row of rows) {
-  byGlyph[row.glyph] = (byGlyph[row.glyph] ?? 0) + 1
-  byCp[row.cp] = (byCp[row.cp] ?? 0) + 1
-}
-
 // Default order: most regions first, then mainland frequency, unranked last
 const FREQ_LAST = Number.MAX_SAFE_INTEGER
 rows.sort(
@@ -1030,35 +1023,10 @@ rows.sort(
     a.key.codePointAt(0)! - b.key.codePointAt(0)!,
 )
 
-// Whole-CMap tally, so the page can say how much of it this table covers
-const HAN_BLOCKS: [number, number][] = [
-  [0x3400, 0x4dbf],
-  [0x4e00, 0x9fff],
-  [0xf900, 0xfaff],
-  [0x2_0000, 0x2_fa1f],
-]
-let cmapTotal = 0
-let cmapDiffer = 0
-const identicalSignature = '0'.repeat(REGION_IDS.length)
-const allDifferSignature = REGION_IDS.map((_, index) => index).join('')
-for (const [lo, hi] of HAN_BLOCKS) {
-  for (let cp = lo; cp <= hi; cp++) {
-    const cids = sansCMaps.map((m) => m.get(cp))
-    if (cids.includes(undefined)) continue
-    const serif = serifCMaps.map((m) => m.get(cp))
-    cmapTotal++
-    if (unifiedSignature(cids, serif) !== identicalSignature) cmapDiffer++
-  }
-}
-
 const stats: Stats = {
-  cmapTotal,
-  cmapDiffer,
   rows: rows.length,
-  identical: byGlyph[identicalSignature] ?? 0,
-  allDiffer: byGlyph[allDifferSignature] ?? 0,
-  byGlyph,
-  byCp,
+  identical: rows.filter((row) => row.glyph === '00000').length,
+  allDiffer: rows.filter((row) => row.glyph === '01234').length,
 }
 
 await buildStrokeData(rows)
@@ -1121,15 +1089,6 @@ await writeFile(
   }),
 )
 
-const tally = (counts: Record<string, number>) =>
-  Object.entries(counts)
-    .toSorted((a, b) => b[1] - a[1])
-    .map(([signature, count]) => `${signature}=${count}`)
-    .join(' ')
-
-console.error(`
-whole CMap: ${cmapTotal} Han codepoints, ${cmapDiffer} differ between the five regions
-listed:     ${rows.length} rows, ${stats.identical} identical everywhere, ${stats.allDiffer} differ in all five
-by glyph:   ${tally(byGlyph)}
-by cp:      ${tally(byCp)}
-`)
+console.error(
+  `\n${rows.length} rows, ${stats.identical} identical everywhere, ${stats.allDiffer} differ in all five`,
+)

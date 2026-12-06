@@ -144,24 +144,17 @@ describe('readings', () => {
 })
 
 describe('scale', () => {
-  it('matches the measured whole-CMap difference ratio', () => {
-    expect(data.stats.cmapDiffer / data.stats.cmapTotal).toBeCloseTo(0.388, 2)
-    expect(data.stats.cmapDiffer).toBeGreaterThan(11_000)
-    expect(data.stats.cmapDiffer).toBeLessThan(12_500)
-  })
-
   it('lists a plausible number of rows', () => {
     expect(data.rows.length).toBeGreaterThan(5000)
     expect(data.rows.length).toBeLessThan(20_000)
   })
 
   it('has many canonical five-region partitions, including full disagreement', () => {
-    expect(Object.keys(data.stats.byGlyph).length).toBeGreaterThan(40)
-    expect(Object.keys(data.stats.byGlyph).every((p) => p.length === 5)).toBe(
-      true,
-    )
-    expect(data.stats.byGlyph).toHaveProperty('01234')
-    expect(Object.values(data.stats.byGlyph).every((n) => n > 0)).toBe(true)
+    const glyphs = new Set(data.rows.map((r) => r.glyph))
+    expect(glyphs.size).toBeGreaterThan(40)
+    expect([...glyphs].every((p) => p.length === 5)).toBe(true)
+    expect(glyphs).toContain('01234')
+    expect(data.stats.allDiffer).toBeGreaterThan(0)
   })
 
   it('sorts widely-common frequent characters first by default', () => {

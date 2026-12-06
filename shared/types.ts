@@ -141,20 +141,11 @@ export interface CharRow {
 }
 
 export interface Stats {
-  /** Han codepoints covered by Noto in all five regions. */
-  cmapTotal: number
-  /** Of those, how many differ between the five regions. */
-  cmapDiffer: number
-  /** Rows actually listed. */
   rows: number
-  /** Of those, how many are written identically in all five regions. */
+  /** Rows written identically in all five regions. */
   identical: number
-  /** Of those, how many differ in all five regions. */
+  /** Rows written differently in all five regions. */
   allDiffer: number
-  /** Row count per signature, glyph dimension. */
-  byGlyph: Record<string, number>
-  /** Row count per signature, codepoint dimension. */
-  byCp: Record<string, number>
 }
 
 export interface CharsData {
