@@ -407,8 +407,85 @@ onBeforeUnmount(() => stop())
       </div>
 
       <div class="min-w-0 flex flex-col justify-center gap-5">
+        <div class="flex flex-col gap-2">
+          <span class="tabular self-end eyebrow" aria-live="polite">
+            {{ progressLabel }}
+          </span>
+          <div
+            class="grid gap-1"
+            :style="{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }"
+            aria-hidden="true"
+          >
+            <span
+              v-for="stroke in strokes"
+              :key="stroke.order"
+              class="h-0.5 transition-colors duration-150"
+              :class="
+                active === stroke.order - 1
+                  ? 'bg-$c-g1'
+                  : stroke.order <= completed
+                    ? 'bg-$c-ink'
+                    : 'bg-$c-rule'
+              "
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div class="max-w-full min-w-0 flex flex-wrap items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
+                :disabled="current === 0"
+                :aria-label="t('char.strokePrevious')"
+                :title="t('char.strokePrevious')"
+                @click="step(-1)"
+              >
+                <span class="i-ri-arrow-left-s-line block" />
+              </button>
+              <button
+                type="button"
+                class="focus-ring h-9 min-w-24 inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity hover:opacity-80"
+                @click="play"
+              >
+                <span :class="playIcon" class="block" />
+                {{ playLabel }}
+              </button>
+              <button
+                type="button"
+                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
+                :disabled="current >= total"
+                :aria-label="t('char.strokeNext')"
+                :title="t('char.strokeNext')"
+                @click="step(1)"
+              >
+                <span class="i-ri-arrow-right-s-line block" />
+              </button>
+            </div>
+            <label
+              class="h-9 inline-flex shrink-0 items-center gap-1.5 border border-rule rounded-md bg-sunk px-2 text-xs text-mute"
+            >
+              <span>{{ t('char.strokeSpeed') }}</span>
+              <select
+                v-model.number="speed"
+                class="focus-ring min-w-11 cursor-pointer bg-transparent text-right text-xs text-ink font-mono"
+                :aria-label="t('char.strokeSpeed')"
+                :title="t('char.strokeSpeed')"
+              >
+                <option v-for="value in STROKE_SPEEDS" :key="value" :value>
+                  {{ value }}×
+                </option>
+              </select>
+            </label>
+          </div>
+          <p class="min-w-0 flex-1 basis-32 text-xs text-mute leading-relaxed">
+            {{ t('char.strokeHint') }}
+          </p>
+        </div>
+
         <div
-          class="stroke-steps"
+          class="stroke-steps sm:order-first"
           role="list"
           :aria-label="
             t('char.strokeSteps', {
@@ -451,83 +528,6 @@ onBeforeUnmount(() => stop())
               </g>
             </svg>
           </div>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <span class="tabular self-end eyebrow" aria-live="polite">
-            {{ progressLabel }}
-          </span>
-          <div
-            class="grid gap-1"
-            :style="{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }"
-            aria-hidden="true"
-          >
-            <span
-              v-for="stroke in strokes"
-              :key="stroke.order"
-              class="h-0.5 transition-colors duration-150"
-              :class="
-                active === stroke.order - 1
-                  ? 'bg-$c-g1'
-                  : stroke.order <= completed
-                    ? 'bg-$c-ink'
-                    : 'bg-$c-rule'
-              "
-            />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div class="max-w-full min-w-0 flex flex-wrap items-center gap-2">
-            <div class="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
-                :disabled="current === 0"
-                :aria-label="t('char.strokePrevious')"
-                :title="t('char.strokePrevious')"
-                @click="step(-1)"
-              >
-                <span class="i-ri-skip-back-mini-fill block" />
-              </button>
-              <button
-                type="button"
-                class="focus-ring h-9 min-w-24 inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity hover:opacity-80"
-                @click="play"
-              >
-                <span :class="playIcon" class="block" />
-                {{ playLabel }}
-              </button>
-              <button
-                type="button"
-                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
-                :disabled="current >= total"
-                :aria-label="t('char.strokeNext')"
-                :title="t('char.strokeNext')"
-                @click="step(1)"
-              >
-                <span class="i-ri-skip-forward-mini-fill block" />
-              </button>
-            </div>
-            <label
-              class="h-9 inline-flex shrink-0 items-center gap-1.5 border border-rule rounded-md bg-sunk px-2 text-xs text-mute"
-            >
-              <span>{{ t('char.strokeSpeed') }}</span>
-              <select
-                v-model.number="speed"
-                class="focus-ring min-w-11 cursor-pointer bg-transparent text-right text-xs text-ink font-mono"
-                :aria-label="t('char.strokeSpeed')"
-                :title="t('char.strokeSpeed')"
-              >
-                <option v-for="value in STROKE_SPEEDS" :key="value" :value>
-                  {{ value }}×
-                </option>
-              </select>
-            </label>
-          </div>
-          <p class="min-w-0 flex-1 basis-32 text-xs text-mute leading-relaxed">
-            {{ t('char.strokeHint') }}
-          </p>
         </div>
       </div>
     </div>
@@ -602,6 +602,10 @@ onBeforeUnmount(() => stop())
 .stroke-underlay {
   fill: var(--c-ink-mute);
   opacity: 0.14;
+}
+
+html.dark .stroke-underlay {
+  opacity: 0.3;
 }
 
 .stroke-completed path {
