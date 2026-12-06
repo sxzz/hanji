@@ -5,6 +5,7 @@ import { useColumnVisibility } from '~/composables/prefs.ts'
 import { COLUMN_LANG, groupColor } from '~/utils/glyph-group.ts'
 import { fontRegionOf, projectSignature, segmentsOf } from '#shared/row.ts'
 import { REGIONS, type CharRow } from '#shared/types.ts'
+import { formatCodePoint } from '#shared/unicode.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -46,7 +47,7 @@ const cells = computed(() =>
       char,
       font: fontRegionOf(props.row, index),
       lang: COLUMN_LANG[region],
-      codePoint: `U+${char.codePointAt(0)!.toString(16).toUpperCase()}`,
+      codePoint: formatCodePoint(char),
       // Only Japan has a second historical form to show
       old: region === 'jp' && showOld.value ? props.row.old?.char : undefined,
     }

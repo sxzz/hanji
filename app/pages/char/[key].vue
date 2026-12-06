@@ -34,6 +34,7 @@ import {
 } from '#shared/row.ts'
 import { strokeDataRef } from '#shared/strokes.ts'
 import { REGIONS, type Column, type Region } from '#shared/types.ts'
+import { formatCodePoint } from '#shared/unicode.ts'
 
 // char-alias sends the regional forms -- /char/国, /char/著 -- to the row they
 // belong to, so only a character naming no row at all reaches the 404 below.
@@ -54,9 +55,6 @@ if (!row.value) {
     fatal: true,
   })
 }
-
-const hex = (char: string) =>
-  `U+${char.codePointAt(0)!.toString(16).toUpperCase()}`
 
 /**
  * The columns this row offers: the five regions, and Japan's pre-reform form
@@ -128,7 +126,7 @@ const cells = computed(() =>
         char: old.char,
         font: oldFontRegionOf(here),
         lang: COLUMN_LANG.old,
-        codePoint: hex(old.char),
+        codePoint: formatCodePoint(old.char),
         strokes: String(old.strokes || '—'),
         freq: old.freq ?? null,
         tier: 0,
@@ -142,7 +140,7 @@ const cells = computed(() =>
       char: here.chars[index]!,
       font: fontRegionOf(here, index),
       lang: COLUMN_LANG[column],
-      codePoint: hex(here.chars[index]!),
+      codePoint: formatCodePoint(here.chars[index]!),
       strokes: String(here.strokes[index] || '—'),
       freq: here.freq?.[index] ?? null,
       tier: here.tier[index]!,
@@ -365,8 +363,8 @@ const seoDescription = computed(() => {
       const char = here.chars[index]!
       const name = t(`region.${region}.full`)
       return locale.value === 'en-US'
-        ? `${name} “${char}” (${hex(char)})`
-        : `${name}「${char}」（${hex(char)}）`
+        ? `${name} “${char}” (${formatCodePoint(char)})`
+        : `${name}「${char}」（${formatCodePoint(char)}）`
     }),
   )
   return t('meta.charDescription', { char: key.value, forms })
