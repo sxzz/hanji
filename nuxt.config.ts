@@ -321,10 +321,6 @@ export default {
     sitemap: '/sitemap.xml',
   },
 
-  vue: {
-    optionsApi: false,
-  },
-
   // Keep build tooling inside Nuxt's generated Node project so the root
   // tsconfig reference checks scripts and config files without a parallel
   // hand-maintained tsconfig.
@@ -436,5 +432,6 @@ export default {
   },
 
   devtools: { enabled: false },
+  future: { compatibilityVersion: 5 },
   compatibilityDate: 'latest',
 } satisfies NuxtConfig

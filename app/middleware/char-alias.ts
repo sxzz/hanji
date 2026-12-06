@@ -6,6 +6,9 @@ import { charPath } from '~/composables/char-navigation.ts'
  * all falls through to the page, which raises the 404.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
+  // Only the character page uses this middleware; the check narrows the
+  // typed route so `params.key` is known to exist.
+  if (to.name !== 'char-key') return
   const key = decodeURIComponent(String(to.params.key))
   const hydratedDetails = useState<Record<string, unknown | null>>(
     'char-details',
