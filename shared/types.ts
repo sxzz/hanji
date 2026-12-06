@@ -132,10 +132,15 @@ export interface CharRow {
   common: number
   /** Readings per language; absent languages simply have no entry. */
   readings?: {
+    /** Every reading a polyphone has. */
     mandarin?: string[]
+    /** Jyutping. */
     cantonese?: string[]
+    /** On'yomi, in katakana. */
     on?: string[]
+    /** Kun'yomi, in hiragana. */
     kun?: string[]
+    /** Modern readings, in Hangul. */
     korean?: string[]
   }
 }

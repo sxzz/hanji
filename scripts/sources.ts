@@ -11,12 +11,12 @@ import {
 } from 'node:fs/promises'
 import { dirname, join, sep } from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
+import type { CharRow } from '#shared/types.ts'
 
-export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
+export const ROOT = join(import.meta.dirname, '..')
 export const RAW_DIR = join(ROOT, 'data/raw')
-export const ASSET_DIR = join(ROOT, 'app/assets')
+const ASSET_DIR = join(ROOT, 'app/assets')
 export const DATA_DIR = join(ASSET_DIR, 'data')
 export const STROKE_DIR = join(ASSET_DIR, 'strokes')
 export const FONT_DIR = join(ROOT, 'public/fonts')
@@ -319,26 +319,13 @@ export function reverseDict(
   return rev
 }
 
-export interface Readings {
-  /** Mandarin, all readings a polyphone has. */
-  mandarin?: string[]
-  /** Cantonese, Jyutping. */
-  cantonese?: string[]
-  /** Japanese on'yomi, in katakana. */
-  on?: string[]
-  /** Japanese kun'yomi, in hiragana. */
-  kun?: string[]
-  /** Modern Korean readings, in Hangul. */
-  korean?: string[]
-}
-
-export interface UnihanEntry {
+interface UnihanEntry {
   strokes?: number[]
   /** kAlternateTotalStrokes, keyed by IRG source letter. */
   altStrokes?: Record<string, number>
   /** Total strokes of the Adobe-Japan1-6 glyph, i.e. the Japanese form. */
   adobeStrokes?: number
-  readings?: Readings
+  readings?: NonNullable<CharRow['readings']>
 }
 
 const UNIHAN_FIELDS = new Set([
@@ -556,7 +543,7 @@ function parseCsvRows(text: string): string[][] {
 const HAN_CHARACTER = /^\p{Script=Han}$/u
 
 /** Counts -> 1-based competition rank, limited to single Han characters. */
-export function rankCharacterCounts(
+function rankCharacterCounts(
   entries: Iterable<readonly [string, number]>,
 ): Map<string, number> {
   const counts = new Map<string, number>()

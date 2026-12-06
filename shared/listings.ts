@@ -22,7 +22,7 @@ export type ListingOption =
  * belong to the Japanese group even when the modern character is not in a
  * current Japanese list.
  */
-export const LISTING_OPTIONS: readonly ListingOption[] = [
+const LISTING_OPTIONS: readonly ListingOption[] = [
   { id: 'cn1', kind: 'tier', region: 'cn', tier: 1 },
   { id: 'cn2', kind: 'tier', region: 'cn', tier: 2 },
   { id: 'cn3', kind: 'tier', region: 'cn', tier: 3 },
