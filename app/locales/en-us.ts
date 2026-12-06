@@ -181,8 +181,8 @@ export const enUS: typeof zhCN = {
         3: 'Level 3 listed character',
       },
       tw: {
-        1: 'Commonly used character',
-        2: 'Less commonly used character',
+        1: 'Common national character',
+        2: 'Less-common national character',
       },
       hk: { 1: 'Commonly used character' },
       jp: { 1: 'Jōyō kanji', 2: 'Kyōiku kanji' },
