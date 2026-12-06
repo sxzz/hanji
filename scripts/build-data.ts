@@ -10,11 +10,9 @@
  * Every common character is listed, including the ~40% written identically
  * everywhere. Difference is a facet to filter on, not the entry condition.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { format, resolveConfig } from 'prettier'
 import { fontIndexOf, oldFontIndexOf } from '#shared/row.ts'
-import { SOURCES } from '#shared/sources.ts'
 import {
   REGIONS,
   STYLES,
@@ -27,13 +25,13 @@ import {
   type Style,
   type UncertainRelation,
 } from '#shared/types.ts'
+import { buildNotices } from './build-notices.ts'
 import { buildStrokeData } from './build-strokes.ts'
 import { loadCharLists, type Listing } from './charlists.ts'
 import { parseCMap, partitionSignature } from './cmap.ts'
 import {
   DATA_DIR,
   loadUnihan,
-  NOTICES_DIR,
   parseCountFrequencyCsv,
   parseDict,
   parseFrequency,
@@ -41,7 +39,6 @@ import {
   raw,
   rawText,
   reverseDict,
-  ROOT,
 } from './sources.ts'
 const dict = async (name: string) =>
   parseDict(await rawText(`opencc/${name}.txt`))
@@ -877,61 +874,12 @@ const stats: Stats = {
 
 await buildStrokeData(rows)
 
-await Promise.all([
-  mkdir(DATA_DIR, { recursive: true }),
-  mkdir(NOTICES_DIR, { recursive: true }),
-])
+await mkdir(DATA_DIR, { recursive: true })
 await writeFile(
   join(DATA_DIR, 'chars.json'),
   `${JSON.stringify({ stats, rows })}\n`,
 )
-await writeFile(
-  join(NOTICES_DIR, 'data-sources.md'),
-  String(
-    [
-      '# Data source notice / 数据来源声明',
-      '',
-      'Hanji 的程序代码、界面实现与项目原创文档采用 MIT 许可；除另有注明外，Hanji 原创的数据库结构、数据选择与编排及原创元数据采用 CC BY 4.0 许可。来源数据及其派生字段仍须遵守下列各自条款，Hanji 的许可不覆盖本项目无权再授权的内容。转换方式与语料口径记录在每项备注中。',
-      '',
-      ...SOURCES.flatMap((source) => [
-        `## ${source.name}`,
-        '',
-        `- 用途：${source.use['zh-CN']}`,
-        `- 来源：${source.homepage}`,
-        `- 许可：${source.license} (${source.licenseUrl})`,
-        ...(source.note ? [`- 备注：${source.note['zh-CN']}`] : []),
-        '',
-      ]),
-    ].join('\n'),
-  ),
-)
-
-// Keep the README's table generated from the same list the app renders, so
-// there is only ever one place to update attribution.
-const readmePath = join(ROOT, 'README.md')
-const readme = await readFile(readmePath, 'utf8')
-const table = [
-  '| 用途 | 来源 | 许可 |',
-  '| --- | --- | --- |',
-  ...SOURCES.map(
-    (source) =>
-      `| ${source.use['zh-CN']} | [${source.name}](${source.homepage}) | [${source.license}](${source.licenseUrl}) |`,
-  ),
-].join('\n')
-await writeFile(
-  readmePath,
-  readme.replace(
-    /<!-- sources:start -->[\s\S]*?<!-- sources:end -->/,
-    `<!-- sources:start -->\n${table}\n<!-- sources:end -->`,
-  ),
-)
-await writeFile(
-  readmePath,
-  await format(await readFile(readmePath, 'utf8'), {
-    ...(await resolveConfig(readmePath)),
-    filepath: readmePath,
-  }),
-)
+await buildNotices()
 
 console.error(
   `\n${rows.length} rows, ${stats.identical} identical everywhere, ${stats.allDiffer} differ in all five`,
