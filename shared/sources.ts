@@ -4,7 +4,7 @@
  * Keep this browser-safe: Node-only download and parsing helpers belong in
  * scripts/sources.ts.
  */
-import type { Locale } from '../app/locales/index.ts'
+import type { Locale } from './locales.ts'
 
 /**
  * Copy in every interface language. Written out here rather than in the

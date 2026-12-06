@@ -11,7 +11,7 @@ import { useHead } from '#app'
  * instead of app.vue, so both must finish what the head script started.
  */
 export function useDocumentHead(): void {
-  const { t, meta } = useT()
+  const { t, locale } = useT()
   const style = useStyle()
   const colorMode = useLocalStorage<ColorMode>(COLOR_KEY, 'auto')
 
@@ -24,7 +24,7 @@ export function useDocumentHead(): void {
       async (ready) => {
         if (!ready) return
         await nextTick()
-        revealRestoredPreferences(meta.value.htmlLang)
+        revealRestoredPreferences(locale.value)
       },
       { flush: 'post' },
     )
@@ -38,7 +38,7 @@ export function useDocumentHead(): void {
 
   useHead({
     htmlAttrs: {
-      lang: () => meta.value.htmlLang,
+      lang: () => locale.value,
       'data-style': () => style.value,
     },
     link: () =>

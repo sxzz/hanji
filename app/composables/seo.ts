@@ -24,7 +24,7 @@ interface PageSeoOptions {
 
 /** Full metadata shared by every indexable page. */
 export function usePageSeo(options: PageSeoOptions) {
-  const { t, meta } = useT()
+  const { t, locale } = useT()
   const siteUrl = useSiteConfig().url
   const pageUrl = computed(() => new URL(toValue(options.path), siteUrl).href)
   const imageUrl = computed(
@@ -47,7 +47,7 @@ export function usePageSeo(options: PageSeoOptions) {
     ogImageAlt: imageAlt,
     ogImageWidth: OG_IMAGE_WIDTH,
     ogImageHeight: OG_IMAGE_HEIGHT,
-    ogLocale: () => meta.value.htmlLang.replace('-', '_'),
+    ogLocale: () => locale.value.replace('-', '_'),
     ogType: options.ogType ?? 'website',
     ogUrl: pageUrl,
     ogSiteName: () => t('meta.title'),
@@ -65,7 +65,7 @@ export function usePageSeo(options: PageSeoOptions) {
       description: description.value,
       imageAlt: imageAlt.value,
       imageUrl: imageUrl.value,
-      inLanguage: meta.value.htmlLang,
+      inLanguage: locale.value,
       name: socialTitle.value,
       pageType: options.pageType,
       pageUrl: pageUrl.value,

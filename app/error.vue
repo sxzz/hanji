@@ -12,7 +12,7 @@ const props = defineProps<{
   error: NuxtError
 }>()
 
-const { t, meta } = useT()
+const { t, locale } = useT()
 useDocumentHead()
 const statusCode = computed(() =>
   Number(props.error.status || props.error.statusCode || 500),
@@ -35,7 +35,7 @@ useSeoMeta({
   description,
   ogTitle: pageTitle,
   ogDescription: description,
-  ogLocale: () => meta.value.htmlLang.replace('-', '_'),
+  ogLocale: () => locale.value.replace('-', '_'),
   ogSiteName: () => t('meta.title'),
   ogType: 'website',
   twitterCard: 'summary',

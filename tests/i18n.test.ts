@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { enUS } from '../app/locales/en-us.ts'
+import { messages } from '../app/locales/all.ts'
 import {
   dictionaryRegionsFor,
   LOCALE_DICTIONARY_REGION,
   LOCALE_FREQUENCY_REGION,
-  LOCALE_META,
   matchLocale,
 } from '../app/locales/index.ts'
-import { jaJP } from '../app/locales/ja-jp.ts'
 import { koKR } from '../app/locales/ko-kr.ts'
 import { zhCN } from '../app/locales/zh-cn.ts'
 import { zhHK } from '../app/locales/zh-hk.ts'
 import { zhTW } from '../app/locales/zh-tw.ts'
 import { hanNumber } from '../app/utils/han-number.ts'
-import { formatList, formatNumber } from '../app/utils/locale-format.ts'
+import { LOCALES } from '#shared/locales.ts'
 import { SOURCES } from '#shared/sources.ts'
 
 function leaves(value: unknown, prefix = ''): Record<string, string> {
@@ -119,10 +117,6 @@ describe('locale-aware dictionaries', () => {
     expect(LOCALE_DICTIONARY_REGION['en-US']).toBe('cn')
     expect(LOCALE_FREQUENCY_REGION['en-US']).toBe('cn')
     expect(dictionaryRegionsFor('en-US', ['jp'])).toEqual(['cn', 'jp'])
-    expect(LOCALE_META['en-US']).toMatchObject({
-      htmlLang: 'en-US',
-      uiFamily: 'UI zh-CN',
-    })
   })
 })
 
@@ -145,55 +139,23 @@ describe('locale-aware small numbers', () => {
   it('uses Arabic numerals in English copy', () => {
     expect(hanNumber(1, 'en-US')).toBe('1')
     expect(hanNumber(5, 'en-US')).toBe('5')
-    expect(formatNumber(8449, 'en-US')).toBe('8,449')
   })
 })
 
-describe('locale-aware lists', () => {
-  it('uses natural US English conjunctions', () => {
-    expect(formatList(['Mainland China', 'Hong Kong', 'Taiwan'], 'en-US')).toBe(
-      'Mainland China, Hong Kong, and Taiwan',
-    )
-  })
-})
+describe('translations', () => {
+  const base = leaves(zhCN)
 
-describe('Japanese messages', () => {
-  it('has every message and interpolation parameter in the default locale', () => {
-    const base = leaves(zhCN)
-    const translated = leaves(jaJP)
-
-    expect(Object.keys(translated).toSorted()).toEqual(
-      Object.keys(base).toSorted(),
-    )
-    for (const [key, message] of Object.entries(base))
-      expect(params(translated[key]!), key).toEqual(params(message))
-  })
-})
-
-describe('Korean messages', () => {
-  it('has every message and interpolation parameter in the default locale', () => {
-    const base = leaves(zhCN)
-    const translated = leaves(koKR)
-
-    expect(Object.keys(translated).toSorted()).toEqual(
-      Object.keys(base).toSorted(),
-    )
-    for (const [key, message] of Object.entries(base))
-      expect(params(translated[key]!), key).toEqual(params(message))
-  })
-})
-
-describe('English messages', () => {
-  it('has every message and interpolation parameter in the default locale', () => {
-    const base = leaves(zhCN)
-    const translated = leaves(enUS)
-
-    expect(Object.keys(translated).toSorted()).toEqual(
-      Object.keys(base).toSorted(),
-    )
-    for (const [key, message] of Object.entries(base))
-      expect(params(translated[key]!), key).toEqual(params(message))
-  })
+  it.each(LOCALES)(
+    '%s has every message and interpolation parameter',
+    (locale) => {
+      const translated = leaves(messages[locale])
+      expect(Object.keys(translated).toSorted()).toEqual(
+        Object.keys(base).toSorted(),
+      )
+      for (const [key, message] of Object.entries(base))
+        expect(params(translated[key]!), key).toEqual(params(message))
+    },
+  )
 
   it('localizes every data-source field used by the interface', () => {
     for (const source of SOURCES) {

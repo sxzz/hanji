@@ -12,9 +12,12 @@ import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import { describe, expect, it } from 'vitest'
 import { messages } from '../app/locales/all.ts'
-import { LOCALE_META, type Locale } from '../app/locales/index.ts'
 import { partitionSignature } from '../scripts/cmap.ts'
-import { UI_FONT_LOCALES, unicodeRange } from '../scripts/font-utils.ts'
+import {
+  UI_FONT_LOCALES,
+  uiFontLocale,
+  unicodeRange,
+} from '../scripts/font-utils.ts'
 import { DATA_DIR, FONT_DIR } from '../scripts/sources.ts'
 import { frequencyRankOf } from '#shared/frequency.ts'
 import { formsOf } from '#shared/links.ts'
@@ -36,6 +39,7 @@ import {
   type FrequencyRegion,
   type Style,
 } from '#shared/types.ts'
+import type { Locale } from '#shared/locales.ts'
 
 const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),
@@ -294,7 +298,7 @@ describe('interface subset coverage', () => {
 
     expect(hangul.length).toBeGreaterThan(300)
     expect(Object.keys(uiFonts)).toHaveLength(
-      new Set(locales.map((locale) => LOCALE_META[locale].uiFamily)).size,
+      new Set(locales.map(uiFontLocale)).size,
     )
     for (const [locale, fonts] of Object.entries(uiFonts)) {
       expect(fonts.length).toBeGreaterThan(1)

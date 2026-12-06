@@ -5,16 +5,11 @@ import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import { messages } from '../app/locales/all.ts'
-import {
-  LOCALE_DICTIONARY_REGION,
-  LOCALE_META,
-  localeName,
-  LOCALES,
-  type Locale,
-} from '../app/locales/index.ts'
+import { LOCALE_DICTIONARY_REGION, localeName } from '../app/locales/index.ts'
 import { HERO_KEY } from '#shared/brand.ts'
 import { dictLinks, formsOf } from '#shared/links.ts'
 import { LIST_PAGE_SIZE } from '#shared/listings.ts'
+import { LOCALES, type Locale } from '#shared/locales.ts'
 import {
   fontIndexOf,
   oldFontIndexOf,
@@ -30,7 +25,7 @@ import {
   type Region,
   type Style,
 } from '#shared/types.ts'
-import { UI_FONT_LOCALES, unicodeRange } from './font-utils.ts'
+import { UI_FONT_LOCALES, uiFontLocale, unicodeRange } from './font-utils.ts'
 import { DATA_DIR, FONT_DIR, NOTICES_DIR, raw, ROOT } from './sources.ts'
 import { runPool } from './worker-pool.ts'
 import type { SubsetJob } from './subset-worker.ts'
@@ -266,9 +261,8 @@ function uiTextGroups(locale: Locale): string[] {
 }
 
 function uiFamilyTextGroups(locale: Locale): string[] {
-  const family = LOCALE_META[locale].uiFamily
   const groups = LOCALES.filter(
-    (candidate) => LOCALE_META[candidate].uiFamily === family,
+    (candidate) => uiFontLocale(candidate) === locale,
   ).map(uiTextGroups)
   return groups[0]!.map((_, index) =>
     groups.map((group) => group[index]!).join(''),
@@ -306,7 +300,7 @@ for (const locale of UI_FONT_LOCALES) {
         chars: chunk.length,
       })
       const rule = `@font-face {
-  font-family: '${LOCALE_META[locale].uiFamily} ${style === 'sans' ? 'Sans' : 'Serif'}';
+  font-family: 'UI ${locale} ${style === 'sans' ? 'Sans' : 'Serif'}';
   src: url('./${file}') format('woff2');
   font-display: optional;
   unicode-range: ${unicodeRange(chunk)};
