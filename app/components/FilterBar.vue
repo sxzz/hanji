@@ -409,6 +409,18 @@ function toggleRegion(region: string) {
   align-self: flex-end;
 }
 
+@media (pointer: coarse) {
+  .filter-form input,
+  .filter-form :deep(.chip) {
+    height: 2.25rem;
+  }
+
+  .filter-clear,
+  .filter-field-start .filter-label {
+    min-height: 2.25rem;
+  }
+}
+
 @media (min-width: 640px) {
   .filter-form {
     --filter-label-width: 5rem;

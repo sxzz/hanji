@@ -165,6 +165,18 @@ const iconOnly = computed(
   height: 1.15em;
 }
 
+@media (pointer: coarse) {
+  .region-option-default {
+    min-width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .region-option-compact {
+    min-width: 2rem;
+    height: 2rem;
+  }
+}
+
 .region-option:disabled {
   cursor: not-allowed;
   opacity: 0.45;

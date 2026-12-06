@@ -20,7 +20,7 @@ const model = defineModel<T>({ required: true })
   <span
     role="group"
     :aria-label="groupLabel"
-    class="h-7 max-w-full inline-flex shrink-0 items-center gap-0.5 overflow-x-auto rounded-md bg-sunk p-[3px]"
+    class="max-w-full min-h-7 inline-flex shrink-0 items-center gap-0.5 overflow-x-auto rounded-md bg-sunk p-[3px]"
   >
     <RegionOption
       v-for="option in options"

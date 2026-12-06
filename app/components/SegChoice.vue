@@ -19,13 +19,13 @@ function choose(value: T) {
 
 <template>
   <div
-    class="h-7 max-w-full inline-flex overflow-x-auto border border-rule rounded-md bg-sunk p-[2px]"
+    class="max-w-full min-h-7 inline-flex overflow-x-auto border border-rule rounded-md bg-sunk p-[2px]"
   >
     <button
       v-for="option in options"
       :key="option.value"
       type="button"
-      class="focus-ring flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 text-xs transition-colors duration-150 sm:px-2.5"
+      class="seg-option focus-ring flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 text-xs transition-colors duration-150 sm:px-2.5"
       :class="
         model === option.value
           ? 'bg-paper text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]'
@@ -41,3 +41,11 @@ function choose(value: T) {
     </button>
   </div>
 </template>
+
+<style scoped>
+@media (pointer: coarse) {
+  .seg-option {
+    min-height: 2.25rem;
+  }
+}
+</style>
