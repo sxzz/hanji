@@ -14,6 +14,7 @@ import {
   LOCALE_FREQUENCY_REGION,
 } from '~/locales/index.ts'
 import { isUnicodeScalarValue } from '~/utils/unicode.ts'
+import { HERO_KEY } from '#shared/brand.ts'
 import { frequencyRankOf } from '#shared/frequency.ts'
 import {
   createListingMatcher,
@@ -200,11 +201,7 @@ export const charDetailForKey = (key: string) => {
  * different row of a different page would lose their place entirely.
  */
 
-/**
- * The character the hero opens with. All five regions give 返 a distinct
- * glyph, and the differences sit in the radical, so they read at a glance.
- */
-export const HERO_ROW = rowsByKey.get('返')!
+export const HERO_ROW = rowsByKey.get(HERO_KEY)!
 
 export function useChars() {
   const { columns: visibleColumns, regionIndices } = useColumnVisibility()

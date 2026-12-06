@@ -11,6 +11,12 @@ export const TWITTER_SITE = '@sanxiaozhizi'
 export const THEME_COLOR_LIGHT = '#fbfaf7'
 export const THEME_COLOR_DARK = '#121215'
 
+/**
+ * The hero character: all five regions give 返 a distinct glyph, and the
+ * differences sit in the radical, so they read at a glance.
+ */
+export const HERO_KEY = '返'
+
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
 export const OG_IMAGE_TYPE = 'image/png'

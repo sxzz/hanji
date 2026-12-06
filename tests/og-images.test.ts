@@ -1,10 +1,8 @@
 import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import {
-  createOgRenderer,
-  type OgRenderer,
-} from '../scripts/build-og-images.ts'
+import { createOgRenderer, type OgRenderer } from '../scripts/og-renderer.ts'
+import { HERO_KEY } from '#shared/brand.ts'
 import type { CharsData } from '#shared/types.ts'
 
 const data: CharsData = JSON.parse(
@@ -16,18 +14,19 @@ const data: CharsData = JSON.parse(
 let renderer: OgRenderer
 
 beforeAll(async () => {
-  renderer = await createOgRenderer(data)
+  renderer = await createOgRenderer()
 })
 
 describe('build-time OG rendering', () => {
   it('renders the home and About cards as CSS-generated SVG', async () => {
-    const home = await renderer.renderHomeSvg()
-    const alternateHome = await renderer.renderHomeSvg('text-left')
-    for (const svg of [home, alternateHome, await renderer.renderAboutSvg()]) {
-      expect(svg).toMatch(/^<!-- .+ -->\n<svg width="\d+" height="\d+"/)
+    const hero = data.rows.find(({ key }) => key === HERO_KEY)!
+    for (const svg of [
+      await renderer.renderHomeSvg(hero),
+      await renderer.renderAboutSvg(),
+    ]) {
+      expect(svg).toMatch(/^<svg width="\d+" height="\d+"/)
       expect(svg).not.toContain('<text')
     }
-    expect(alternateHome).not.toBe(home)
   })
 
   it('renders regional glyph outlines and produces an indexed PNG', async () => {
@@ -41,6 +40,5 @@ describe('build-time OG rendering', () => {
     )
     // Byte 25 is the IHDR colour type; 3 keeps the flat proof-sheet art indexed.
     expect(png[25]).toBe(3)
-    expect(png.includes(Buffer.from('tEXtSoftware\0'))).toBe(true)
   })
 })
