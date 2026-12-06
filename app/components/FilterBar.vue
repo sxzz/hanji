@@ -1,10 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import PatternChip from '~/components/PatternChip.vue'
+import RegionChoice from '~/components/RegionChoice.vue'
+import RegionOption from '~/components/RegionOption.vue'
+import SegChoice from '~/components/SegChoice.vue'
+import VarietyChip from '~/components/VarietyChip.vue'
 import {
   injectChars,
   SORT_KEYS,
   type Dimension,
   type SortKey,
 } from '~/composables/chars.ts'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
+import { hanNumber } from '~/utils/han-number.ts'
 import { listingOptionsFor } from '#shared/listings.ts'
 import { varietyChoice } from '#shared/patterns.ts'
 import { FREQUENCY_REGIONS, REGIONS } from '#shared/types.ts'

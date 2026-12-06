@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { ref, type Ref } from 'vue'
 
 export interface ListPlace {
   /** Full path of the list, carrying its filters, sort and page. */

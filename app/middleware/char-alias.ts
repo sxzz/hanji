@@ -1,4 +1,5 @@
 import { charPath } from '~/composables/char-navigation.ts'
+import { defineNuxtRouteMiddleware, navigateTo, useState } from '#app'
 
 /**
  * A character that is not a row key of its own still has a URL: /char/著

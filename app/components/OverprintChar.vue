@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import LitRegions from '~/components/LitRegions.vue'
+import { useT } from '~/composables/i18n.ts'
+import { useOverprintCycle } from '~/composables/overprint.ts'
+import { usePrefs } from '~/composables/prefs.ts'
 import {
   overprintColor,
   overprintCommonGroups,

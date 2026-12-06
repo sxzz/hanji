@@ -27,7 +27,6 @@ catalog:
   '@unocss/reset': ^66.13.1
   '@vite-pwa/nuxt': ^2.0.5
   '@vueuse/core': ^15.1.0
-  '@vueuse/nuxt': ^15.1.0
   '@vueuse/router': ^15.1.0
   eslint: ^10.16.0
   fflate: ^0.8.3
@@ -35,6 +34,7 @@ catalog:
   goat-counter: 0.2.0
   lint-staged: ^17.7.0
   nuxt: ^4.7.1
+  nuxt-explicit-imports: ^0.1.0
   nuxt-site-config: ^5.1.1
   prettier: ^3.10.2
   satori: ^0.64.3

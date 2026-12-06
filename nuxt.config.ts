@@ -143,9 +143,19 @@ export default {
     '@nuxtjs/sitemap',
     '@nuxtjs/robots',
     '@unocss/nuxt',
-    '@vueuse/nuxt',
     '@vite-pwa/nuxt',
+    'nuxt-explicit-imports',
   ],
+
+  explicitImports: {
+    mode: 'strict',
+  },
+
+  build: {
+    // An external @vueuse/router would import its own vue-router during SSR
+    // and inject a router that does not exist. Bundle it with the app.
+    transpile: ['@vueuse/router'],
+  },
 
   goatCounter: {
     endpoint: 'https://stats.hanji.sxzz.moe/count',

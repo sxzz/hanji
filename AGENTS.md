@@ -19,6 +19,8 @@ Hanji is a Nuxt 4/Vue 3 static app. Route components live in `app/pages/`, reusa
 
 Use TypeScript and Vue Composition API with `<script setup lang="ts">`. Follow the existing two-space, single-quote, no-semicolon style and let Prettier resolve formatting. Name Vue components in PascalCase (`CharTable.vue`), composables with a `use` prefix (`useQueryState`), and utility files in kebab-case. Prefer shared types over duplicated shapes, UnoCSS utilities for component styling, and locale entries in `app/locales/` for user-facing text.
 
+Auto-imports are disabled: `nuxt-explicit-imports` runs in strict mode and fails the build on any implicit composable, utility, or component use, so import everything explicitly (`vue`, `#app`, `#components`, `~/composables/*.ts`, `~/components/*.vue`). Import code under `shared/` as `#shared/*.ts` from the app, scripts, and tests alike; files inside `shared/` import each other relatively. Run `pnpm exec nuxt-explicit-imports check` to list implicit uses.
+
 Always write the project's English name as `Hanji` in user-facing copy and visual assets. Never style it as `HANJI` or `hanji`; lowercase `hanji` is reserved for technical identifiers such as package names, URLs, CSS classes, filenames, and storage keys.
 
 ## README Localizations

@@ -1,4 +1,25 @@
 <script setup lang="ts">
+import {
+  useIntersectionObserver,
+  useLocalStorage,
+  useTimeoutFn,
+} from '@vueuse/core'
+import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useId,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
+import RegionChoice from '~/components/RegionChoice.vue'
+import RegionLabel from '~/components/RegionLabel.vue'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
 import { LOCALE_DICTIONARY_REGION } from '~/locales/index.ts'
 import {
   ANIMCJK_HOME,
@@ -17,7 +38,6 @@ import type {
   StrokeAnimationPath,
 } from '#shared/strokes.ts'
 import type { Column, Region } from '#shared/types.ts'
-import type { ComponentPublicInstance } from 'vue'
 
 const VIEW_BOX_SEPARATOR = /[\s,]+/
 

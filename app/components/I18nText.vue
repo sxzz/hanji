@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 /**
  * Renders a message that has a slot in the middle of it, e.g. a link, without
  * resorting to v-html. Splits on `{name}` and fills each with the named slot.

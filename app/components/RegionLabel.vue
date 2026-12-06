@@ -4,6 +4,7 @@ import hkFlag from '~/assets/flags/hk.svg?no-inline'
 import jpFlag from '~/assets/flags/jp.svg?no-inline'
 import krFlag from '~/assets/flags/kr.svg?no-inline'
 import twFlag from '~/assets/flags/tw.svg?no-inline'
+import { useT } from '~/composables/i18n.ts'
 import type { Region } from '#shared/types.ts'
 
 defineOptions({ inheritAttrs: false })

@@ -1,5 +1,20 @@
 <script setup lang="ts">
+import { onClickOutside, useEventListener, useTimeoutFn } from '@vueuse/core'
+import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
+import {
+  computed,
+  nextTick,
+  shallowRef,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue'
+import HanjiLogo from '~/components/HanjiLogo.vue'
+import HanjiMark from '~/components/HanjiMark.vue'
+import { useT } from '~/composables/i18n.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
+import { useRoute } from '#app'
+import { NuxtLink } from '#components'
 
 type CopyState = 'idle' | 'copying' | 'copied' | 'failed'
 

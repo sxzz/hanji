@@ -1,4 +1,17 @@
-import type { MaybeRefOrGetter } from 'vue'
+import {
+  useIntervalFn,
+  usePreferredReducedMotion,
+  useTimeoutFn,
+} from '@vueuse/core'
+import {
+  computed,
+  readonly,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue'
 
 /**
  * How long each form holds while the pointer rests on a stack. Long enough to

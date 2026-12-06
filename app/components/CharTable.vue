@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import CharRowItem from '~/components/CharRowItem.vue'
+import RegionLabel from '~/components/RegionLabel.vue'
 import { injectChars } from '~/composables/chars.ts'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
+import { useScrollToTop } from '~/composables/scroll.ts'
 
 const chars = injectChars()
 const { t, number } = useT()

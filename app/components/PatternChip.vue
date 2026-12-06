@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SegmentBar from '~/components/SegmentBar.vue'
+
 defineProps<{
   signature: string
   count: number

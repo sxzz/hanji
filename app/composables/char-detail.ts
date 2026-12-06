@@ -1,3 +1,5 @@
+import { shallowRef, watch, type Ref } from 'vue'
+import { useState } from '#app'
 import type { CharRow } from '#shared/types.ts'
 
 export interface CharDetailPayload {

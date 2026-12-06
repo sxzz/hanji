@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import LitRegions from '~/components/LitRegions.vue'
+import PwaInstallPrompt from '~/components/PwaInstallPrompt.vue'
+import RegionLabel from '~/components/RegionLabel.vue'
 import {
   charPath,
   morphName,
@@ -12,6 +16,12 @@ import {
   rowsByKey,
   rowsNaming,
 } from '~/composables/chars.ts'
+import { useT } from '~/composables/i18n.ts'
+import { useOverprintCycle } from '~/composables/overprint.ts'
+import { usePrefs } from '~/composables/prefs.ts'
+import { hanNumber } from '~/utils/han-number.ts'
+import { useState } from '#app'
+import { ClientOnly, NuxtLink } from '#components'
 import {
   overprintColor,
   overprintCommonGroups,

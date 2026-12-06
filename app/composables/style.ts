@@ -1,3 +1,5 @@
+import { useLocalStorage } from '@vueuse/core'
+import { computed } from 'vue'
 import { STYLE_KEY } from '~/utils/theme.ts'
 import { STYLES, type Style } from '#shared/types.ts'
 

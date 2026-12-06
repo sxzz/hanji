@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
+import CharCells from '~/components/CharCells.vue'
+import OverprintChar from '~/components/OverprintChar.vue'
 import {
   charPath,
   morphName,
@@ -8,6 +11,9 @@ import {
 } from '~/composables/char-navigation.ts'
 import { injectChars } from '~/composables/chars.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
+import { listPlace } from '~/utils/list-place.ts'
+import { useRoute } from '#app'
+import { NuxtLink } from '#components'
 import type { CharRow } from '#shared/types.ts'
 
 const props = defineProps<{

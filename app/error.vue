@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
+import HanjiLogo from '~/components/HanjiLogo.vue'
+import LocaleMenu from '~/components/LocaleMenu.vue'
+import StyleToggle from '~/components/StyleToggle.vue'
+import ThemeToggle from '~/components/ThemeToggle.vue'
+import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { useStyle } from '~/composables/style.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
-import type { NuxtError } from '#app'
+import { useHead, useSeoMeta, type NuxtError } from '#app'
 
 const serifStylesheetUrl = '/fonts/fonts-serif.css'
 

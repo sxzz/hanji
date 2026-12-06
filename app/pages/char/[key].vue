@@ -1,16 +1,28 @@
 <script setup lang="ts">
+import { computed, ref, useId, watch } from 'vue'
+import OldFormHelp from '~/components/OldFormHelp.vue'
+import OverprintChar from '~/components/OverprintChar.vue'
+import RegionLabel from '~/components/RegionLabel.vue'
+import StrokeOrder from '~/components/StrokeOrder.vue'
 import { useCharDetail } from '~/composables/char-detail.ts'
 import {
   charPath,
   morphName,
   useMorphingKey,
 } from '~/composables/char-navigation.ts'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
+import { usePageSeo } from '~/composables/seo.ts'
 import { dictionaryRegionsFor } from '~/locales/index.ts'
 import {
   mergeStrokeOrderChoices,
   type StrokeOrderChoice,
 } from '~/utils/animcjk.ts'
+import { COLUMN_LANG } from '~/utils/glyph-group.ts'
 import { listPlace } from '~/utils/list-place.ts'
+import { createError, useRoute } from '#app'
+import { NuxtLink } from '#components'
+import { definePageMeta } from '#imports'
 import { charOgPath } from '#shared/brand.ts'
 import { dictGroups } from '#shared/links.ts'
 import {

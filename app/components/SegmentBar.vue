@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { groupColor } from '~/utils/glyph-group.ts'
 import { segmentsOf } from '#shared/row.ts'
 
 const props = withDefaults(

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import RegionLabel from '~/components/RegionLabel.vue'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
+import { groupColor } from '~/utils/glyph-group.ts'
 import type { Column } from '#shared/types.ts'
 
 /**

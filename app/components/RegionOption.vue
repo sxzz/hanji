@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import RegionLabel from '~/components/RegionLabel.vue'
+import { usePrefs } from '~/composables/prefs.ts'
 import type { Region } from '#shared/types.ts'
 
 type RegionOptionPart = {

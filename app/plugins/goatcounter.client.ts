@@ -1,3 +1,6 @@
+import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
+import { defineNuxtPlugin, useRoute } from '#app'
+
 export default defineNuxtPlugin({
   name: 'hanji-goat-counter-pageviews',
   dependsOn: ['goat-counter'],

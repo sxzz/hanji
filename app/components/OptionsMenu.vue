@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { onClickOutside, onKeyStroke } from '@vueuse/core'
+import { computed, ref, useId, watch } from 'vue'
+import RegionOption from '~/components/RegionOption.vue'
+import { useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
 import { LOCALE_OLD_FORM_WIKIPEDIA } from '~/locales/index.ts'
 
 const { t, locale } = useT()

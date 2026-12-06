@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { onClickOutside, onKeyStroke } from '@vueuse/core'
+import { computed, nextTick, ref } from 'vue'
+import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { localeName, type Locale } from '~/locales/index.ts'
 
 const { t } = useT()

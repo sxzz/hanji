@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useDark, useToggle } from '@vueuse/core'
+import { watch } from 'vue'
+import { useT } from '~/composables/i18n.ts'
 import { COLOR_KEY } from '~/utils/theme.ts'
 import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '#shared/brand.ts'
 

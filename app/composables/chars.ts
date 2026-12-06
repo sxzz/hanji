@@ -1,4 +1,15 @@
 import {
+  computed,
+  inject,
+  nextTick,
+  onMounted,
+  provide,
+  ref,
+  watch,
+  type InjectionKey,
+} from 'vue'
+import { useT } from '~/composables/i18n.ts'
+import {
   LOCALE_DICTIONARY_REGION,
   LOCALE_FREQUENCY_REGION,
 } from '~/locales/index.ts'

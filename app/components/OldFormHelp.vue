@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  watch,
+} from 'vue'
+import { useT } from '~/composables/i18n.ts'
 import { LOCALE_OLD_FORM_WIKIPEDIA } from '~/locales/index.ts'
 
 const { t, locale } = useT()

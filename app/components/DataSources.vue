@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useT } from '~/composables/i18n.ts'
 import { SOURCES, type Source } from '#shared/sources.ts'
 
 withDefaults(defineProps<{ detailed?: boolean }>(), { detailed: false })

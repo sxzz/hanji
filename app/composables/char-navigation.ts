@@ -1,3 +1,6 @@
+import { nextTick } from 'vue'
+import { navigateTo, useState } from '#app'
+
 /** The /char path for a row key, encoded once so callers cannot forget to. */
 export const charPath = (key: string) => `/char/${encodeURIComponent(key)}`
 

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useT } from '~/composables/i18n.ts'
+import { useColumnVisibility } from '~/composables/prefs.ts'
+import { COLUMN_LANG, groupColor } from '~/utils/glyph-group.ts'
 import { fontRegionOf, projectSignature, segmentsOf } from '#shared/row.ts'
 import { REGIONS, type CharRow } from '#shared/types.ts'
 

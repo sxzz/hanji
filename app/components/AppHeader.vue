@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import BrandMenu from '~/components/BrandMenu.vue'
+import LocaleMenu from '~/components/LocaleMenu.vue'
+import OptionsMenu from '~/components/OptionsMenu.vue'
+import PwaInstallPrompt from '~/components/PwaInstallPrompt.vue'
+import StyleToggle from '~/components/StyleToggle.vue'
+import ThemeToggle from '~/components/ThemeToggle.vue'
+import { useT } from '~/composables/i18n.ts'
+import { ClientOnly, NuxtLink } from '#components'
+
 const { t } = useT()
 </script>
 

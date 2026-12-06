@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import DataSources from '~/components/DataSources.vue'
+import HanjiMark from '~/components/HanjiMark.vue'
+import I18nText from '~/components/I18nText.vue'
+import { useT } from '~/composables/i18n.ts'
+import { usePageSeo } from '~/composables/seo.ts'
+import { useAppConfig } from '#app'
 import { ABOUT_OG_PATH } from '#shared/brand.ts'
 import { ISSUES_URL, REPO_URL } from '#shared/links.ts'
 

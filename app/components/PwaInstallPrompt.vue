@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
+import { computed, markRaw, onMounted, ref } from 'vue'
+import { useT } from '~/composables/i18n.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
 import {
   detectPwaInstallMode,
   PWA_INSTALL_PROMPT_READY_EVENT,
 } from '~/utils/pwa-install.ts'
+import { useNuxtApp, useState } from '#app'
 
 const props = withDefaults(
   defineProps<{

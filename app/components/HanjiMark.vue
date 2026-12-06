@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+
 const instanceId = useId()
 const tileClipId = `hanji-mark-tile-${instanceId}`
 const simplifiedClipId = `hanji-mark-simplified-${instanceId}`

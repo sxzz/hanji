@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import HanjiMark from '~/components/HanjiMark.vue'
+import { useT } from '~/composables/i18n.ts'
+
 const { t } = useT()
 const hasDistinctEnglishName = computed(
   () => t('meta.title') !== t('meta.name'),

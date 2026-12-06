@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
+import AppHeader from '~/components/AppHeader.vue'
+import DataSources from '~/components/DataSources.vue'
+import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { useStyle } from '~/composables/style.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
+import { useHead, useRoute } from '#app'
+import { NuxtLink, NuxtPage } from '#components'
 
 const { t, meta } = useT()
 const route = useRoute()

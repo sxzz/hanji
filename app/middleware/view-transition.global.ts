@@ -1,4 +1,5 @@
 import { shouldUseViewTransition } from '~/utils/view-transition.ts'
+import { defineNuxtRouteMiddleware } from '#app'
 
 /**
  * Nuxt normally decides from the destination alone. Set the option for each

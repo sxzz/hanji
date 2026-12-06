@@ -1,3 +1,6 @@
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { useT } from '~/composables/i18n.ts'
+import { useHead, useRuntimeConfig, useSeoMeta } from '#app'
 import {
   LOGO_PATH,
   OG_IMAGE_HEIGHT,
@@ -6,7 +9,6 @@ import {
   TWITTER_SITE,
 } from '#shared/brand.ts'
 import { schemaOrgPage, type SchemaOrgPageType } from '#shared/seo.ts'
-import type { MaybeRefOrGetter } from 'vue'
 
 interface PageSeoOptions {
   description: MaybeRefOrGetter<string>

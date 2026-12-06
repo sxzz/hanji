@@ -1,3 +1,5 @@
+import { usePreferredReducedMotion } from '@vueuse/core'
+
 /**
  * Scrolls an element to the top of the viewport, clear of the sticky nav.
  *

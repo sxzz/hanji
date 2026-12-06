@@ -1,3 +1,5 @@
+import { useLocalStorage } from '@vueuse/core'
+import { computed, onMounted, reactive, readonly, ref } from 'vue'
 import {
   DEFAULT_LOCALE,
   LOADERS,
@@ -10,6 +12,7 @@ import {
 import { zhCN } from '~/locales/zh-cn.ts'
 import { formatList, formatNumber } from '~/utils/locale-format.ts'
 import { LOCALE_KEY } from '~/utils/preference-restore.ts'
+import { useState } from '#app'
 
 /**
  * Messages that have arrived. The default is here from the start -- it is what
