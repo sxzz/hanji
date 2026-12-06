@@ -38,7 +38,6 @@ export function usePageSeo(options: PageSeoOptions) {
 
   useSeoMeta({
     ...(title ? { title: computed(() => toValue(title)) } : {}),
-    applicationName: () => t('meta.name'),
     description,
     ogTitle: socialTitle,
     ogDescription: description,
