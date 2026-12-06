@@ -118,7 +118,7 @@ watch(open, (shown) => {
                   :active="columnShown('old')"
                   :aria-describedby="oldDescriptionId"
                   :label="t('region.old.full')"
-                  :native-title="false"
+                  title=""
                   :parts="[{ suffix: t('region.old.short') }]"
                   @select="toggleOldColumn()"
                 />

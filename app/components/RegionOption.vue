@@ -14,14 +14,12 @@ const props = withDefaults(
     active: boolean
     disabled?: boolean
     label: string
-    nativeTitle?: boolean
     parts: readonly RegionOptionPart[]
     size?: 'compact' | 'default'
     title?: string
   }>(),
   {
     disabled: false,
-    nativeTitle: true,
     size: 'default',
     title: undefined,
   },
@@ -50,7 +48,7 @@ const iconOnly = computed(
       iconOnly ? 'region-option-icon' : '',
     ]"
     :disabled="disabled"
-    :title="nativeTitle ? (title ?? label) : undefined"
+    :title="title ?? label"
     :aria-label="label"
     :aria-pressed="active"
     @click="$emit('select')"

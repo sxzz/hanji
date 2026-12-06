@@ -7,16 +7,10 @@ import { fontRegionOf, projectSignature, segmentsOf } from '#shared/row.ts'
 import { REGIONS, type CharRow } from '#shared/types.ts'
 import { formatCodePoint } from '#shared/unicode.ts'
 
-const props = withDefaults(
-  defineProps<{
-    row: CharRow
-    dimension?: 'glyph' | 'cp'
-    /** Upper bound of the character size in px; narrow screens scale down. */
-    size?: number
-    showCodePoint?: boolean
-  }>(),
-  { dimension: 'glyph', size: 60, showCodePoint: true },
-)
+const props = defineProps<{
+  row: CharRow
+  dimension: 'glyph' | 'cp'
+}>()
 
 const { t } = useT()
 // The lighter half of usePrefs: this renders once per row, so it stays off the
@@ -65,14 +59,12 @@ const cells = computed(() =>
       <span
         :lang="cell.lang"
         :class="`hanji-${cell.font}`"
-        :style="{ fontSize: `clamp(1.75rem, 7vw, ${size}px)`, lineHeight: 1.1 }"
+        class="text-[clamp(1.75rem,7vw,60px)] leading-[1.1]"
         >{{ cell.char }}</span
       >
-      <span
-        v-if="showCodePoint"
-        class="tabular text-[0.625rem] text-mute font-mono"
-        >{{ cell.codePoint }}</span
-      >
+      <span class="tabular text-[0.625rem] text-mute font-mono">{{
+        cell.codePoint
+      }}</span>
       <span
         v-if="cell.old"
         class="flex items-baseline gap-1 text-[0.625rem] text-mute"
