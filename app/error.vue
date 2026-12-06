@@ -1,22 +1,19 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, watchEffect } from 'vue'
+import { computed } from 'vue'
 import HanjiLogo from '~/components/HanjiLogo.vue'
 import LocaleMenu from '~/components/LocaleMenu.vue'
 import StyleToggle from '~/components/StyleToggle.vue'
 import ThemeToggle from '~/components/ThemeToggle.vue'
-import { useLocaleChoice, useT } from '~/composables/i18n.ts'
-import { useStyle } from '~/composables/style.ts'
-import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
-import { useHead, useSeoMeta, type NuxtError } from '#app'
-
-const serifStylesheetUrl = '/fonts/fonts-serif.css'
+import { useDocumentHead } from '~/composables/document.ts'
+import { useT } from '~/composables/i18n.ts'
+import { useSeoMeta, type NuxtError } from '#app'
 
 const props = defineProps<{
   error: NuxtError
 }>()
 
 const { t, meta } = useT()
-const style = useStyle()
+useDocumentHead()
 const statusCode = computed(() =>
   Number(props.error.status || props.error.statusCode || 500),
 )
@@ -33,42 +30,8 @@ const pageTitle = computed(
   () => `${statusCode.value} · ${title.value} · ${t('meta.title')}`,
 )
 
-// app.vue is not mounted while Nuxt renders error.vue. Finish the same locale
-// restoration here so a saved language never waits for the four-second
-// emergency timeout before the error page becomes visible.
-const { ready: localeReady } = useLocaleChoice()
-if (import.meta.client) {
-  watch(
-    localeReady,
-    async (ready) => {
-      if (!ready) return
-      await nextTick()
-      revealRestoredPreferences(meta.value.htmlLang)
-    },
-    { flush: 'post' },
-  )
-}
-
-const serifWanted = ref(false)
-watchEffect(() => {
-  if (style.value === 'serif') serifWanted.value = true
-})
-
-useHead({
-  htmlAttrs: {
-    lang: () => meta.value.htmlLang,
-    'data-style': () => style.value,
-  },
-  title: pageTitle,
-  meta: [
-    { name: 'apple-mobile-web-app-title', content: () => t('meta.title') },
-  ],
-  link: () =>
-    serifWanted.value ? [{ rel: 'stylesheet', href: serifStylesheetUrl }] : [],
-})
-
 useSeoMeta({
-  applicationName: () => t('meta.title'),
+  title: pageTitle,
   description,
   ogTitle: pageTitle,
   ogDescription: description,
@@ -81,26 +44,17 @@ useSeoMeta({
 })
 
 function goBack(): void {
-  if (!import.meta.client) return
   if (window.history.length > 1) window.history.back()
   else window.location.assign('/')
 }
 
 function reload(): void {
-  if (import.meta.client) window.location.reload()
+  window.location.reload()
 }
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col bg-paper">
-    <!--
-      THESIS: A missing page is a lost proof sheet, not a framework failure.
-      OWN-WORLD: Warm paper, cool ink, hairline guides, and one misregistered Han glyph.
-      STORY: Name the problem plainly, reassure the reader, and offer an immediate way back.
-      FIRST VIEWPORT: A compact preference bar sits above a split specimen-and-copy composition; recovery actions follow the explanation.
-      FORM: EXISTING-PROOF-SHEET — the established world extended as a focused error state, with no new visual system introduced.
-      FINISH: Reviewed at desktop, mobile, and the reported viewport; no new image assets or durable system changes ship here.
-    -->
     <header class="bg-paper">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="h-[var(--nav-h)] flex items-center">
