@@ -13,7 +13,6 @@ import {
   LOCALE_DICTIONARY_REGION,
   LOCALE_FREQUENCY_REGION,
 } from '~/locales/index.ts'
-import { isUnicodeScalarValue } from '~/utils/unicode.ts'
 import { HERO_KEY } from '#shared/brand.ts'
 import { frequencyRankOf } from '#shared/frequency.ts'
 import {
@@ -238,7 +237,8 @@ export function useChars() {
     const codepoint = CODEPOINT.exec(text)?.[1]
     if (codepoint) {
       const value = Number.parseInt(codepoint, 16)
-      if (!isUnicodeScalarValue(value)) return new Set()
+      // A lone surrogate matches no row; past U+10FFFF fromCodePoint throws
+      if (value > 0x10ffff) return new Set()
       const char = String.fromCodePoint(value)
       return new Set(charIndex.get(char))
     }
