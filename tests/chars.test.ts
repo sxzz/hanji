@@ -7,13 +7,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  DATA_DIR,
-  parseCharList,
-  parseDict,
-  parsePrimaryCharList,
-  RAW_DIR,
-} from '../scripts/sources.ts'
+import { loadCharLists } from '../scripts/charlists.ts'
+import { DATA_DIR, parseDict, RAW_DIR } from '../scripts/sources.ts'
 import { dictGroups, dictLinks, formsOf } from '#shared/links.ts'
 import { strokeDataRef } from '#shared/strokes.ts'
 import { REGIONS, type CharRow, type CharsData } from '#shared/types.ts'
@@ -28,29 +23,7 @@ const row = (key: string): CharRow => {
   return found
 }
 
-const LIST_NAMES = [
-  'cn-1',
-  'cn-2',
-  'cn-3',
-  'hk-common',
-  'tw-common',
-  'tw-sub',
-  'jp-joyo',
-  'jp-grade',
-  'kr-basic',
-] as const
-type ListName = (typeof LIST_NAMES)[number]
-const listText = (name: ListName) =>
-  readFileSync(join(RAW_DIR, 'charlist', `${name}.txt`), 'utf8')
-const covered = Object.fromEntries(
-  LIST_NAMES.map((name) => [name, new Set(parseCharList(listText(name)))]),
-) as Record<ListName, Set<string>>
-const entered = Object.fromEntries(
-  LIST_NAMES.map((name) => [
-    name,
-    new Set(parsePrimaryCharList(listText(name))),
-  ]),
-) as Record<ListName, Set<string>>
+const lists = await loadCharLists()
 const jpShinjitai = parseDict(
   readFileSync(join(RAW_DIR, 'opencc', 'JPShinjitaiCharacters.txt'), 'utf8'),
 )
@@ -516,67 +489,17 @@ describe('what counts as one character group', () => {
 })
 
 describe('regional listing state', () => {
-  const state = (tier: number, primary: boolean) => ({
-    tier,
-    listing: tier ? (primary ? 'primary' : 'glossed') : 'unlisted',
-  })
-  const expected = (region: number, char: string) => {
-    switch (region) {
-      case 0:
-        return state(
-          covered['cn-1'].has(char)
-            ? 1
-            : covered['cn-2'].has(char)
-              ? 2
-              : covered['cn-3'].has(char)
-                ? 3
-                : 0,
-          entered['cn-1'].has(char) ||
-            entered['cn-2'].has(char) ||
-            entered['cn-3'].has(char),
-        )
-      case 1:
-        return state(
-          covered['hk-common'].has(char) ? 1 : 0,
-          entered['hk-common'].has(char),
-        )
-      case 2:
-        return state(
-          covered['tw-common'].has(char)
-            ? 1
-            : covered['tw-sub'].has(char)
-              ? 2
-              : 0,
-          entered['tw-common'].has(char) || entered['tw-sub'].has(char),
-        )
-      case 3:
-        return state(
-          covered['jp-grade'].has(char)
-            ? 2
-            : covered['jp-joyo'].has(char)
-              ? 1
-              : 0,
-          entered['jp-joyo'].has(char) || entered['jp-grade'].has(char),
-        )
-      default:
-        return state(
-          covered['kr-basic'].has(char) ? 1 : 0,
-          entered['kr-basic'].has(char),
-        )
-    }
-  }
-
   it('matches primary, bracketed and absent source data for every cell', () => {
     for (const entry of data.rows)
       for (const [region, char] of entry.chars.entries()) {
-        const wanted = expected(region, char)
+        const listed = lists.listingOf(region, char)
         expect(entry.tier[region], `${entry.key}.${REGIONS[region]} tier`).toBe(
-          wanted.tier,
+          listed?.tier ?? 0,
         )
         expect(
           entry.listing[region],
           `${entry.key}.${REGIONS[region]} listing`,
-        ).toBe(wanted.listing)
+        ).toBe(listed ? (listed.primary ? 'primary' : 'glossed') : 'unlisted')
       }
   })
 
@@ -588,33 +511,17 @@ describe('regional listing state', () => {
 })
 
 describe('source-entry accounting', () => {
-  const specifications = [
-    [['cn-1', 'cn-2', 'cn-3'], 0],
-    [['hk-common'], 1],
-    [['tw-common'], 2],
-    [['jp-joyo'], 3],
-    [['kr-basic'], 4],
-  ] as const
-
   it('selects or records every primary entry from the row-generating lists', () => {
-    for (const [lists, region] of specifications) {
-      const source = new Set(
-        lists.flatMap((name) =>
-          parsePrimaryCharList(
-            readFileSync(join(RAW_DIR, 'charlist', `${name}.txt`), 'utf8'),
-          ),
-        ),
+    for (const [region, id] of REGIONS.entries()) {
+      const accounted = new Set(
+        data.rows.flatMap((entry) => [
+          entry.chars[region],
+          ...(entry.alternatives?.[id] ?? []).map((item) => item.char),
+        ]),
       )
-      const id = REGIONS[region]
-      for (const char of source)
+      for (const char of lists.rowEntries[region]!)
         expect(
-          data.rows.some(
-            (entry) =>
-              entry.chars[region] === char ||
-              entry.alternatives?.[id]?.some(
-                (alternative) => alternative.char === char,
-              ),
-          ),
+          accounted.has(char),
           `${id}:${char} is neither selected nor accounted for`,
         ).toBe(true)
     }
@@ -681,10 +588,10 @@ describe('source-entry accounting', () => {
     const represented = new Set(
       data.rows.flatMap((entry) => formsOf(entry).map((form) => form.char)),
     )
-    const outside = [...entered['tw-sub']].filter(
+    const outside = [...lists.entries['tw-sub']].filter(
       (char) => !represented.has(char),
     )
-    expect(entered['tw-sub'].size).toBe(6343)
+    expect(lists.entries['tw-sub'].size).toBe(6343)
     expect(outside).toHaveLength(3599)
     expect(outside).toContain('丌')
   })
@@ -692,7 +599,7 @@ describe('source-entry accounting', () => {
 
 describe('Korean education hanja', () => {
   it('accounts for all 1,800 entries in the 2000 basic list', () => {
-    expect(entered['kr-basic'].size).toBe(1800)
+    expect(lists.entries['kr-basic'].size).toBe(1800)
     expect(data.rows.filter((entry) => entry.tier[4] === 1)).toHaveLength(1800)
   })
 

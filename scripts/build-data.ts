@@ -28,15 +28,14 @@ import {
 } from '#shared/types.ts'
 import { buildStrokeData } from './build-strokes.ts'
 import { parseCMap, partitionSignature } from './cmap.ts'
+import { loadCharLists, type Listing } from './charlists.ts'
 import {
   DATA_DIR,
   loadUnihan,
   NOTICES_DIR,
-  parseCharList,
   parseCountFrequencyCsv,
   parseDict,
   parseFrequency,
-  parsePrimaryCharList,
   parseTaiwanFrequency,
   raw,
   rawText,
@@ -48,43 +47,7 @@ const dict = async (name: string) =>
 
 console.error('Loading sources...')
 
-const LISTS = [
-  'cn-1',
-  'cn-2',
-  'cn-3',
-  'tw-common',
-  'tw-sub',
-  'hk-common',
-  'jp-joyo',
-  'jp-grade',
-  'kr-basic',
-] as const
-type ListName = (typeof LISTS)[number]
-
-const listTexts = await Promise.all(
-  LISTS.map((name) => rawText(`charlist/${name}.txt`)),
-)
-const sets = (parse: (text: string) => string[]) =>
-  Object.fromEntries(
-    LISTS.map((name, index) => [name, new Set(parse(listTexts[index]!))]),
-  ) as Record<ListName, Set<string>>
-
-/** Every character a list covers, glossed variants included: listing levels. */
-const covers = sets(parseCharList)
-/** Only what a list enters in its own right: whether two characters are two. */
-const entries = sets(parsePrimaryCharList)
-
-const {
-  'cn-1': cn1,
-  'cn-2': cn2,
-  'cn-3': cn3,
-  'tw-common': twCommon,
-  'tw-sub': twSub,
-  'hk-common': hk,
-  'jp-joyo': jpJoyo,
-  'jp-grade': jpGrade,
-  'kr-basic': krBasic,
-} = covers
+const { listingOf, rowCovers, rowEntries } = await loadCharLists()
 
 const [st, ts, twVariants, hkVariants, jpShinjitai] = await Promise.all([
   dict('STCharacters'),
@@ -173,7 +136,7 @@ const standardToKr = reverseDict(krToStandard)
  * rather than 塩, 莊 as 庄 rather than 荘. Japan's own tables break the tie.
  */
 const standardToJp = ((): Map<string, string[]> => {
-  const japanese = new Set([...covers['jp-joyo'], ...covers['jp-grade']])
+  const japanese = (char: string) => listingOf(JP_INDEX, char) !== undefined
   const out = new Map<string, string[]>()
   for (const [shinjitai, orthodox] of jpShinjitai)
     for (const form of orthodox) {
@@ -183,21 +146,13 @@ const standardToJp = ((): Map<string, string[]> => {
       out.set(form, candidates)
     }
   for (const candidates of out.values())
-    candidates.sort((a, b) => Number(japanese.has(b)) - Number(japanese.has(a)))
+    candidates.sort((a, b) => Number(japanese(b)) - Number(japanese(a)))
   return out
 })()
 
-/**
- * The lists that generate rows, grouped by the region publishing them.
- * Taiwan's secondary list and Japan's grade list only set listing levels.
- */
-const REGION_LISTS: Set<string>[][] = [
-  [entries['cn-1'], entries['cn-2'], entries['cn-3']],
-  [entries['hk-common']],
-  [entries['tw-common']],
-  [entries['jp-joyo']],
-  [entries['kr-basic']],
-]
+/** Does one of a region's own row-generating lists enter this character? */
+const listsChar = (region: number, char: string) =>
+  rowEntries[region]!.has(char)
 
 /**
  * True when one region's own lists carry both characters.
@@ -212,9 +167,7 @@ const REGION_LISTS: Set<string>[][] = [
  * characters, which is the evidence this uses -- no hand-kept exception list.
  */
 function listedTogether(a: string, b: string): boolean {
-  return REGION_LISTS.some(
-    (lists) => lists.some((l) => l.has(a)) && lists.some((l) => l.has(b)),
-  )
+  return rowEntries.some((entries) => entries.has(a) && entries.has(b))
 }
 
 /**
@@ -285,9 +238,8 @@ const sameName = (a: string, b: string) => {
 for (const [regional, standards] of krToStandard)
   for (const standard of standards) sameName(standard, regional)
 
-const regionSets = [cn1, cn2, cn3, twCommon, hk, jpJoyo, krBasic]
 const keys = new Set<string>()
-for (const set of regionSets)
+for (const set of rowCovers)
   for (const char of set) {
     for (const key of normalize(char)) keys.add(key)
     const forms = jpShinjitai.get(char) ?? []
@@ -299,19 +251,8 @@ for (const set of regionSets)
   }
 
 console.error(
-  `union of the five common-character lists: ${new Set(regionSets.flatMap((s) => [...s])).size} chars -> ${keys.size} orthodox keys`,
+  `union of the five common-character lists: ${new Set(rowCovers.flatMap((s) => [...s])).size} chars -> ${keys.size} orthodox keys`,
 )
-
-function tierOf(chars: RegionalTuple<string>): RegionalTuple<number> {
-  const [cn, hkChar, tw, jp, kr] = chars
-  return [
-    cn1.has(cn) ? 1 : cn2.has(cn) ? 2 : cn3.has(cn) ? 3 : 0,
-    hk.has(hkChar) ? 1 : 0,
-    twCommon.has(tw) ? 1 : twSub.has(tw) ? 2 : 0,
-    jpGrade.has(jp) ? 2 : jpJoyo.has(jp) ? 1 : 0,
-    krBasic.has(kr) ? 1 : 0,
-  ]
-}
 
 /** IRG source letter per region, per https://www.unicode.org/irg/prefixes.html */
 const IRG_SOURCE: RegionalTuple<string> = ['G', 'H', 'T', 'J', 'K']
@@ -412,9 +353,6 @@ const choices = (
   return forms.length > 0 ? forms : [fallback]
 }
 
-const mainlandListsChar = (char: string) =>
-  REGION_LISTS[0]!.some((list) => list.has(char))
-
 const mainlandCandidates = (key: string): string[] => {
   const direct = ts.get(key)
   const reversed = standardToCn.get(key)
@@ -423,8 +361,8 @@ const mainlandCandidates = (key: string): string[] => {
   // remains an alternative but cannot replace the row's own listed form.
   if (
     !direct?.length &&
-    mainlandListsChar(key) &&
-    reversed?.some(mainlandListsChar)
+    listsChar(0, key) &&
+    reversed?.some((char) => listsChar(0, char))
   )
     return choices(key, [key], reversed)
   return choices(key, direct, reversed)
@@ -476,11 +414,11 @@ function buildRow(
   const glyph = signature.slice(0, REGION_IDS.length)
   const cp = partitionSignature(codePoints)
 
-  const tier = tierOf(chars)
-  const listing = chars.map((char, region) => {
-    const entry = listingOf(region, char)
-    return entry ? (entry.primary ? 'primary' : 'glossed') : 'unlisted'
-  }) as CharRow['listing']
+  const listings = chars.map((char, region) => listingOf(region, char))
+  const tier = listings.map((entry) => entry?.tier ?? 0) as CharRow['tier']
+  const listing = listings.map((entry) =>
+    entry ? (entry.primary ? 'primary' : 'glossed') : 'unlisted',
+  ) as CharRow['listing']
   // Readings belong to the character, and each region's own codepoint carries
   // its own: 国 has the Mandarin reading, 国 the Japanese one.
   const readings = {
@@ -559,60 +497,6 @@ for (const key of keys) {
   if (++done % 1000 === 0) console.error(`  ${done}/${keys.size}`)
 }
 
-/** Does one of a region's own primary tables enter this character? */
-const listsChar = (region: number, char: string) =>
-  REGION_LISTS[region]!.some((list) => list.has(char))
-
-interface Listing {
-  char: string
-  tier: number
-  primary: boolean
-}
-
-/** Listing evidence for one form, without losing whether it was only glossed. */
-function listingOf(region: number, char: string): Listing | undefined {
-  if (region === 0) {
-    const tier = cn1.has(char) ? 1 : cn2.has(char) ? 2 : cn3.has(char) ? 3 : 0
-    if (!tier) return undefined
-    return {
-      char,
-      tier,
-      primary:
-        entries['cn-1'].has(char) ||
-        entries['cn-2'].has(char) ||
-        entries['cn-3'].has(char),
-    }
-  }
-  if (region === 1) {
-    if (!hk.has(char)) return undefined
-    return {
-      char,
-      tier: 1,
-      primary: entries['hk-common'].has(char),
-    }
-  }
-  if (region === 2) {
-    const tier = twCommon.has(char) ? 1 : twSub.has(char) ? 2 : 0
-    if (!tier) return undefined
-    return {
-      char,
-      tier,
-      primary: entries['tw-common'].has(char) || entries['tw-sub'].has(char),
-    }
-  }
-  if (region === JP_INDEX) {
-    const tier = jpGrade.has(char) ? 2 : jpJoyo.has(char) ? 1 : 0
-    if (!tier) return undefined
-    return {
-      char,
-      tier,
-      primary: entries['jp-joyo'].has(char) || entries['jp-grade'].has(char),
-    }
-  }
-  if (!krBasic.has(char)) return undefined
-  return { char, tier: 1, primary: entries['kr-basic'].has(char) }
-}
-
 interface PendingUncertain {
   from: string
   to: string
@@ -626,24 +510,9 @@ const rootsByRow = new WeakMap<CharRow, string[]>()
 const listedRegions = (char: string) =>
   REGION_IDS.filter((_, region) => listingOf(region, char) !== undefined).length
 
-/** Row-generating common lists, with bracketed forms included. */
-const addressListedRegions = (char: string) =>
-  [
-    cn1.has(char) || cn2.has(char) || cn3.has(char),
-    hk.has(char),
-    twCommon.has(char),
-    jpJoyo.has(char),
-    krBasic.has(char),
-  ].filter(Boolean).length
-
-/** The original four-region scope, used to keep existing canonical keys. */
-const addressListedBaseRegions = (char: string) =>
-  [
-    cn1.has(char) || cn2.has(char) || cn3.has(char),
-    hk.has(char),
-    twCommon.has(char),
-    jpJoyo.has(char),
-  ].filter(Boolean).length
+/** How many of the first `regions` regions' row-generating lists cover it. */
+const rowListedRegions = (char: string, regions: number = REGION_IDS.length) =>
+  rowCovers.slice(0, regions).filter((covers) => covers.has(char)).length
 
 /** Prefer a group name; use a proven-safe displayed form only as a fallback. */
 function chooseKey(
@@ -657,10 +526,11 @@ function chooseKey(
   // fall through to the full five-region choice below.
   const baseChars = chars.slice(0, JP_INDEX + 1)
   const baseEligible = names.filter(
-    (name) => baseChars.includes(name) || addressListedBaseRegions(name) > 0,
+    (name) =>
+      baseChars.includes(name) || rowListedRegions(name, JP_INDEX + 1) > 0,
   )
   const eligible = names.filter(
-    (name) => chars.includes(name) || addressListedRegions(name) > 0,
+    (name) => chars.includes(name) || rowListedRegions(name) > 0,
   )
   const candidates =
     baseEligible.length > 0
@@ -671,13 +541,13 @@ function chooseKey(
           ? eligible
           : names
   const keyChars = baseEligible.length > 0 ? baseChars : chars
-  const addressScore =
-    baseEligible.length > 0 ? addressListedBaseRegions : addressListedRegions
+  const scoredRegions =
+    baseEligible.length > 0 ? JP_INDEX + 1 : REGION_IDS.length
   return candidates.toSorted(
     (a, b) =>
       keyChars.filter((char) => char === b).length -
         keyChars.filter((char) => char === a).length ||
-      addressScore(b) - addressScore(a) ||
+      rowListedRegions(b, scoredRegions) - rowListedRegions(a, scoredRegions) ||
       a.codePointAt(0)! - b.codePointAt(0)!,
   )[0]!
 }
@@ -866,13 +736,6 @@ rows = fold(rows).filter((row) => row.common > 0)
  * than disappearing; font coverage is recorded separately by buildRow and
  * never changes the codepoint selected here.
  */
-const rowEntries: Set<string>[] = [
-  new Set([...entries['cn-1'], ...entries['cn-2'], ...entries['cn-3']]),
-  entries['hk-common'],
-  entries['tw-common'],
-  entries['jp-joyo'],
-  entries['kr-basic'],
-]
 const accountsFor = (region: number, char: string) =>
   rows.some(
     (row) =>
