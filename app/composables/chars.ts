@@ -19,7 +19,6 @@ import { frequencyRankOf } from '#shared/frequency.ts'
 import {
   createListingMatcher,
   LIST_PAGE_SIZE,
-  LIST_PAGE_SIZES,
   listingOptionsFor,
   parseListPageSize,
 } from '#shared/listings.ts'
@@ -49,7 +48,6 @@ import {
   asText,
   useQueryState,
 } from './query-state.ts'
-import { useStyle } from './style.ts'
 
 async function loadCharsData(): Promise<CharsData> {
   if (import.meta.server || import.meta.dev) {
@@ -72,8 +70,6 @@ async function loadCharsData(): Promise<CharsData> {
  */
 const data = await loadCharsData()
 
-export const stats = data.stats
-
 export const DIMENSIONS = ['glyph', 'cp'] as const
 export type Dimension = (typeof DIMENSIONS)[number]
 
@@ -82,10 +78,6 @@ export type SortKey = (typeof SORT_KEYS)[number]
 
 export const ORDERS = ['asc', 'desc'] as const
 export type Order = (typeof ORDERS)[number]
-
-/** Rows per page. The list is rendered in full, so this bounds HTML and DOM. */
-export const PAGE_SIZE = LIST_PAGE_SIZE
-export const PAGE_SIZES = LIST_PAGE_SIZES
 
 /** Below this many results the whole list can be rendered in one go. */
 export const SHOW_ALL_LIMIT = 2000
@@ -114,7 +106,7 @@ const namesOf = (row: CharRow): string[] => [
  */
 const charIndex = ((): Map<string, number[]> => {
   const index = new Map<string, number[]>()
-  for (const [row, position] of data.rows.map((r, i) => [r, i] as const)) {
+  for (const [position, row] of data.rows.entries()) {
     for (const char of namesOf(row)) {
       if (!char) continue
       const list = index.get(char)
@@ -195,12 +187,6 @@ export const charDetailForKey = (key: string) => {
   }
 }
 
-/**
- * Where the reader left the list: the full path carries the filters, sort and
- * page, and the offset carries how far down they had scrolled. Returning to a
- * different row of a different page would lose their place entirely.
- */
-
 export const HERO_ROW = rowsByKey.get(HERO_KEY)!
 
 export function useChars() {
@@ -234,7 +220,6 @@ export function useChars() {
   const query = useQueryState('q', '', asText)
   const strokes = useQueryState('st', STROKE_BOUNDS, asRange)
   const common = useQueryState('c', [] as string[], asList)
-  const style = useStyle()
   const tiers = useQueryState('t', [] as string[], asList)
   const page = useQueryState('page', 1, {
     parse: (raw) => Math.max(1, Math.trunc(Number(raw)) || 1),
@@ -478,7 +463,6 @@ export function useChars() {
   }
 
   return {
-    stats,
     rows,
     pageRows,
     pageCount,
@@ -486,8 +470,6 @@ export function useChars() {
     paged,
     canShowAll,
     pageSize,
-    pageSizes: PAGE_SIZES,
-    style,
     counts,
     patternGroups,
     dimension,

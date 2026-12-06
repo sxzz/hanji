@@ -6,6 +6,7 @@ import { injectChars } from '~/composables/chars.ts'
 import { useT } from '~/composables/i18n.ts'
 import { usePrefs } from '~/composables/prefs.ts'
 import { useScrollToTop } from '~/composables/scroll.ts'
+import { LIST_PAGE_SIZES } from '#shared/listings.ts'
 
 const chars = injectChars()
 const { t, number } = useT()
@@ -122,7 +123,7 @@ function turnTo(page: number) {
             :aria-label="t('table.perPage')"
             :title="t('table.perPage')"
           >
-            <option v-for="size in chars.pageSizes" :key="size" :value="size">
+            <option v-for="size in LIST_PAGE_SIZES" :key="size" :value="size">
               {{ size }}
             </option>
           </select>
