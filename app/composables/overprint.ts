@@ -19,29 +19,13 @@ import {
 } from '#shared/overprint.ts'
 import type { CharRow, Column } from '#shared/types.ts'
 
-/**
- * How long each form holds while the pointer rests on a stack. Long enough to
- * take a glyph in, short enough that a four-form stack has come round before
- * anyone thinks to move on.
- */
+/** How long each form stays lit while the pointer rests on a stack. */
 const LIT_MS = 720
 
-/**
- * Grace before the first form lights. A pointer on its way down a page of
- * thumbnails crosses a dozen stacks; none of them should start performing.
- */
+/** Delay before the walk starts, so a pointer passing over rows stays quiet. */
 const GRACE_MS = 240
 
-/**
- * How far apart the whole deck can be pulled, against the width of the stack
- * being pulled. Measured rather than fixed because the same gesture has to
- * suit a 176px hero and a 150px detail page.
- *
- * Set past one whole stack, so the outer plates clear each other completely
- * and the deck can be read as a row rather than as a smear. Nothing stops the
- * spread reaching outside the page at that range, which is why a stack being
- * scrubbed is lifted and the page clips what runs off the side of it.
- */
+/** Maximum scrub spread relative to the stack width; past 1 the plates clear. */
 const SCRUB_SPAN = 1.3
 
 /** Past this much travel the press was a drag, and was not a click. */
@@ -54,11 +38,7 @@ export interface OverprintCycle {
   lit: Readonly<Ref<number | undefined>>
   /** A hand is holding the layers out of register. */
   scrubbing: Readonly<Ref<boolean>>
-  /**
-   * Distance between neighboring layers while being scrubbed, as a CSS
-   * length. Undefined at every other moment, which hands the spacing back to
-   * the stylesheet -- and to the transition that springs it closed.
-   */
+  /** Layer spacing while scrubbed; undefined hands it back to the stylesheet. */
   fan: Readonly<Ref<string | undefined>>
   /** The last press traveled far enough to be a drag rather than a click. */
   dragged: Readonly<Ref<boolean>>
@@ -68,36 +48,14 @@ export interface OverprintCycle {
 
 export interface OverprintOptions {
   enabled?: MaybeRefOrGetter<boolean>
-  /**
-   * Let a press-and-drag pull the layers out of register by hand. Reserved for
-   * the stacks large enough to be worth pulling apart, and kept off the row
-   * thumbnails, where the gesture would fight the row's own job of opening a
-   * character.
-   */
+  /** Let a press-and-drag pull the layers apart; off on row thumbnails. */
   scrub?: MaybeRefOrGetter<boolean>
 }
 
 /**
- * The behavior shared by every overprint in the app: the hero, the row
- * thumbnails and the character being compared on a detail page.
- *
- * A stack reads as one picture, which tells the reader nothing about how many
- * forms went into it. Resting a pointer on one walks through them, lighting a
- * single form at a time while the rest fall back -- so a stack answers "what
- * is actually in here" without the reader having to take it apart. The layers
- * also fan apart by a couple of pixels, which is the stack saying it has parts
- * before the walk has begun.
- *
- * That fan is also the invitation to the gesture underneath it. Pressing and
- * dragging across a stack pulls the layers out of register by hand, the way
- * you would slide one plate against another to see where two impressions
- * differ; letting go springs them back together. It runs on the same axis and
- * about the same center as the fan, so the hover preview reads as a taste of
- * it rather than as a separate trick.
- *
- * Touch has no resting pointer: a tap there is a tap, and would leave the
- * stack lit with no way to say stop. Those pointers get no hover, but they do
- * get the drag, which is deliberate either way.
+ * Hovering a stack fans its layers and walks through the forms one at a time;
+ * dragging pulls them out of register. Touch gets only the drag, since a tap
+ * would leave the walk running with no way to stop it.
  */
 export function useOverprintCycle(
   groups: MaybeRefOrGetter<readonly number[]>,
@@ -165,8 +123,7 @@ export function useOverprintCycle(
     reach.value = 0
     dragged.value = false
     scrubbing.value = true
-    // Nothing should be lit while the layers are being handled: the reader is
-    // already looking at all of them, one beside the other.
+    // The layers are already side by side; nothing needs lighting
     stopWalking()
     stack.setPointerCapture(event.pointerId)
   }
@@ -177,9 +134,7 @@ export function useOverprintCycle(
     if (!event.buttons) return release(event)
     const travel = event.clientX - origin
     if (Math.abs(travel) > DRAG_SLOP) dragged.value = true
-    // The drag names the distance across the whole deck; each gap takes an
-    // equal share of it, so up to the limit the outermost pair tracks the
-    // hand exactly and the deck stays centered on where it started.
+    // Each gap takes an equal share, so the outermost pair tracks the hand
     reach.value = Math.max(-limit, Math.min(limit, travel / gaps()))
   }
 
