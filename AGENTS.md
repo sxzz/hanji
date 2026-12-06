@@ -23,6 +23,14 @@ Auto-imports are disabled: `nuxt-explicit-imports` runs in strict mode and fails
 
 Always write the project's English name as `Hanji` in user-facing copy and visual assets. Never style it as `HANJI` or `hanji`; lowercase `hanji` is reserved for technical identifiers such as package names, URLs, CSS classes, filenames, and storage keys.
 
+## Design Rules
+
+- Accent colors denote glyph groups, never regions. Spacing is the primary grouping signal; color only reinforces it.
+- Compared glyphs always render in their region's font, whatever the interface locale.
+- Region columns never reflow into cards on narrow screens; they scale or scroll horizontally.
+- Surfaces are flat: only floating menus get shadows, and there are no gradients or glass effects.
+- Keep focus visible, respect reduced motion, and never convey state by color alone.
+
 ## README Localizations
 
 `README.md` is the Simplified Chinese source, `README.en-US.md` is its English translation, and `README.ja-JP.md` is its Japanese translation. Whenever any of these files changes, update the other two in the same change. Keep their structure, facts, commands, links, and data-source tables synchronized.
