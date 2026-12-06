@@ -71,7 +71,7 @@ async function select(code: Locale) {
       />
     </button>
 
-    <Transition name="locale-pop">
+    <Transition name="pop">
       <div
         v-if="open"
         role="menu"
@@ -98,17 +98,3 @@ async function select(code: Locale) {
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.locale-pop-enter-active,
-.locale-pop-leave-active {
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-.locale-pop-enter-from,
-.locale-pop-leave-to {
-  opacity: 0;
-  transform: translateY(-0.25rem);
-}
-</style>

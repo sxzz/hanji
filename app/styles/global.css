@@ -50,6 +50,19 @@ body {
   color: var(--c-paper);
 }
 
+/* Dropdown panels in the header */
+.pop-enter-active,
+.pop-leave-active {
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.pop-enter-from,
+.pop-leave-to {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+}
+
 /* Figures must line up in the table */
 .tabular {
   font-variant-numeric: tabular-nums;

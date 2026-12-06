@@ -220,7 +220,7 @@ watch(
       <h1 class="flex"><HanjiLogo /></h1>
     </NuxtLink>
 
-    <Transition name="brand-pop">
+    <Transition name="pop">
       <div
         v-if="open"
         :id="menuId"
@@ -301,18 +301,3 @@ watch(
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.brand-pop-enter-active,
-.brand-pop-leave-active {
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-
-.brand-pop-enter-from,
-.brand-pop-leave-to {
-  opacity: 0;
-  transform: translateY(-0.25rem);
-}
-</style>

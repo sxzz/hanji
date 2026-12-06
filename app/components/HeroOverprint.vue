@@ -714,17 +714,4 @@ async function openFromField(event: KeyboardEvent) {
     --form-step: 6.5rem;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-stage,
-  .hero-form,
-  .hero-glyph,
-  .hero-label {
-    transition: none;
-  }
-
-  .hero-glyph {
-    animation: none;
-  }
-}
 </style>

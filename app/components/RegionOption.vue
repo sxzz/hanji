@@ -169,10 +169,4 @@ const iconOnly = computed(
   cursor: not-allowed;
   opacity: 0.45;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .region-option {
-    transition: none;
-  }
-}
 </style>
