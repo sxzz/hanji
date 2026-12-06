@@ -540,14 +540,17 @@ onBeforeUnmount(() => stop())
   background: var(--c-paper-sunk);
 }
 
-.stroke-guides {
+/* Screen-pixel guides, independent of the 1024-unit viewBox. */
+.stroke-guides path,
+.stroke-step-guides path {
   fill: none;
   stroke: var(--c-rule);
-  stroke-width: 0.65;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
 }
 
-.stroke-guide-diagonal {
-  stroke-dasharray: 2.25 2.25;
+.stroke-guides .stroke-guide-diagonal {
+  stroke-dasharray: 5px 5px;
 }
 
 .stroke-steps {
@@ -561,11 +564,9 @@ onBeforeUnmount(() => stop())
   box-shadow: inset 0 0 0 0.5px var(--c-rule);
 }
 
-.stroke-step-guides {
-  fill: none;
-  stroke: var(--c-rule);
-  stroke-dasharray: 2.25 2.25;
-  stroke-width: 0.65;
+.stroke-step-guides path {
+  stroke-width: 1px;
+  stroke-dasharray: 2px 2px;
 }
 
 .stroke-step-previous,
