@@ -186,7 +186,7 @@ const headerRuns = computed<Run[]>(() =>
 const factRows = computed(() => [
   {
     label: t('char.codePoint'),
-    class: 'tabular font-mono text-sm',
+    class: 'tabular font-mono text-xs sm:text-sm',
     runs: runs((cell) => formatCodePoint(cell.char)),
   },
   {
@@ -388,7 +388,7 @@ usePageSeo({
           >
             <table
               class="w-full border-collapse table-fixed text-left text-base"
-              :style="{ minWidth: `${5 + columns.length * 3}rem` }"
+              :style="{ minWidth: `${4.5 + columns.length * 3.5}rem` }"
             >
               <colgroup>
                 <col class="w-20 sm:w-24" />
