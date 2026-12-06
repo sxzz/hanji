@@ -16,14 +16,17 @@ import { usePrefs } from '~/composables/prefs.ts'
 import { hanNumber } from '~/utils/han-number.ts'
 import { listingOptionsFor } from '#shared/listings.ts'
 import { varietyChoice } from '#shared/patterns.ts'
-import { FREQUENCY_REGIONS, REGIONS } from '#shared/types.ts'
+import {
+  COLUMNS,
+  FREQUENCY_REGIONS,
+  REGIONS,
+  type Region,
+} from '#shared/types.ts'
 
 const chars = injectChars()
 const { t, list, number, locale } = useT()
 const { flags, columns: visibleColumns, regions: visibleRegions } = usePrefs()
 
-// Every label has to be computed, not built once: t() reads the active locale
-// and the reader can change it after the component is set up
 const dimensions = computed<
   { value: Dimension; label: string; title: string }[]
 >(() => [
@@ -58,21 +61,17 @@ function reverseSort() {
   chars.order.value = chars.order.value === 'asc' ? 'desc' : 'asc'
 }
 
-const frequencyRegions = computed(() =>
-  FREQUENCY_REGIONS.map((region) => ({
+/** Region choices in the table's column order. */
+const regionChoices = <T extends Region>(regions: readonly T[]) =>
+  COLUMNS.filter((column): column is T =>
+    (regions as readonly string[]).includes(column),
+  ).map((region) => ({
     value: region,
     parts: [{ region }],
     title: t(`region.${region}.full`),
-  })),
-)
-
-const strokeRegions = computed(() =>
-  REGIONS.map((region) => ({
-    value: region,
-    parts: [{ region }],
-    title: t(`region.${region}.full`),
-  })),
-)
+  }))
+const frequencyRegions = computed(() => regionChoices(FREQUENCY_REGIONS))
+const strokeRegions = computed(() => regionChoices(REGIONS))
 
 /** Read a partition as “Mainland+Taiwan | Hong Kong+Japan”. */
 function patternLabel(signature: string): string {
@@ -210,7 +209,7 @@ function toggleRegion(region: string) {
         <input
           v-model="chars.query.value"
           type="search"
-          class="filter-control focus-ring h-7 w-full border border-rule rounded-md bg-sunk px-2.5 text-sm sm:w-52 placeholder:text-mute"
+          class="filter-control focus-ring h-7 w-full border border-rule rounded-md bg-sunk px-2.5 text-sm sm:w-60 placeholder:text-mute"
           :placeholder="t('filter.searchPlaceholder')"
         />
       </label>
@@ -263,7 +262,7 @@ function toggleRegion(region: string) {
 
       <div class="filter-field">
         <span class="filter-label eyebrow">{{ t('sort.label') }}</span>
-        <span class="filter-control flex items-center gap-1.5">
+        <span class="filter-control flex flex-wrap items-center gap-1.5">
           <SegChoice
             v-model="sortModel"
             :options="sorts"

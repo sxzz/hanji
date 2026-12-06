@@ -109,7 +109,7 @@ export const enUS: typeof zhCN = {
     strokeMin: 'Minimum stroke count',
     strokeMax: 'Maximum stroke count',
     common: 'Used in',
-    pattern: 'Difference pattern',
+    pattern: 'Differences',
     tier: 'Listed in',
     variety: '{n} glyph forms',
     identical: 'Same glyph in {n} regions',
