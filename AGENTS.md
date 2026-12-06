@@ -7,6 +7,7 @@ Hanji is a Nuxt 4/Vue 3 static app. Route components live in `app/pages/`, reusa
 ## Build, Test, and Development Commands
 
 - `pnpm install` installs the pinned pnpm 11 dependencies and prepares Nuxt.
+- `scripts/setup-worktree.sh [source]` prepares a new Git worktree: it copies the ignored generated data from the main checkout (or `source`), or rebuilds it from the copied downloads, then installs dependencies.
 - `pnpm build:data` generates datasets and font subsets. Run it before tests or a clean production build; the first run downloads roughly 211 MB.
 - `pnpm dev` starts the local Nuxt development server.
 - `pnpm test` runs all Vitest tests once.

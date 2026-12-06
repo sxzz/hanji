@@ -9,8 +9,9 @@ dist
 .DS_Store
 .eslintcache
 
-# Local design-tool state.
+# Local state of design and coding tools.
 .impeccable/
+.codex/
 
 # Cached downloads of external sources, verified against data/sources.lock.json
 data/raw/
