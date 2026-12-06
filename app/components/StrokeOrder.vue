@@ -19,6 +19,8 @@ import type {
 } from '~~/shared/strokes.ts'
 import type { Column, Region } from '~~/shared/types.ts'
 
+const VIEW_BOX_SEPARATOR = /[\s,]+/
+
 const props = defineProps<{ choices: readonly StrokeOrderChoice[] }>()
 const { t, locale } = useT()
 const goatCounter = useGoatCounter()
@@ -119,10 +121,7 @@ const loadKey = computed(() => {
 })
 const total = computed(() => strokes.value.length)
 const viewBoxRect = computed<[number, number, number, number]>(() => {
-  const values = viewBox.value
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number)
+  const values = viewBox.value.trim().split(VIEW_BOX_SEPARATOR).map(Number)
   return values.length === 4 && values.every(Number.isFinite)
     ? (values as [number, number, number, number])
     : [0, 0, 1024, 1024]

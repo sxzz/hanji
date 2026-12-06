@@ -1,49 +1,51 @@
-catalog:
-  '@iconify-json/ooui': ^1.2.23
-  '@iconify-json/ri': ^1.2.10
-  '@iconify-json/simple-icons': ^1.2.94
-  '@nuxtjs/robots': ^6.2.0
-  '@nuxtjs/sitemap': ^8.5.0
-  '@resvg/resvg-js': ^2.6.2
-  '@sxzz/eslint-config': ^8.6.0
-  '@sxzz/prettier-config': ^2.3.2
-  '@types/fontkit': ^2.0.9
-  '@types/node': ^26.4.1
-  '@types/subset-font': ^2.3.0
-  '@unocss/eslint-plugin': ^66.10.0
-  '@unocss/nuxt': ^66.10.0
-  '@unocss/reset': ^66.10.0
-  '@vite-pwa/nuxt': ^1.1.1
-  '@vueuse/core': ^14.4.0
-  '@vueuse/nuxt': ^14.4.0
-  '@vueuse/router': ^14.4.0
-  eslint: ^10.10.0
-  fflate: ^0.8.3
-  fontkit: ^2.0.4
-  goat-counter: 0.1.0
-  lint-staged: ^17.4.1
-  nuxt: ^4.5.2
-  nuxt-site-config: ^4.2.3
-  prettier: ^3.9.6
-  satori: ^0.33.4
-  sharp: ^0.35.4
-  simple-git-hooks: ^2.14.0
-  subset-font: ^2.7.0
-  svgo: ^4.1.0
-  typescript: ~6.0.3
-  unocss: ^66.10.0
-  vitest: ^5.0.0
-  vue: ^3.5.42
-  vue-tsc: ^3.3.11
-  workbox-window: ^7.4.1
-  wrangler: 4.129.0
+minimumReleaseAge: 0
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+trustPolicyExclude:
+  - semver@6.3.1
+virtualStoreType: global
+shellEmulator: true
 allowBuilds:
   esbuild: true
   simple-git-hooks: true
   workerd: true
-minimumReleaseAge: 0
-packageExtensions:
-  '@vite-pwa/nuxt':
-    dependencies:
-      h3: ^1.15.11
-virtualStoreType: global
+catalog:
+  '@iconify-json/ooui': ^1.2.25
+  '@iconify-json/ri': ^1.2.10
+  '@iconify-json/simple-icons': ^1.2.105
+  '@nuxtjs/robots': ^7.1.0
+  '@nuxtjs/sitemap': ^9.3.0
+  '@resvg/resvg-js': ^2.6.2
+  '@sxzz/eslint-config': ^8.9.2
+  '@sxzz/prettier-config': ^2.4.0
+  '@types/fontkit': ^2.0.9
+  '@types/node': ^26.6.11
+  '@types/subset-font': ^2.3.0
+  '@unocss/eslint-plugin': ^66.13.1
+  '@unocss/nuxt': ^66.13.1
+  '@unocss/reset': ^66.13.1
+  '@vite-pwa/nuxt': ^2.0.5
+  '@vueuse/core': ^15.1.0
+  '@vueuse/nuxt': ^15.1.0
+  '@vueuse/router': ^15.1.0
+  eslint: ^10.16.0
+  fflate: ^0.8.3
+  fontkit: ^3.0.0
+  goat-counter: 0.2.0
+  lint-staged: ^17.7.0
+  nuxt: ^4.7.1
+  nuxt-site-config: ^5.1.1
+  prettier: ^3.10.2
+  satori: ^0.64.3
+  sharp: ^0.35.6
+  simple-git-hooks: ^2.14.0
+  subset-font: ^2.10.0
+  svgo: ^4.1.0
+  typescript: ~6.0.3
+  unocss: ^66.13.1
+  vitest: ^5.1.2
+  vue: ^3.5.47
+  vue-tsc: ^3.4.0
+  workbox-window: ^7.4.1
+  wrangler: 4.171.0

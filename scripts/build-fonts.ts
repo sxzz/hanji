@@ -233,7 +233,7 @@ async function runQueue(): Promise<number[]> {
   // otherwise they would all race to download the same missing source.
   for (const font of new Set(jobs.map((job) => job.font))) await raw(font)
 
-  const sizes = Array.from({ length: jobs.length }, () => 0)
+  const sizes = Array.from<number>({ length: jobs.length }).fill(0)
   const count = Math.min(availableParallelism(), jobs.length)
   console.error(`${jobs.length} subsets over ${count} workers`)
 

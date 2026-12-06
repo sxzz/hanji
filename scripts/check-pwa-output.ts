@@ -95,9 +95,9 @@ assert.deepEqual(manifest.screenshots, [
   },
 ])
 
-const precacheEntries = [...sw.matchAll(/\{url:("(?:\\.|[^"\\])*")/g)].map(
-  (match) => JSON.parse(match[1]!) as string,
-)
+const precacheEntries = [
+  ...sw.matchAll(/\{\s*url:\s*("(?:\\.|[^"\\])*")/g),
+].map((match) => JSON.parse(match[1]!) as string)
 const precache = new Set(
   precacheEntries.map((url) => new URL(url, 'https://hanji.invalid').pathname),
 )
@@ -149,16 +149,19 @@ const forbidden = [...precache].filter(
 )
 assert.deepEqual(forbidden, [], 'Excluded static output entered the precache.')
 
-assert.match(sw, /\.enable\(\)/, 'Navigation preload is not enabled.')
-assert.match(sw, /cleanupOutdatedCaches\(\)/)
-assert.match(sw, /self\.skipWaiting\(\)/)
-assert.match(sw, /\.clientsClaim\(\)/)
-assert.match(sw, /\.NetworkFirst\(/)
-assert.match(sw, /networkTimeoutSeconds:3/)
-assert.match(sw, /PrecacheFallbackPlugin\(\{fallbackURL:"\/200\.html"\}\)/)
+assert.match(sw, /^enable\(\);$/m, 'Navigation preload is not enabled.')
+assert.match(sw, /^cleanupOutdatedCaches\(\);$/m)
+assert.match(sw, /^self\.skipWaiting\(\);$/m)
+assert.match(sw, /^clientsClaim\(\);$/m)
+assert.match(sw, /new NetworkFirst\(/)
+assert.match(sw, /"networkTimeoutSeconds": 3,/)
+assert.match(
+  sw,
+  /new PrecacheFallbackPlugin\(\{ "fallbackURL": "\/200\.html" \}\)/,
+)
 assert.doesNotMatch(
   sw,
-  /createHandlerBoundToURL\("\/"\)/,
+  /createHandlerBoundToURL\(\s*"\/"\s*\)/,
   'Nuxt added a root-shell route ahead of the Network First handler.',
 )
 

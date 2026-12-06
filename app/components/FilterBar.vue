@@ -9,6 +9,8 @@ import {
   type SortKey,
 } from '~/composables/chars.ts'
 
+const LATIN_LETTER = /^[a-z]/i
+
 const chars = injectChars()
 const { t, list, number, locale } = useT()
 const { flagsOn, visibleColumns, visibleRegions } = usePrefs()
@@ -155,7 +157,7 @@ const listingOptions = computed(() =>
     // Do not treat an English adjective such as "Japanese" as the region
     // name "Japan" followed by a suffix.
     const oldFlagSuffix =
-      oldFull.startsWith(japanFull) && !/^[a-z]/i.test(oldRemainder)
+      oldFull.startsWith(japanFull) && !LATIN_LETTER.test(oldRemainder)
         ? oldRemainder.trimStart()
         : undefined
     const label =

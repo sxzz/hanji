@@ -1093,16 +1093,17 @@ export async function buildOgImages(
     files += progress.files
     bytes += progress.bytes
     if (
-      completedCharacters >= nextReport ||
-      completedCharacters === selected.length
-    ) {
-      process.stderr.write(
-        `OG images ${completedCharacters}/${selected.length}\r${
-          completedCharacters === selected.length ? '\n' : ''
-        }`,
-      )
-      while (nextReport <= completedCharacters) nextReport += 250
-    }
+      completedCharacters < nextReport &&
+      completedCharacters !== selected.length
+    )
+      return
+
+    process.stderr.write(
+      `OG images ${completedCharacters}/${selected.length}\r${
+        completedCharacters === selected.length ? '\n' : ''
+      }`,
+    )
+    while (nextReport <= completedCharacters) nextReport += 250
   }
 
   const workerCount = Math.min(availableParallelism(), selected.length)

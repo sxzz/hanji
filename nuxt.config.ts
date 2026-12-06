@@ -88,10 +88,11 @@ const PWA_LOCALIZED_MANIFEST = {
   ),
 }
 
+const GIT_SHA = /^[\da-f]{40}$/i
+
 function resolveBuildSha(): string {
   const explicitSha = process.env.HANJI_BUILD_SHA?.trim()
-  if (explicitSha && /^[\da-f]{40}$/i.test(explicitSha))
-    return explicitSha.toLowerCase()
+  if (explicitSha && GIT_SHA.test(explicitSha)) return explicitSha.toLowerCase()
 
   try {
     const gitSha = execFileSync(
@@ -103,7 +104,7 @@ function resolveBuildSha(): string {
         stdio: ['ignore', 'pipe', 'ignore'],
       },
     ).trim()
-    return /^[\da-f]{40}$/i.test(gitSha) ? gitSha.toLowerCase() : ''
+    return GIT_SHA.test(gitSha) ? gitSha.toLowerCase() : ''
   } catch {
     // Source archives may not carry Git metadata. They still remain buildable.
     return ''
@@ -134,27 +135,6 @@ export default {
         dynamicImports?: string[]
       }>)
         chunk.dynamicImports = []
-    },
-
-    // vite-plugin-pwa appends the manifest to its mutable additional-entry
-    // array. Nuxt can regenerate the worker more than once in a static build,
-    // so make that hook idempotent before Workbox receives the final list.
-    'pwa:beforeBuildServiceWorker': (options) => {
-      // @vite-pwa/nuxt replaces a null fallback with `/` in development.
-      // An empty string survives that normalization; turn it back into null
-      // before Workbox validates the final configuration.
-      if (PWA_DEV && options.workbox.navigateFallback === '')
-        options.workbox.navigateFallback = null
-
-      const seen = new Set<string>()
-      options.workbox.additionalManifestEntries =
-        options.workbox.additionalManifestEntries?.filter((entry) => {
-          const url = typeof entry === 'string' ? entry : entry.url
-          if (seen.has(url)) return false
-
-          seen.add(url)
-          return true
-        })
     },
   },
 
@@ -197,10 +177,14 @@ export default {
       // stays network-only below so it cannot cache Vite's HMR responses.
       suppressWarnings: true,
     },
-    // These assets are included by the final Workbox scan below. Turning off
-    // Vite's earlier injection avoids duplicate entries when Nuxt regenerates
-    // the service worker after prerendering.
-    includeManifestIcons: false,
+    // The worker bundler mangles Workbox's export names when minifying, which
+    // leaves scripts/check-pwa-output.ts nothing stable to verify. Keep the
+    // worker readable; Workbox's runtime only grows by about 30 KB.
+    minify: false,
+    maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+    additionalManifestEntries: [
+      { url: '/data/chars.json', revision: CHARS_REVISION },
+    ],
     client: {
       installPrompt: PWA_INSTALL_DISMISSED_KEY,
       periodicSyncForUpdates: 60 * 60,
@@ -255,7 +239,7 @@ export default {
         },
       ],
     },
-    workbox: {
+    generateSW: {
       cacheId: 'hanji',
       cleanupOutdatedCaches: true,
       disableDevLogs: true,
@@ -290,23 +274,19 @@ export default {
           }
         },
       ],
-      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigationPreload: !PWA_DEV,
       // The module defaults this to `/`, which would register a precached
       // route before the Network First handler below and bypass the network.
+      // In development it also turns a null fallback into `/`; an empty string
+      // survives and keeps `/` out of the development worker's precache.
       navigateFallback: PWA_DEV ? '' : null,
-      additionalManifestEntries: [
-        { url: '/data/chars.json', revision: CHARS_REVISION },
-      ],
-      runtimeCaching: PWA_DEV
-        ? [
-            {
+      runtimeCaching: [
+        PWA_DEV
+          ? {
               urlPattern: ({ request }) => request.mode === 'navigate',
               handler: 'NetworkOnly',
-            },
-          ]
-        : [
-            {
+            }
+          : {
               urlPattern: ({ request }) => request.mode === 'navigate',
               handler: 'NetworkFirst',
               options: {
@@ -321,7 +301,7 @@ export default {
                 precacheFallback: { fallbackURL: '/200.html' },
               },
             },
-          ],
+      ],
     },
   },
 

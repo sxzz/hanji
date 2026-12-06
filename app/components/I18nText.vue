@@ -5,12 +5,15 @@
  */
 const props = defineProps<{ template: string }>()
 
+const SLOT_SPLIT = /(\{\w+\})/
+const SLOT_NAME = /^\{(\w+)\}$/
+
 const parts = computed(() =>
   props.template
-    .split(/(\{\w+\})/)
+    .split(SLOT_SPLIT)
     .filter(Boolean)
     .map((part) => {
-      const slot = /^\{(\w+)\}$/.exec(part)?.[1]
+      const slot = SLOT_NAME.exec(part)?.[1]
       return slot ? { slot } : { text: part }
     }),
 )
