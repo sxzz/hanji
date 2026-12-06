@@ -63,7 +63,7 @@ export function usesSupplementalFont(
  * The number of runs is the number of distinct ways of writing the character,
  * so the reader can simply count them.
  */
-export interface Segment {
+interface Segment {
   start: number
   span: number
   group: number

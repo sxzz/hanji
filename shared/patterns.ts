@@ -13,20 +13,17 @@ const VARIETY_CHOICE = /^v([1-9]\d*)$/
  * more columns than are currently visible stay serialized but do not filter.
  */
 export const DEFAULT_PATTERN_CHOICES = ['v2', 'v3', 'v4', 'v5'] as const
-export const ALL_PATTERN_CHOICES = 'all'
+const ALL_PATTERN_CHOICES = 'all'
 
 export const varietyChoice = (variety: number): string => `v${variety}`
 
-export function choiceVariety(choice: string): number | undefined {
+function choiceVariety(choice: string): number | undefined {
   const match = VARIETY_CHOICE.exec(choice)
   return match ? Number(match[1]) : undefined
 }
 
 /** Does one broad or exact choice include this partition? */
-export function patternChoiceMatches(
-  signature: string,
-  choice: string,
-): boolean {
+function patternChoiceMatches(signature: string, choice: string): boolean {
   const variety = choiceVariety(choice)
   return variety === undefined
     ? choice === signature

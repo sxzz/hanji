@@ -188,7 +188,7 @@ export function parseSourceLock(text: string): SourceLock {
 
 let loadedSourceLock: SourceLock | undefined
 
-export const sourceLock = (): SourceLock =>
+const sourceLock = (): SourceLock =>
   (loadedSourceLock ??= parseSourceLock(readFileSync(SOURCE_LOCK_PATH, 'utf8')))
 
 export const sha256 = (data: Uint8Array): string =>
