@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
@@ -16,17 +15,12 @@ async function pixel(file: string, x: number, y: number): Promise<number[]> {
 }
 
 describe('PWA app icons', () => {
-  it('keeps the proof-red seal as the only icon source', async () => {
-    const source = await readFile(resolve(ROOT, 'public/logo-seal.svg'), 'utf8')
-    expect(source).toContain('fill="#d1503f"')
-  })
-
   it.each([
     ['icon-192.png', 192],
     ['icon-512.png', 512],
     ['maskable-icon-512.png', 512],
     ['apple-touch-icon-180.png', 180],
-  ])('generates %s at %d×%d', async (file, size) => {
+  ])('provides %s at %dpx square', async (file, size) => {
     const metadata = await sharp(resolve(ROOT, 'public/pwa', file)).metadata()
     expect(metadata.width).toBe(size)
     expect(metadata.height).toBe(size)
