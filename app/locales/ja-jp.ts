@@ -11,6 +11,9 @@ export const jaJP: typeof zhCN = {
       '「{char}」について、中国大陸・香港・台湾・日本・韓国の字形、Unicodeコードポイント、画数、字頻、読み、字表への収録状況、筆順を比較します。各地域の表記：{forms}。',
     charImageAlt: '{char}の中国大陸・香港・台湾・日本における字形の重ね刷り',
   },
+  common: {
+    labeled: '{label}：{value}',
+  },
   region: {
     cn: { short: '中', full: '中国大陸' },
     hk: { short: '港', full: '香港' },

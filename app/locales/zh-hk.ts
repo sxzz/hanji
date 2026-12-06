@@ -11,6 +11,9 @@ export const zhHK: typeof zhCN = {
       '對照「{char}」在中國大陸、香港、台灣、日本與韓國的字形、Unicode碼位、筆畫、字頻、讀音、字表收錄與筆順；各地寫法為：{forms}。',
     charImageAlt: '{char}在中國大陸、香港、台灣和日本的字形疊印',
   },
+  common: {
+    labeled: '{label}：{value}',
+  },
   region: {
     cn: { short: '中', full: '中國大陸' },
     hk: { short: '港', full: '香港' },

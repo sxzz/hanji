@@ -12,6 +12,9 @@ export const enUS: typeof zhCN = {
     charImageAlt:
       'Overprint of the Mainland Chinese, Hong Kong, Taiwanese, and Japanese glyphs for {char}',
   },
+  common: {
+    labeled: '{label}: {value}',
+  },
   region: {
     cn: { short: 'CN', full: 'Mainland China' },
     hk: { short: 'HK', full: 'Hong Kong' },

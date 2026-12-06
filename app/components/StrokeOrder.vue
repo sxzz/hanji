@@ -297,7 +297,7 @@ onBeforeUnmount(() => stop())
         </span>
       </div>
       <p class="text-xs text-mute">
-        {{ t('char.strokeSource') }}{{ locale === 'en-US' ? ': ' : '：' }}
+        {{ t('common.labeled', { label: t('char.strokeSource'), value: '' }) }}
         <a
           :href="ANIMCJK_HOME"
           target="_blank"

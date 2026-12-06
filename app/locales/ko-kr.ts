@@ -11,6 +11,9 @@ export const koKR: typeof zhCN = {
       '「{char}」의 중국 대륙·홍콩·대만·일본·한국 자형, Unicode 코드 포인트, 획수, 글자 빈도, 독음, 자표 수록 여부와 필순을 비교합니다. 지역별 표기: {forms}.',
     charImageAlt: '{char}의 중국 대륙·홍콩·대만·일본 자형 겹침 인쇄',
   },
+  common: {
+    labeled: '{label}: {value}',
+  },
   region: {
     cn: { short: '중', full: '중국 대륙' },
     hk: { short: '홍', full: '홍콩' },
