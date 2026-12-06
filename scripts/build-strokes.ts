@@ -5,9 +5,9 @@ import {
   ANIMCJK_REGIONS,
   HK_STROKE_FALLBACK,
   setStrokeVariant,
-  STROKE_DATA_VERSION,
   STROKE_SHARD_COUNT,
-  strokeShardId,
+  strokeShardFile,
+  strokeShardIndex,
   strokeVariantIndex,
   type AnimCJKRegion,
   type PackedAnimCJK,
@@ -18,6 +18,7 @@ import { COLUMNS, REGIONS, type CharRow, type Column } from '#shared/types.ts'
 import { NOTICES_DIR, raw, rawText, STROKE_DIR } from './sources.ts'
 
 const MODIFIED_AT = '2026-08-23'
+const STROKE_DATA_VERSION = 6
 const ANIMCJK_HOME = 'https://github.com/parsimonhi/animCJK'
 const ANIMCJK_LICENSE_PATH = '/notices/animcjk-APL.txt'
 
@@ -128,7 +129,7 @@ export async function buildStrokeData(rows: readonly CharRow[]): Promise<void> {
 
     if (group.variants.length > 0) {
       row.strokeMap = strokeMap
-      shards[Number.parseInt(strokeShardId(row.key), 16)]!.set(row.key, group)
+      shards[strokeShardIndex(row.key)]!.set(row.key, group)
     } else delete row.strokeMap
   }
 
@@ -160,10 +161,7 @@ export async function buildStrokeData(rows: readonly CharRow[]): Promise<void> {
     }
     const serialized = `${JSON.stringify(output)}\n`
     outputBytes += Buffer.byteLength(serialized)
-    await writeFile(
-      join(STROKE_DIR, `${index.toString(16).padStart(2, '0')}.json`),
-      serialized,
-    )
+    await writeFile(join(STROKE_DIR, strokeShardFile(index)), serialized)
   }
 
   await mkdir(NOTICES_DIR, { recursive: true })

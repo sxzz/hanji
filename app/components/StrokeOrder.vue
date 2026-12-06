@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import {
-  useIntersectionObserver,
-  useLocalStorage,
-  useTimeoutFn,
-} from '@vueuse/core'
+import { useElementVisibility, useLocalStorage } from '@vueuse/core'
 import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
 import {
   computed,
   nextTick,
   onBeforeUnmount,
-  onMounted,
   ref,
   shallowRef,
   useId,
@@ -24,91 +19,56 @@ import { LOCALE_DICTIONARY_REGION } from '~/locales/index.ts'
 import {
   ANIMCJK_HOME,
   ANIMCJK_LICENSE,
-  ANIMCJK_REVEAL_WIDTH,
-  ANIMCJK_VIEW_BOX,
   unpackAnimCJK,
+  type StrokeAnimationPath,
   type StrokeOrderChoice,
 } from '~/utils/animcjk.ts'
 import { GOATCOUNTER_EVENTS } from '~/utils/goatcounter.ts'
 import { STROKE_SPEED_KEY } from '~/utils/preference-restore.ts'
 import { loadStrokeGroup, strokeDuration } from '~/utils/stroke-data.ts'
-import type {
-  PackedStrokeGroup,
-  StrokeAnimationData,
-  StrokeAnimationPath,
-} from '#shared/strokes.ts'
 import type { Column, Region } from '#shared/types.ts'
 
-const VIEW_BOX_SEPARATOR = /[\s,]+/
+// AnimCJK draws on a 1024-unit square, y up from a baseline at 900.
+const VIEW_BOX = '0 0 1024 1024'
+const STROKE_TRANSFORM = 'matrix(1 0 0 -1 0 900)'
+const REVEAL_WIDTH = 128
+const CROSS_GUIDE = 'M512 0V1024M0 512H1024'
+const DIAGONAL_GUIDE = 'M0 0L1024 1024M1024 0L0 1024'
+const START_MARKER_RADIUS = 35
+const STROKE_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
 const props = defineProps<{ choices: readonly StrokeOrderChoice[] }>()
 const { t, locale } = useT()
 const goatCounter = useGoatCounter()
 const { flagsOn } = usePrefs()
 
-type Status = 'loading' | 'ready' | 'error'
 type Phase = 'idle' | 'playing' | 'paused' | 'done'
-type StrokeSpeed = (typeof STROKE_SPEEDS)[number]
-
-const SKELETON_DELAY_MS = 100
-const STROKE_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
 
 const selected = ref<Column>()
-const status = ref<Status>('loading')
-const isLoading = ref(false)
-const showSkeleton = ref(false)
 const sectionElement = ref<HTMLElement>()
+const seen = useElementVisibility(sectionElement, { once: true })
+const strokes = shallowRef<StrokeAnimationPath[]>()
+const failed = ref(false)
 const phase = ref<Phase>('idle')
-const displayedChoice = shallowRef<StrokeOrderChoice>()
-const loadedGroup = shallowRef<{
-  key: string
-  data: PackedStrokeGroup
-}>()
-const strokes = shallowRef<StrokeAnimationPath[]>([])
-const viewBox = ref(ANIMCJK_VIEW_BOX)
-const strokeTransform = ref<string>()
-const revealWidth = ref(ANIMCJK_REVEAL_WIDTH)
 const completed = ref(0)
 const active = ref<number>()
 const lengths = ref<number[]>([])
-const speed = ref<StrokeSpeed>(1)
-const storedSpeed = useLocalStorage<number>(STROKE_SPEED_KEY, 1, {
+const speed = useLocalStorage(STROKE_SPEED_KEY, 1, {
+  initOnMounted: true,
   writeDefaults: false,
 })
 const pathElements: SVGPathElement[] = []
 const clipPrefix = useId().replaceAll(':', '')
 
-let activated = false
-let requestVersion = 0
+let loadId = 0
 let animation: Animation | undefined
 let run = 0
-
-const { start: revealSkeleton, stop: cancelSkeletonReveal } = useTimeoutFn(
-  () => {
-    if (isLoading.value) {
-      status.value = 'loading'
-      showSkeleton.value = true
-    }
-  },
-  SKELETON_DELAY_MS,
-  { immediate: false },
-)
 
 const currentChoice = computed(
   () =>
     props.choices.find((choice) => choice.column === selected.value) ??
     props.choices[0],
 )
-const visibleChoice = computed(() => {
-  const current = currentChoice.value
-  const displayed = displayedChoice.value
-  if (status.value !== 'ready') return current
-  return current &&
-    current.groupKey === displayed?.groupKey &&
-    current.variant === displayed.variant
-    ? current
-    : displayed
-})
 const choiceOptions = computed<
   {
     value: Column
@@ -139,31 +99,12 @@ const loadKey = computed(() => {
   const choice = currentChoice.value
   return choice ? `${choice.groupKey}:${choice.variant}` : ''
 })
-const total = computed(() => strokes.value.length)
-const viewBoxRect = computed<[number, number, number, number]>(() => {
-  const values = viewBox.value.trim().split(VIEW_BOX_SEPARATOR).map(Number)
-  return values.length === 4 && values.every(Number.isFinite)
-    ? (values as [number, number, number, number])
-    : [0, 0, 1024, 1024]
-})
-const crossGuide = computed(() => {
-  const [x, y, width, height] = viewBoxRect.value
-  const middleX = x + width / 2
-  const middleY = y + height / 2
-  return `M${middleX} ${y}V${y + height}M${x} ${middleY}H${x + width}`
-})
-const diagonalGuide = computed(() => {
-  const [x, y, width, height] = viewBoxRect.value
-  return `M${x} ${y}L${x + width} ${y + height}M${x + width} ${y}L${x} ${y + height}`
-})
+const total = computed(() => strokes.value?.length ?? 0)
 const current = computed(() =>
   active.value === undefined ? completed.value : active.value + 1,
 )
 const progressLabel = computed(() =>
   t('char.strokeProgress', { current: current.value, total: total.value }),
-)
-const stepMarkerRadius = computed(
-  () => Math.min(viewBoxRect.value[2], viewBoxRect.value[3]) * 0.034,
 )
 const playLabel = computed(() => {
   if (phase.value === 'playing') return t('char.strokePause')
@@ -177,8 +118,6 @@ const playIcon = computed(() => {
 })
 const clipPathId = (index: number) => `${clipPrefix}-stroke-${index}`
 const clipPathUrl = (index: number) => `url(#${clipPathId(index)})`
-const isStrokeSpeed = (value: number): value is StrokeSpeed =>
-  STROKE_SPEEDS.includes(value as StrokeSpeed)
 
 function selectPreferred() {
   const preferred = LOCALE_DICTIONARY_REGION[locale.value]
@@ -205,89 +144,31 @@ function stop(next: Phase = 'idle') {
   phase.value = next
 }
 
-async function measure() {
-  await nextTick()
-  lengths.value = strokes.value.map(
-    (_, index) => pathElements[index]?.getTotalLength() ?? 0,
-  )
-}
-
-async function displayChoice(choice: StrokeOrderChoice) {
-  const data: StrokeAnimationData | undefined = unpackAnimCJK(
-    loadedGroup.value?.data.variants[choice.variant],
-  )
-  if (!data) throw new Error('declared stroke data is missing')
-
-  cancelSkeletonReveal()
-  isLoading.value = false
-  showSkeleton.value = false
-  stop()
-  pathElements.length = 0
-  completed.value = 0
-  strokes.value = data.strokes
-  viewBox.value = data.viewBox
-  strokeTransform.value = data.transform
-  revealWidth.value = data.revealWidth ?? ANIMCJK_REVEAL_WIDTH
-  displayedChoice.value = choice
-  status.value = 'ready'
-  await measure()
-}
-
 async function load() {
-  const version = ++requestVersion
   const choice = currentChoice.value
-  if (!choice) {
-    isLoading.value = false
-    return
-  }
-
-  if (loadedGroup.value?.key === choice.groupKey) {
-    try {
-      await displayChoice(choice)
-    } catch {
-      status.value = 'error'
-    }
-    return
-  }
-
+  if (!choice) return
+  const id = ++loadId
   stop()
-  cancelSkeletonReveal()
-  const keepCurrent =
-    status.value === 'ready' && displayedChoice.value !== undefined
-  isLoading.value = true
-  if (keepCurrent) {
-    showSkeleton.value = false
-    revealSkeleton()
-  } else {
-    status.value = 'loading'
-    showSkeleton.value = true
-  }
+  failed.value = false
+  strokes.value = undefined
+  completed.value = 0
+  pathElements.length = 0
 
-  try {
-    const data = await loadStrokeGroup(choice.groupKey)
-    if (version !== requestVersion) return
-    if (!data) throw new Error('declared stroke group is missing')
-    loadedGroup.value = { key: choice.groupKey, data }
-    const latest = currentChoice.value
-    if (!latest || latest.groupKey !== choice.groupKey) return
-    await displayChoice(latest)
-  } catch {
-    if (version !== requestVersion) return
-    cancelSkeletonReveal()
-    isLoading.value = false
-    showSkeleton.value = false
-    status.value = 'error'
+  const group = await loadStrokeGroup(choice.groupKey).catch(() => undefined)
+  if (id !== loadId) return
+  const packed = group?.variants[choice.variant]
+  if (!packed) {
+    failed.value = true
+    return
   }
+  const next = unpackAnimCJK(packed)
+  strokes.value = next
+  await nextTick()
+  if (id === loadId)
+    lengths.value = next.map(
+      (_, index) => pathElements[index]?.getTotalLength() ?? 0,
+    )
 }
-
-let stopObserving = () => {}
-const observer = useIntersectionObserver(sectionElement, ([entry]) => {
-  if (!entry?.isIntersecting || activated) return
-  activated = true
-  stopObserving()
-  load()
-})
-stopObserving = observer.stop
 
 async function play() {
   if (phase.value === 'playing') {
@@ -309,7 +190,7 @@ async function play() {
     '(prefers-reduced-motion: reduce)',
   ).matches
 
-  for (let index = completed.value; index < strokes.value.length; index++) {
+  for (let index = completed.value; index < total.value; index++) {
     if (thisRun !== run) return
     const element = pathElements[index]
     const length = lengths.value[index]
@@ -319,17 +200,14 @@ async function play() {
     }
 
     active.value = index
-    // Let Vue reveal the active path before starting its Web Animation. Paths
-    // waiting for their turn stay hidden to avoid round dash caps showing as
-    // stray dots when strokeDashoffset equals the full path length.
+    // Reveal the active path before animating it: waiting paths stay hidden
+    // so their round dash caps don't show as stray dots.
     await nextTick()
     if (thisRun !== run) return
     animation = element.animate(
       { strokeDashoffset: [length, 0] },
       {
-        duration: reducedMotion
-          ? 1
-          : strokeDuration(length, viewBoxRect.value[2]),
+        duration: reducedMotion ? 1 : strokeDuration(length),
         easing: 'linear',
         fill: 'forwards',
       },
@@ -370,26 +248,11 @@ watch(
   { immediate: true },
 )
 watch(locale, selectPreferred)
-watch(speed, (value) => {
-  storedSpeed.value = value
-  animation?.updatePlaybackRate(value)
+watch(speed, (value) => animation?.updatePlaybackRate(value))
+watch([seen, loadKey], () => {
+  if (seen.value) load()
 })
-watch(loadKey, () => {
-  if (activated) load()
-})
-onMounted(() => {
-  if (isStrokeSpeed(storedSpeed.value)) speed.value = storedSpeed.value
-  if (!observer.isSupported.value) {
-    activated = true
-    load()
-  }
-})
-onBeforeUnmount(() => {
-  requestVersion++
-  stopObserving()
-  cancelSkeletonReveal()
-  stop()
-})
+onBeforeUnmount(() => stop())
 </script>
 
 <template>
@@ -397,7 +260,7 @@ onBeforeUnmount(() => {
     v-if="choices.length"
     ref="sectionElement"
     aria-labelledby="stroke-order-title"
-    :aria-busy="isLoading"
+    :aria-busy="!strokes && !failed"
   >
     <div
       class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
@@ -433,7 +296,7 @@ onBeforeUnmount(() => {
           </span>
         </span>
       </div>
-      <p v-if="status === 'ready'" class="text-xs text-mute">
+      <p class="text-xs text-mute">
         {{ t('char.strokeSource') }}{{ locale === 'en-US' ? ': ' : '：' }}
         <a
           :href="ANIMCJK_HOME"
@@ -451,57 +314,10 @@ onBeforeUnmount(() => {
           >Arphic Public License</a
         >
       </p>
-      <span
-        v-else-if="status === 'loading'"
-        aria-hidden="true"
-        class="h-3 max-w-full w-44 bg-sunk"
-        :class="showSkeleton ? 'animate-pulse' : 'invisible'"
-      />
     </div>
 
     <div
-      v-if="status === 'loading'"
-      role="status"
-      class="grid gap-5 sm:grid-cols-[minmax(13rem,16rem)_1fr] sm:items-start sm:gap-8"
-      :class="showSkeleton ? 'animate-pulse' : 'invisible'"
-      :aria-label="t('char.strokeLoading')"
-    >
-      <div class="stroke-board mx-auto aspect-square max-w-64 w-full" />
-      <div class="min-w-0 flex flex-col justify-center gap-5">
-        <div class="stroke-steps" aria-hidden="true">
-          <span
-            v-for="index in 8"
-            :key="index"
-            class="stroke-step block aspect-square"
-          />
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <span class="h-3 w-16 self-end bg-sunk" />
-          <span class="grid grid-cols-8 gap-1" aria-hidden="true">
-            <span v-for="index in 8" :key="index" class="h-0.5 bg-sunk" />
-          </span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span class="flex shrink-0 items-center gap-2">
-            <span class="block size-9 border border-rule rounded-md bg-sunk" />
-            <span class="block h-9 w-24 rounded-md bg-sunk" />
-            <span class="block size-9 border border-rule rounded-md bg-sunk" />
-            <span
-              class="block h-9 w-22 border border-rule rounded-md bg-sunk"
-            />
-          </span>
-          <span class="min-w-0 flex flex-1 basis-32 flex-col gap-2">
-            <span class="h-3 w-full bg-sunk" />
-            <span class="h-3 w-2/3 bg-sunk" />
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-else-if="status === 'error'"
+      v-if="failed"
       class="flex items-center justify-between gap-4 border-y border-rule py-4 text-sm text-soft"
     >
       <span>{{ t('char.strokeError') }}</span>
@@ -515,26 +331,37 @@ onBeforeUnmount(() => {
     </div>
 
     <div
+      v-else-if="!strokes"
+      role="status"
+      class="stroke-skeleton"
+      :aria-label="t('char.strokeLoading')"
+    >
+      <div
+        class="stroke-board mx-auto aspect-square max-w-64 w-full animate-pulse sm:mx-0"
+      />
+    </div>
+
+    <div
       v-else
       class="grid gap-5 sm:grid-cols-[minmax(13rem,16rem)_1fr] sm:items-start sm:gap-8"
     >
       <div class="stroke-board mx-auto aspect-square max-w-64 w-full">
         <svg
-          :viewBox="viewBox"
+          :viewBox="VIEW_BOX"
           class="block size-full"
           role="img"
           :aria-label="
             t('char.strokeDiagram', {
-              char: visibleChoice?.char ?? '',
+              char: currentChoice?.char ?? '',
               total,
             })
           "
         >
           <g class="stroke-guides" aria-hidden="true">
-            <path :d="crossGuide" />
-            <path class="stroke-guide-diagonal" :d="diagonalGuide" />
+            <path :d="CROSS_GUIDE" />
+            <path class="stroke-guide-diagonal" :d="DIAGONAL_GUIDE" />
           </g>
-          <g :transform="strokeTransform">
+          <g :transform="STROKE_TRANSFORM">
             <defs>
               <clipPath
                 v-for="(stroke, index) in strokes"
@@ -569,7 +396,7 @@ onBeforeUnmount(() => {
                 :clip-path="clipPathUrl(index)"
                 :class="{ 'stroke-current': active === index }"
                 :style="{
-                  strokeWidth: revealWidth,
+                  strokeWidth: REVEAL_WIDTH,
                   strokeDasharray: lengths[index],
                   strokeDashoffset: index < completed ? 0 : lengths[index],
                 }"
@@ -581,12 +408,11 @@ onBeforeUnmount(() => {
 
       <div class="min-w-0 flex flex-col justify-center gap-5">
         <div
-          v-if="visibleChoice"
           class="stroke-steps"
           role="list"
           :aria-label="
             t('char.strokeSteps', {
-              char: visibleChoice.char,
+              char: currentChoice?.char ?? '',
               total,
             })
           "
@@ -603,11 +429,11 @@ onBeforeUnmount(() => {
               })
             "
           >
-            <svg :viewBox="viewBox" class="block size-full" aria-hidden="true">
+            <svg :viewBox="VIEW_BOX" class="block size-full" aria-hidden="true">
               <g class="stroke-step-guides">
-                <path :d="crossGuide" />
+                <path :d="CROSS_GUIDE" />
               </g>
-              <g :transform="strokeTransform">
+              <g :transform="STROKE_TRANSFORM">
                 <g class="stroke-step-previous">
                   <path
                     v-for="previous in strokes.slice(0, index)"
@@ -620,7 +446,7 @@ onBeforeUnmount(() => {
                   class="stroke-step-start"
                   :cx="stroke.start[0]"
                   :cy="stroke.start[1]"
-                  :r="stepMarkerRadius"
+                  :r="START_MARKER_RADIUS"
                 />
               </g>
             </svg>
@@ -799,7 +625,14 @@ onBeforeUnmount(() => {
   will-change: stroke-dashoffset;
 }
 
-.stroke-sample {
-  fill: var(--c-ink);
+.stroke-skeleton {
+  animation: stroke-skeleton-delay 0s 100ms backwards;
+}
+
+/* Fast loads finish before the skeleton would flash. */
+@keyframes stroke-skeleton-delay {
+  from {
+    visibility: hidden;
+  }
 }
 </style>

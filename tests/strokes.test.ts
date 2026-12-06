@@ -1,21 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  ANIMCJK_SOURCE_BASELINE,
-  ANIMCJK_SOURCE_SIZE,
-  ANIMCJK_TRANSFORM,
-  ANIMCJK_VIEW_BOX,
-  animCJKMedianPath,
-  unpackAnimCJK,
-} from '../app/utils/animcjk.ts'
+import { unpackAnimCJK } from '../app/utils/animcjk.ts'
 import { parseAnimCJKGraphics } from '../scripts/build-strokes.ts'
 import { DATA_DIR, NOTICES_DIR, STROKE_DIR } from '../scripts/sources.ts'
 import {
   setStrokeVariant,
   STROKE_SHARD_COUNT,
   strokeDataRef,
-  strokeShardId,
+  strokeShardFile,
+  strokeShardIndex,
   type AnimCJKRegion,
   type PackedStrokeShard,
 } from '#shared/strokes.ts'
@@ -66,27 +60,20 @@ describe('stroke source parsing', () => {
     )
   })
 
-  it('restores source medians and official clipped-animation geometry', () => {
-    expect(animCJKMedianPath([0, 900, 1024, 0])).toBe('M0 900L1024 0')
-    expect(() => animCJKMedianPath([0, 1, 2])).toThrow('invalid')
+  it('restores source medians as SVG paths beside their outlines', () => {
     expect(
       unpackAnimCJK({
-        medians: [[0, 512, 1024, 512]],
+        medians: [[0, 512, 512, 600, 1024, 512]],
         outlines: ['M0 500L1024 500'],
       }),
-    ).toEqual({
-      revealWidth: 128,
-      transform: ANIMCJK_TRANSFORM,
-      viewBox: ANIMCJK_VIEW_BOX,
-      strokes: [
-        {
-          d: 'M0 512L1024 512',
-          order: 1,
-          outline: 'M0 500L1024 500',
-          start: [0, 512],
-        },
-      ],
-    })
+    ).toEqual([
+      {
+        d: 'M0 512 512 600 1024 512',
+        order: 1,
+        outline: 'M0 500L1024 500',
+        start: [0, 512],
+      },
+    ])
   })
 
   it('resolves HK stroke sources in TW, CN, JP, KR priority order', () => {
@@ -151,11 +138,9 @@ describe('generated stroke shards', () => {
   const rows = new Map(charsData.rows.map((row) => [row.key, row]))
 
   it('uses a fixed small number of files', () => {
-    expect(files).toHaveLength(STROKE_SHARD_COUNT)
-    expect(files.toSorted()).toEqual(
-      Array.from(
-        { length: STROKE_SHARD_COUNT },
-        (_, index) => `${index.toString(16).padStart(2, '0')}.json`,
+    expect(files).toEqual(
+      Array.from({ length: STROKE_SHARD_COUNT }, (_, index) =>
+        strokeShardFile(index),
       ),
     )
   })
@@ -163,13 +148,13 @@ describe('generated stroke shards', () => {
   it('puts every group in its deterministic shard with the AnimCJK notice', () => {
     for (const [index, shard] of shards.entries()) {
       for (const groupKey of Object.keys(shard.groups))
-        expect(Number.parseInt(strokeShardId(groupKey), 16)).toBe(index)
+        expect(strokeShardIndex(groupKey)).toBe(index)
     }
     expect(existsSync(join(NOTICES_DIR, 'animcjk-APL.txt'))).toBe(true)
     expect(existsSync(join(NOTICES_DIR, 'animcjk-COPYING.txt'))).toBe(true)
   })
 
-  it('keeps every transformed AnimCJK median inside its source viewBox', () => {
+  it('keeps every flipped AnimCJK median inside its 1024-unit viewBox', () => {
     const outside: { character: string; x: number; y: number }[] = []
     for (const shard of shards)
       for (const [character, group] of Object.entries(shard.groups))
@@ -177,13 +162,8 @@ describe('generated stroke shards', () => {
           for (const points of packed.medians)
             for (let index = 0; index < points.length; index += 2) {
               const x = points[index]!
-              const y = ANIMCJK_SOURCE_BASELINE - points[index + 1]!
-              if (
-                x < 0 ||
-                x > ANIMCJK_SOURCE_SIZE ||
-                y < 0 ||
-                y > ANIMCJK_SOURCE_SIZE
-              )
+              const y = 900 - points[index + 1]!
+              if (x < 0 || x > 1024 || y < 0 || y > 1024)
                 outside.push({ character, x, y })
             }
     expect(outside).toEqual([])
@@ -235,7 +215,7 @@ describe('generated stroke shards', () => {
     expect(packedGroups).toBeGreaterThan(0)
     expect(packedGroups).toBeLessThanOrEqual(charsData.rows.length)
 
-    const intervalShard = shards[Number.parseInt(strokeShardId('間'), 16)]!
+    const intervalShard = shards[strokeShardIndex('間')]!
     const interval = intervalShard.groups['間']!
     const intervalRow = rows.get('間')!
     const cn = strokeDataRef(intervalRow, 'cn')!
@@ -253,8 +233,7 @@ describe('generated stroke shards', () => {
     let fallbackValues = 0
 
     for (const row of charsData.rows) {
-      const group =
-        shards[Number.parseInt(strokeShardId(row.key), 16)]!.groups[row.key]
+      const group = shards[strokeShardIndex(row.key)]!.groups[row.key]
 
       for (const [index, region] of REGIONS.entries()) {
         const ref = strokeDataRef(row, region)
@@ -285,12 +264,10 @@ describe('generated stroke shards', () => {
 
     expect(strokeOrderValues).toBeGreaterThan(0)
     expect(fallbackValues).toBeGreaterThan(0)
-    expect(charsData.rows.some((row) => 'comparisonStrokes' in row)).toBe(false)
   })
 
   it('merges median differences but preserves differences in stroke order', () => {
-    const group = (key: string) =>
-      shards[Number.parseInt(strokeShardId(key), 16)]!.groups[key]!
+    const group = (key: string) => shards[strokeShardIndex(key)]!.groups[key]!
 
     const wantRow = rows.get('要')!
     const wantVariants = COLUMNS.flatMap((column) => {

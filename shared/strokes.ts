@@ -15,21 +15,16 @@ export const ANIMCJK_REGIONS = [
 ] as const satisfies readonly Region[]
 export type AnimCJKRegion = (typeof ANIMCJK_REGIONS)[number]
 
-/**
- * A fixed, deliberately small number of hash shards keeps a character lookup
- * light without spending one Cloudflare Pages file per character.
- */
+// A few hash shards keep lookups light without one Cloudflare Pages file per
+// character. All regional forms in a row share the row key, hence one shard.
 export const STROKE_SHARD_COUNT = 32
-export const STROKE_DATA_VERSION = 6
 
-/** All regional forms in a row use the row key, and therefore one shard. */
-export function strokeShardId(groupKey: string): string {
-  const codePoint = Array.from(groupKey)[0]?.codePointAt(0)
-  if (codePoint === undefined) throw new Error('stroke group key is empty')
-  return (codePoint % STROKE_SHARD_COUNT).toString(16).padStart(2, '0')
-}
+export const strokeShardIndex = (groupKey: string): number =>
+  groupKey.codePointAt(0)! % STROKE_SHARD_COUNT
 
-/** Hong Kong borrows the first available source with the same regional glyph. */
+export const strokeShardFile = (index: number): string =>
+  `${index.toString(16).padStart(2, '0')}.json`
+
 export const HK_STROKE_FALLBACK = [
   'tw',
   'cn',
@@ -40,7 +35,6 @@ export const HK_STROKE_FALLBACK = [
 const STROKE_VARIANT_BITS = 3
 const STROKE_VARIANT_MASK = (1 << STROKE_VARIANT_BITS) - 1
 
-/** Read a column's row-local geometry index from its compact bit field. */
 export function strokeVariantIndex(
   strokeMap: number | undefined,
   column: Column,
@@ -50,7 +44,6 @@ export function strokeVariantIndex(
   return encoded === 0 ? undefined : encoded - 1
 }
 
-/** Assign a row-local geometry index without disturbing the other columns. */
 export function setStrokeVariant(
   strokeMap: number,
   column: Column,
@@ -67,7 +60,6 @@ export function setStrokeVariant(
 export interface StrokeDataRef {
   char: string
   region: AnimCJKRegion
-  /** Index into the row group's deduplicated variants array. */
   variant: number
 }
 
@@ -100,54 +92,29 @@ export function strokeDataRef(
   return undefined
 }
 
-/** One stroke is stored as x, y, x, y... to keep the public shards compact. */
-export type PackedMedian = number[]
-export type PackedMedians = PackedMedian[]
-
-export interface StrokeAnimationPath {
-  d: string
-  /** AnimCJK reveals this filled brush outline with the median path above. */
-  outline: string
-  order: number
-  /** Start of the median path, used to mark the brush's first contact. */
-  start: readonly [number, number]
-}
-
-export interface StrokeAnimationData {
-  /** Applied to both outlines and medians in the source coordinate system. */
-  transform?: string
-  /** Width used to reveal an outline; centerline-only sources omit it. */
-  revealWidth?: number
-  strokes: StrokeAnimationPath[]
-  viewBox: string
-}
-
-/** AnimCJK keeps the source outline and median for faithful clipped drawing. */
 export interface PackedAnimCJK {
-  medians: PackedMedians
+  /** One x, y, x, y… sequence per stroke. */
+  medians: number[][]
   outlines: string[]
-}
-
-export interface PackedStrokeSourceMeta {
-  license: string
-  licenseUrl: string
-  modification: string
-  source: string
 }
 
 export interface PackedStrokeShard {
   _meta: {
     modifiedAt: string
-    version: typeof STROKE_DATA_VERSION
+    version: number
     sources: {
-      animcjk: PackedStrokeSourceMeta
+      animcjk: {
+        license: string
+        licenseUrl: string
+        modification: string
+        source: string
+      }
     }
   }
-  /** Entries are grouped by Hanji row so every regional switch reuses a file. */
   groups: Record<string, PackedStrokeGroup>
 }
 
 export interface PackedStrokeGroup {
-  /** Each distinct ordered outline sequence is stored once per Hanji row. */
+  /** Each distinct ordered outline sequence is stored once per row. */
   variants: PackedAnimCJK[]
 }

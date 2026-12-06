@@ -1,19 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadAnimCJK, mergeStrokeOrderChoices } from '../app/utils/animcjk.ts'
-import { strokeDataUrl, strokeDuration } from '../app/utils/stroke-data.ts'
+import { mergeStrokeOrderChoices } from '../app/utils/animcjk.ts'
+import { loadStrokeGroup, strokeDuration } from '../app/utils/stroke-data.ts'
 
 describe('stroke data', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('uses Vite-built row-group shards', async () => {
-    const url = await strokeDataUrl('説')
-    expect(url).toContain('0c')
-    expect(url).not.toBe('/strokes/0c.json')
-  })
-
-  it('fetches a shard once when loading multiple forms from one group', async () => {
+  it('fetches a Vite-built shard once for every form in a group', async () => {
     const body = {
-      _meta: { version: 6 },
       groups: {
         時: {
           variants: [
@@ -32,15 +25,32 @@ describe('stroke data', () => {
     const fetcher = vi.fn(() => Promise.resolve(Response.json(body)))
     vi.stubGlobal('fetch', fetcher)
 
-    const [chinese, japanese] = await Promise.all([
-      loadAnimCJK(0, '時'),
-      loadAnimCJK(1, '時'),
+    const [first, second] = await Promise.all([
+      loadStrokeGroup('時'),
+      loadStrokeGroup('時'),
     ])
 
-    expect(chinese?.strokes).toHaveLength(1)
-    expect(japanese?.strokes).toHaveLength(1)
+    expect(first).toEqual(body.groups.時)
+    expect(second).toBe(first)
     expect(fetcher).toHaveBeenCalledOnce()
-    expect(fetcher).toHaveBeenCalledWith(await strokeDataUrl('時'))
+    // 時 is U+6642, in shard 0x02; Vite fingerprints the asset URL.
+    const [url] = fetcher.mock.calls[0] as unknown as [string]
+    expect(url).toContain('02')
+    expect(url).not.toBe('/strokes/02.json')
+  })
+
+  it('refetches a shard after a failed request', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        Response.json({ groups: { 説: { variants: [] } } }),
+      )
+    vi.stubGlobal('fetch', fetcher)
+
+    await expect(loadStrokeGroup('説')).rejects.toThrow('503')
+    await expect(loadStrokeGroup('説')).resolves.toEqual({ variants: [] })
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 
   it('merges visible regions that share one geometry variant', () => {
@@ -85,19 +95,11 @@ describe('stroke data', () => {
     ])
   })
 
-  it('keeps animation timing within its readable range', () => {
-    expect(strokeDuration(1)).toBe(360)
-    expect(strokeDuration(60)).toBe(540)
-    expect(strokeDuration(1_000)).toBe(780)
-  })
-
-  it('normalizes animation timing across coordinate systems', () => {
-    const smallCanvasLength = 60
-    const largeCanvasLength = smallCanvasLength * (1024 / 109)
-
-    expect(strokeDuration(largeCanvasLength, 1024)).toBe(
-      strokeDuration(smallCanvasLength, 109),
-    )
-    expect(strokeDuration(largeCanvasLength, 1024)).toBe(540)
+  it.each([
+    [1, 360],
+    [60 * (1024 / 109), 540],
+    [10_000, 780],
+  ])('times a %d-unit stroke at %d ms', (length, duration) => {
+    expect(strokeDuration(length)).toBe(duration)
   })
 })
