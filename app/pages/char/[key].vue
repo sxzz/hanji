@@ -225,6 +225,11 @@ const splitsGroup = (run: Run) =>
 
 const headerControlPrefix = useId().replaceAll(':', '')
 const headerControlId = (from: number) => `${headerControlPrefix}-${from}`
+// Cells take their column header from this, not the checkbox sentence
+const headerAbbr = (run: Run) =>
+  columnsOf(run)
+    .map((column) => t(`region.${column}.short`))
+    .join(' ')
 const headerLabel = (run: Run) =>
   t('char.overprintInclude', {
     regions: list(columnsOf(run).map((column) => t(`region.${column}.full`))),
@@ -431,6 +436,7 @@ usePageSeo({
                     v-for="run in headerRuns"
                     :key="run.from"
                     scope="col"
+                    :abbr="headerAbbr(run)"
                     :colspan="run.span"
                     class="border-l border-rule/40 py-2 text-center font-normal first:border-l-0"
                   >
