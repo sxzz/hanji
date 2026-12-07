@@ -1,4 +1,5 @@
 import { listPlace } from './utils/list-place.ts'
+import { takeRestoredPosition } from './utils/scroll-restoration.ts'
 import type { RouterConfig } from '@nuxt/schema'
 
 const config: RouterConfig = {
@@ -10,7 +11,8 @@ const config: RouterConfig = {
     // later trip from the hero cannot return to a stale row
     if (!to.path.startsWith('/char/')) listPlace.value = null
 
-    if (savedPosition) return savedPosition
+    const saved = takeRestoredPosition() ?? savedPosition
+    if (saved) return saved
 
     // Measured because --nav-h changes at the md breakpoint
     if (to.hash) {
