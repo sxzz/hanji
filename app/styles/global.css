@@ -9,6 +9,22 @@ html.dark {
   color-scheme: dark;
 }
 
+/* A double tap is a tap, not a zoom; pinching still zooms the page */
+html {
+  touch-action: manipulation;
+}
+
+/* iOS zooms the page when a field under 16px takes focus. Components size
+   their fields freely, but none may go below it on touch screens. The
+   fields sit in fixed-height boxes, so only their text grows. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
 /* Set by the head script when stored preferences differ from the prerendered
    defaults; hides one wrong frame until hydration */
 html[data-restoring-preferences] body {
