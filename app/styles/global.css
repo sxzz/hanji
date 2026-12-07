@@ -23,6 +23,12 @@ html {
   textarea {
     font-size: max(16px, 1em) !important;
   }
+
+  /* The placeholder doesn't zoom the page, so it keeps the 14px (text-sm) the
+     field was designed with instead of growing with the 16px input */
+  .filter-control::placeholder {
+    font-size: 0.875rem;
+  }
 }
 
 /* Set by the head script when stored preferences differ from the prerendered
