@@ -3,6 +3,7 @@ import {
   assertGeneratedAssets,
   DATA_DIR,
   DATASET_STATS,
+  FONT_URLS,
   ROUTES,
 } from './config/dataset.ts'
 import { head } from './config/head.ts'
@@ -57,6 +58,7 @@ export default {
   appConfig: {
     buildInfo: BUILD_INFO,
     datasetStats: DATASET_STATS,
+    fontUrls: FONT_URLS,
   },
 
   pwa,

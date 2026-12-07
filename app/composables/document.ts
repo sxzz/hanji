@@ -3,16 +3,20 @@ import { nextTick, ref, watch, watchEffect } from 'vue'
 import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { useStyle } from '~/composables/style.ts'
 import {
-  FONT_NOSCRIPT,
   fontHeadLinks,
+  fontNoscript,
+  fontUrl,
   settleFontPreloads,
 } from '~/utils/font-stylesheets.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
 import { COLOR_KEY, themeColorMeta, type ColorMode } from '~/utils/theme.ts'
-import { useHead } from '#app'
+import { useAppConfig, useHead } from '#app'
 
 export interface DocumentHeadOptions {
-  /** Font files the current page should fetch before its CSS asks for them. */
+  /**
+   * Unhashed font files the current page should fetch before its CSS asks
+   * for them.
+   */
   fontPreloads?: () => readonly string[]
 }
 
@@ -49,19 +53,25 @@ export function useDocumentHead({
     if (style.value === 'serif') serifWanted.value = true
   })
 
-  if (import.meta.client) settleFontPreloads(document)
+  const { fontUrls } = useAppConfig()
+  if (import.meta.client) settleFontPreloads(document, fontUrls)
   useHead({
     htmlAttrs: {
       lang: () => locale.value,
       'data-style': () => style.value,
     },
     link: () => [
-      ...fontHeadLinks(import.meta.server, fontPreloads()),
+      ...fontHeadLinks(fontUrls, import.meta.server, fontPreloads()),
       ...(serifWanted.value
-        ? [{ rel: 'stylesheet' as const, href: '/fonts/fonts-serif.css' }]
+        ? [
+            {
+              rel: 'stylesheet' as const,
+              href: fontUrl(fontUrls, 'fonts-serif.css'),
+            },
+          ]
         : []),
     ],
-    noscript: [{ innerHTML: FONT_NOSCRIPT }],
+    noscript: [{ innerHTML: fontNoscript(fontUrls) }],
     meta: () => [
       // Unhead owns these tags and would revert direct DOM edits.
       themeColorMeta('light', colorMode.value),

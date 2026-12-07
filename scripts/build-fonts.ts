@@ -1,7 +1,7 @@
 // Self-hosted subsets of the same Noto CJK faces whose CMaps judge the
 // differences, so what the table claims and what the screen draws match.
 // Chunks follow display priority, so the browser fetches only what is shown.
-import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import { messages } from '../app/locales/all.ts'
@@ -25,10 +25,15 @@ import {
   type Region,
   type Style,
 } from '#shared/types.ts'
-import { UI_FONT_LOCALES, uiFontLocale, unicodeRange } from './font-utils.ts'
+import {
+  hashedName,
+  UI_FONT_LOCALES,
+  uiFontLocale,
+  unicodeRange,
+} from './font-utils.ts'
 import { DATA_DIR, FONT_DIR, NOTICES_DIR, raw, ROOT } from './sources.ts'
 import { runPool } from './worker-pool.ts'
-import type { SubsetJob } from './subset-worker.ts'
+import type { SubsetJob, SubsetResult } from './subset-worker.ts'
 
 const NOTO: Record<string, string> = {
   cn: 'sc',
@@ -61,10 +66,9 @@ const data: CharsData = JSON.parse(
   await readFile(join(DATA_DIR, 'chars.json'), 'utf8'),
 )
 
-// Chunk file names shift with the data, so clear stale ones first
+// Every name carries a content hash, so clear the previous build's files
+await rm(FONT_DIR, { recursive: true, force: true })
 await mkdir(FONT_DIR, { recursive: true })
-for (const name of await readdir(FONT_DIR))
-  if (name.endsWith('.woff2')) await unlink(join(FONT_DIR, name))
 
 await mkdir(NOTICES_DIR, { recursive: true })
 await Promise.all([
@@ -352,9 +356,13 @@ for (const style of STYLES) {
 // Workers read the cache directly, so verify and fetch each source here first
 for (const font of new Set(jobs.map((job) => job.font))) await raw(font)
 console.error(`${jobs.length} subsets`)
-const sizes = await runPool<SubsetJob, number>(
+const results = await runPool<SubsetJob, SubsetResult>(
   new URL('subset-worker.ts', import.meta.url),
   jobs,
+)
+const sizes = results.map((result) => result.bytes)
+const hashed = new Map(
+  results.map((result, index) => [jobs[index]!.file, result.file]),
 )
 
 let totalBytes = 0
@@ -425,19 +433,39 @@ const banners: Record<string, string> = {
  */`,
 }
 
+// Pages link the sheets and preload critical faces directly, so the app
+// needs their hashed names; everything else is reached through the sheets.
+const manifest: Record<string, string> = {}
+const linkFaces = (css: string, critical: boolean): string =>
+  css.replaceAll(/url\('\.\/([^']+)'\)/g, (_, file: string) => {
+    const name = hashed.get(file)
+    if (!name) throw new Error(`no subset was written for ${file}`)
+    if (critical) manifest[file] = `/fonts/${name}`
+    return `url('./${name}')`
+  })
+
 let cssBytes = 0
-const criticalCss = `${banners.critical}\n\n${criticalFaces.join('\n\n')}\n`
-await writeFile(join(FONT_DIR, 'fonts-critical.css'), criticalCss)
-cssBytes += criticalCss.length
-console.error(
-  `fonts-critical.css  ${(criticalCss.length / 1024).toFixed(0)} KB`,
-)
-for (const [name, rules] of Object.entries(faces)) {
-  const css = `${banners[name]}\n\n${rules.join('\n\n')}\n`
-  await writeFile(join(FONT_DIR, `fonts-${name}.css`), css)
+const sheets: [string, string[]][] = [
+  ['critical', criticalFaces],
+  ...Object.entries(faces),
+]
+for (const [name, rules] of sheets) {
+  const file = `fonts-${name}.css`
+  const css = linkFaces(
+    `${banners[name]}\n\n${rules.join('\n\n')}\n`,
+    name === 'critical',
+  )
+  const output = hashedName(file, css)
+  await writeFile(join(FONT_DIR, output), css)
+  manifest[file] = `/fonts/${output}`
   cssBytes += css.length
-  console.error(`fonts-${name}.css  ${(css.length / 1024).toFixed(0)} KB`)
+  console.error(`${output}  ${(css.length / 1024).toFixed(0)} KB`)
 }
+
+await writeFile(
+  join(DATA_DIR, 'fonts.json'),
+  `${JSON.stringify(manifest, undefined, 2)}\n`,
+)
 
 console.error(
   `\ntotal ${(totalBytes / 1024 / 1024).toFixed(2)} MB of fonts, ${(cssBytes / 1024).toFixed(0)} KB of CSS`,

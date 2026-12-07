@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { LOCALES, type Locale } from '#shared/locales.ts'
 
 /** Sorted codepoints with consecutive runs merged, e.g. `U+4E00-4E02,U+4E09`. */
@@ -28,3 +29,9 @@ export const uiFontLocale = (locale: Locale): Locale =>
 export const UI_FONT_LOCALES = LOCALES.filter(
   (locale) => uiFontLocale(locale) === locale,
 )
+
+/** `name.ext` -> `name.<hash>.ext`, so the host can cache it immutably. */
+export function hashedName(file: string, content: string | Uint8Array): string {
+  const hash = createHash('sha256').update(content).digest('hex').slice(0, 8)
+  return file.replace(/(\.\w+)$/, `.${hash}$1`)
+}

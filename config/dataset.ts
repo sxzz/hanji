@@ -5,12 +5,10 @@ import type { CharsData } from '#shared/types.ts'
 
 export const DATA_DIR = path.resolve(import.meta.dirname, '../app/assets/data')
 const CHARS_PATH = path.join(DATA_DIR, 'chars.json')
-const FONT_STYLESHEETS = ['critical', 'ui', 'sans', 'serif'].map((name) =>
-  path.resolve(import.meta.dirname, `../public/fonts/fonts-${name}.css`),
-)
+const FONTS_PATH = path.join(DATA_DIR, 'fonts.json')
 
 export function assertGeneratedAssets(): void {
-  if ([CHARS_PATH, ...FONT_STYLESHEETS].some((file) => !existsSync(file)))
+  if ([CHARS_PATH, FONTS_PATH].some((file) => !existsSync(file)))
     throw new Error(
       'Missing generated character data or fonts; run pnpm build:data first.',
     )
@@ -31,6 +29,11 @@ export const ROUTES = [
   '/about',
   ...(data?.rows.map((row) => `/char/${row.key}`) ?? []),
 ]
+
+/** Hashed URLs of the font files pages link directly, by unhashed name. */
+export const FONT_URLS: Record<string, string> = existsSync(FONTS_PATH)
+  ? JSON.parse(readFileSync(FONTS_PATH, 'utf8'))
+  : {}
 
 export const DATASET_STATS = {
   rows: data?.stats.rows,

@@ -7,6 +7,7 @@
  * they ever disagree, the table would be labelling differences the reader
  * cannot see.
  */
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
@@ -45,6 +46,23 @@ const data: CharsData = JSON.parse(
   readFileSync(join(DATA_DIR, 'chars.json'), 'utf8'),
 )
 const rows = new Map(data.rows.map((row) => [row.key, row]))
+
+// build-fonts names every file `name.<hash>.ext`; tests address them unhashed
+const HASH_RE = /\.([0-9a-f]{8})(\.\w+)$/
+const unhashed = (name: string) => name.replace(HASH_RE, '$2')
+const fontFiles = new Map(
+  readdirSync(FONT_DIR).map((name) => [unhashed(name), name]),
+)
+function fontPath(file: string): string {
+  const name = fontFiles.get(file)
+  if (!name) throw new Error(`no generated ${file}`)
+  return join(FONT_DIR, name)
+}
+const readCss = (file: string) =>
+  readFileSync(fontPath(file), 'utf8').replaceAll(
+    /url\('\.\/([^']+)'\)/g,
+    (_, name: string) => `url('./${unhashed(name)}')`,
+  )
 const locales = Object.keys(messages) as Locale[]
 
 /** The data, rather than this test, decides which codepoints Noto cannot draw. */
@@ -67,21 +85,21 @@ for (const row of data.rows) {
 
 /** Which chunk holds a character is not known up front, so open them all. */
 const fontsOf = (region: string) =>
-  readdirSync(FONT_DIR)
+  [...fontFiles.keys()]
     .filter(
       (f) => f.startsWith(`hanji-sans-${region}-`) && f.endsWith('.woff2'),
     )
     .toSorted()
     .map((name) => ({
       name,
-      font: create(readFileSync(join(FONT_DIR, name))) as Font,
+      font: create(readFileSync(fontPath(name))) as Font,
     }))
 
 const fonts = Object.fromEntries(REGIONS.map((r) => [r, fontsOf(r)]))
 const supplementalFonts = Object.fromEntries(
   STYLES.map((style) => [
     style,
-    create(readFileSync(join(FONT_DIR, `hanji-rare-${style}.woff2`))) as Font,
+    create(readFileSync(fontPath(`hanji-rare-${style}.woff2`))) as Font,
   ]),
 ) as Record<Style, Font>
 
@@ -174,7 +192,7 @@ describe('subset coverage', () => {
 
   it('publishes data-driven supplemental webfonts', () => {
     for (const style of STYLES) {
-      const file = join(FONT_DIR, `hanji-rare-${style}.woff2`)
+      const file = fontPath(`hanji-rare-${style}.woff2`)
       const font = supplementalFonts[style]
       const chars = supplementalChars[style]
       expect(statSync(file).size).toBeGreaterThan(0)
@@ -186,7 +204,7 @@ describe('subset coverage', () => {
           .toSorted((left, right) => left - right),
       )
 
-      const css = readFileSync(join(FONT_DIR, 'fonts-critical.css'), 'utf8')
+      const css = readCss('fonts-critical.css')
       expect(css).toContain(`unicode-range: ${unicodeRange(chars)};`)
     }
   })
@@ -210,6 +228,43 @@ describe('subset coverage', () => {
     const row = rows.get(key)!
     expect(oldFontRegionOf(row)).toBe(region)
     outline(region, row.old!.char)
+  })
+})
+
+describe('cacheable font files', () => {
+  it('names every file by its content, one build at a time', () => {
+    const names = readdirSync(FONT_DIR)
+    expect(fontFiles.size).toBe(names.length)
+    for (const name of names) {
+      const hash = createHash('sha256')
+        .update(readFileSync(join(FONT_DIR, name)))
+        .digest('hex')
+      expect(HASH_RE.exec(name)?.[1], name).toBe(hash.slice(0, 8))
+    }
+  })
+
+  it('points every sheet and the app manifest at files that exist', () => {
+    const linked = (file: string) =>
+      [
+        ...readFileSync(fontPath(file), 'utf8').matchAll(
+          /url\('\.\/([^']+)'\)/g,
+        ),
+      ].map(([, name]) => name!)
+    for (const sheet of ['critical', 'ui', 'sans', 'serif'])
+      for (const name of linked(`fonts-${sheet}.css`))
+        expect(readdirSync(FONT_DIR)).toContain(name)
+
+    const manifest: Record<string, string> = JSON.parse(
+      readFileSync(join(DATA_DIR, 'fonts.json'), 'utf8'),
+    )
+    expect(Object.keys(manifest).toSorted()).toEqual(
+      [
+        ...['critical', 'ui', 'sans', 'serif'].map((s) => `fonts-${s}.css`),
+        ...linked('fonts-critical.css').map(unhashed),
+      ].toSorted(),
+    )
+    for (const [file, url] of Object.entries(manifest))
+      expect(url).toBe(`/fonts/${fontFiles.get(file)}`)
   })
 })
 
@@ -254,8 +309,8 @@ describe('subset loading', () => {
   )
 
   it('publishes only initial display ranges as critical CSS', () => {
-    const css = readFileSync(join(FONT_DIR, 'fonts-critical.css'), 'utf8')
-    const uiCss = readFileSync(join(FONT_DIR, 'fonts-ui.css'), 'utf8')
+    const css = readCss('fonts-critical.css')
+    const uiCss = readCss('fonts-ui.css')
     for (const style of STYLES) {
       for (const region of REGIONS)
         expect(css).toContain(`hanji-${style}-${region}-0.woff2`)
@@ -277,13 +332,13 @@ describe('subset loading', () => {
 
 describe('interface subset coverage', () => {
   const uiFontsFor = (style: Style, locale: Locale) =>
-    readdirSync(FONT_DIR)
+    [...fontFiles.keys()]
       .filter((name) =>
         new RegExp(String.raw`^ui-${style}-${locale}-\d+\.woff2$`).test(name),
       )
       .map((name) => ({
         name,
-        font: create(readFileSync(join(FONT_DIR, name))) as Font,
+        font: create(readFileSync(fontPath(name))) as Font,
       }))
 
   it('carries every Korean reading in every distinct UI font family', () => {

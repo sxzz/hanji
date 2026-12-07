@@ -43,6 +43,7 @@ jobs:
           path: |
             public/fonts/*.woff2
             public/fonts/fonts-*.css
+            app/assets/data/fonts.json
           # chars.json exists here because Build dataset runs first, even
           # though the generated file is ignored by Git.
           key: fonts-${{ runner.os }}-${{ hashFiles('data/sources.lock.json', 'package.json', 'pnpm-lock.yaml', 'scripts/**', 'shared/**', 'app/locales/**', 'app/assets/data/chars.json') }}

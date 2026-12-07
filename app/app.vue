@@ -14,13 +14,13 @@ const route = useRoute()
 const isHome = computed(() => route.name === 'index')
 const showFooter = computed(() => route.name !== 'about')
 const homeFontPreloads = [
-  '/fonts/ui-latin-sans.woff2',
-  '/fonts/ui-sans-zh-CN-0.woff2',
-  '/fonts/ui-sans-zh-CN-1.woff2',
-  '/fonts/hanji-sans-cn-0.woff2',
-  '/fonts/hanji-sans-hk-0.woff2',
-  '/fonts/hanji-sans-tw-0.woff2',
-  '/fonts/hanji-sans-jp-0.woff2',
+  'ui-latin-sans.woff2',
+  'ui-sans-zh-CN-0.woff2',
+  'ui-sans-zh-CN-1.woff2',
+  'hanji-sans-cn-0.woff2',
+  'hanji-sans-hk-0.woff2',
+  'hanji-sans-tw-0.woff2',
+  'hanji-sans-jp-0.woff2',
 ] as const
 
 useDocumentHead({ fontPreloads: () => (isHome.value ? homeFontPreloads : []) })
