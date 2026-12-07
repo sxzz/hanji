@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import OldFormHelp from '~/components/OldFormHelp.vue'
 import OverprintChar from '~/components/OverprintChar.vue'
