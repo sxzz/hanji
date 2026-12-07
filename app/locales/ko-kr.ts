@@ -137,6 +137,8 @@ export const koKR: typeof zhCN = {
   },
   char: {
     compare: '자형 비교',
+    overprint: '겹쳐 보기',
+    overprintInclude: '겹쳐 보기에 {regions} 포함',
     codePoint: 'Unicode 코드 포인트',
     strokes: '획수',
     freq: '글자 빈도',

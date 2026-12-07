@@ -216,9 +216,9 @@ const columnsOf = (run: Run) =>
 const headerControlPrefix = useId().replaceAll(':', '')
 const headerControlId = (from: number) => `${headerControlPrefix}-${from}`
 const headerLabel = (run: Run) =>
-  columnsOf(run)
-    .map((column) => t(`region.${column}.full`))
-    .join(' + ')
+  t('char.overprintInclude', {
+    regions: list(columnsOf(run).map((column) => t(`region.${column}.full`))),
+  })
 
 const strokeChoices = computed<StrokeOrderChoice[]>(() => {
   const here = row.value!
@@ -400,10 +400,17 @@ usePageSeo({
               </colgroup>
               <thead>
                 <tr class="border-b border-rule">
-                  <th class="py-2" />
+                  <!-- Names the boxes, which feed the overprint rather than hide columns -->
+                  <th
+                    scope="row"
+                    class="py-2 pr-2 text-left eyebrow font-normal sm:pr-4"
+                  >
+                    {{ singleForm ? '' : t('char.overprint') }}
+                  </th>
                   <th
                     v-for="run in headerRuns"
                     :key="run.from"
+                    scope="col"
                     :colspan="run.span"
                     class="border-l border-rule/40 py-2 text-center font-normal first:border-l-0"
                   >

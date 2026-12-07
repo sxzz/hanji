@@ -137,6 +137,8 @@ export const jaJP: typeof zhCN = {
   },
   char: {
     compare: '字形の比較',
+    overprint: '重ね表示',
+    overprintInclude: '{regions}を重ね表示に含める',
     codePoint: 'Unicodeコードポイント',
     strokes: '画数',
     freq: '文字頻度',

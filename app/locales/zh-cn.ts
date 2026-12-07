@@ -133,6 +133,8 @@ export const zhCN = {
   },
   char: {
     compare: '字形对照',
+    overprint: '叠印',
+    overprintInclude: '在叠印中显示{regions}',
     codePoint: 'Unicode码点',
     strokes: '笔画',
     freq: '字频',

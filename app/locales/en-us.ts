@@ -140,6 +140,8 @@ export const enUS: typeof zhCN = {
   },
   char: {
     compare: 'Glyph comparison',
+    overprint: 'Overprint',
+    overprintInclude: 'Include {regions} in the overprint',
     codePoint: 'Unicode code point',
     strokes: 'Stroke count',
     freq: 'Frequency rank',
