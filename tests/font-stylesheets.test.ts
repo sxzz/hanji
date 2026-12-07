@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import {
-  fontStylesheetLinks,
+  fontHeadLinks,
   settleFontPreloads,
 } from '../app/utils/font-stylesheets.ts'
 
@@ -29,20 +29,27 @@ function fakeLink(rel: string, as: string, href: string): FakeLink {
 const identity = (link: { rel: string; href: string }) =>
   `${link.rel} ${link.href}`
 
-describe('font stylesheet links', () => {
-  it('declares on the client what the prerendered preload turns into', () => {
-    const prerendered = fontStylesheetLinks(true).map((props) => {
-      const link = fakeLink(props.rel, 'style', props.href)
+describe('fontHeadLinks', () => {
+  it('declares on the client what the prerendered links turn into', () => {
+    const preloads = ['/fonts/ui-latin-sans.woff2']
+    const prerendered = fontHeadLinks(true, preloads).map((props) => {
+      const link = fakeLink(
+        props.rel,
+        'as' in props ? props.as : '',
+        props.href,
+      )
       if ('onload' in props)
         runInNewContext(`(function(){${props.onload}}).call(link)`, { link })
       return link
     })
 
     expect(prerendered.map(identity)).toEqual([
+      'stylesheet /fonts/fonts-critical.css',
+      'preload /fonts/ui-latin-sans.woff2',
       'stylesheet /fonts/fonts-ui.css',
       'stylesheet /fonts/fonts-sans.css',
     ])
-    expect(fontStylesheetLinks(false).map(identity)).toEqual(
+    expect(fontHeadLinks(false, preloads).map(identity)).toEqual(
       prerendered.map(identity),
     )
   })

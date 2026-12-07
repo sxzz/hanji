@@ -1,38 +1,62 @@
-// The full @font-face sheets load without blocking first paint: prerendered
-// pages link them as style preloads whose onload handler turns them into
-// stylesheets. Unhead adopts server-rendered links by rel and href, so the
-// client must declare the state that handler leaves behind. Declaring the
-// preload again misses the swapped link and appends a second copy.
-export const FONT_STYLESHEETS = [
+// Unhead adopts prerendered links by rel and href, so the client declares the
+// stylesheets that the preloads' onload swap leaves behind; redeclaring the
+// preloads would append a second copy of each.
+const FONT_STYLESHEETS: readonly string[] = [
   '/fonts/fonts-ui.css',
   '/fonts/fonts-sans.css',
-] as const
+]
 
-const PRELOAD_SWAP = "this.onload=null;this.rel='stylesheet'"
-
-export type FontStylesheetLink =
-  | { rel: 'preload'; as: 'style'; href: string; onload: string }
+type FontHeadLink =
   | { rel: 'stylesheet'; href: string }
+  | { rel: 'preload'; as: 'style'; href: string; onload: string }
+  | {
+      rel: 'preload'
+      as: 'font'
+      type: 'font/woff2'
+      crossorigin: 'anonymous'
+      fetchpriority: 'high'
+      href: string
+    }
 
-export function fontStylesheetLinks(server: boolean): FontStylesheetLink[] {
-  return FONT_STYLESHEETS.map((href) =>
-    server
-      ? { rel: 'preload', as: 'style', href, onload: PRELOAD_SWAP }
-      : { rel: 'stylesheet', href },
-  )
+export const FONT_NOSCRIPT = FONT_STYLESHEETS.map(
+  (href) => `<link rel="stylesheet" href="${href}">`,
+).join('')
+
+// Only the small critical sheet blocks first paint.
+export function fontHeadLinks(
+  server: boolean,
+  fontPreloads: readonly string[] = [],
+): FontHeadLink[] {
+  return [
+    { rel: 'stylesheet', href: '/fonts/fonts-critical.css' },
+    ...fontPreloads.map((href): FontHeadLink => ({
+      rel: 'preload',
+      as: 'font',
+      type: 'font/woff2',
+      crossorigin: 'anonymous',
+      fetchpriority: 'high',
+      href,
+    })),
+    ...FONT_STYLESHEETS.map((href): FontHeadLink =>
+      server
+        ? {
+            rel: 'preload',
+            as: 'style',
+            href,
+            onload: "this.onload=null;this.rel='stylesheet'",
+          }
+        : { rel: 'stylesheet', href },
+    ),
+  ]
 }
 
-/**
- * Finishes the swap for sheets still downloading when the app boots, so every
- * prerendered font link already matches the client declaration when unhead
- * adopts the head. The sheet reuses the in-flight preload request.
- */
+// Sheets still downloading when the app boots would not match the client
+// declaration yet; swapping them now reuses the in-flight request.
 export function settleFontPreloads(root: ParentNode): void {
-  const hrefs: readonly string[] = FONT_STYLESHEETS
   for (const link of root.querySelectorAll<HTMLLinkElement>(
     'link[rel="preload"][as="style"]',
   )) {
     const href = link.getAttribute('href')
-    if (href && hrefs.includes(href)) link.rel = 'stylesheet'
+    if (href && FONT_STYLESHEETS.includes(href)) link.rel = 'stylesheet'
   }
 }

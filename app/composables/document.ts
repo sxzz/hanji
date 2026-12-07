@@ -2,15 +2,28 @@ import { useLocalStorage } from '@vueuse/core'
 import { nextTick, ref, watch, watchEffect } from 'vue'
 import { useLocaleChoice, useT } from '~/composables/i18n.ts'
 import { useStyle } from '~/composables/style.ts'
+import {
+  FONT_NOSCRIPT,
+  fontHeadLinks,
+  settleFontPreloads,
+} from '~/utils/font-stylesheets.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
 import { COLOR_KEY, themeColorMeta, type ColorMode } from '~/utils/theme.ts'
 import { useHead } from '#app'
 
+export interface DocumentHeadOptions {
+  /** Font files the current page should fetch before its CSS asks for them. */
+  fontPreloads?: () => readonly string[]
+}
+
 /**
  * Root-document state shared by app.vue and error.vue; Nuxt renders error.vue
- * instead of app.vue, so both must finish what the head script started.
+ * instead of app.vue, so both must finish what the head script started and
+ * link the same fonts.
  */
-export function useDocumentHead(): void {
+export function useDocumentHead({
+  fontPreloads = () => [],
+}: DocumentHeadOptions = {}): void {
   const { t, locale } = useT()
   const style = useStyle()
   const colorMode = useLocalStorage<ColorMode>(COLOR_KEY, 'auto')
@@ -36,15 +49,19 @@ export function useDocumentHead(): void {
     if (style.value === 'serif') serifWanted.value = true
   })
 
+  if (import.meta.client) settleFontPreloads(document)
   useHead({
     htmlAttrs: {
       lang: () => locale.value,
       'data-style': () => style.value,
     },
-    link: () =>
-      serifWanted.value
-        ? [{ rel: 'stylesheet', href: '/fonts/fonts-serif.css' }]
-        : [],
+    link: () => [
+      ...fontHeadLinks(import.meta.server, fontPreloads()),
+      ...(serifWanted.value
+        ? [{ rel: 'stylesheet' as const, href: '/fonts/fonts-serif.css' }]
+        : []),
+    ],
+    noscript: [{ innerHTML: FONT_NOSCRIPT }],
     meta: () => [
       // Unhead owns these tags and would revert direct DOM edits.
       themeColorMeta('light', colorMode.value),
