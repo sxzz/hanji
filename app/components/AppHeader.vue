@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import BrandMenu from '~/components/BrandMenu.vue'
 import LocaleMenu from '~/components/LocaleMenu.vue'
 import OptionsMenu from '~/components/OptionsMenu.vue'

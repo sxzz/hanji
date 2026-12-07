@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
 import { useT } from '~/composables/i18n.ts'
@@ -20,12 +20,15 @@ useEventListener(window, 'appinstalled', () => {
 })
 </script>
 
+<!--
+  Styled like its neighbors rather than as an alert, and placed where it
+  appearing late moves nothing: the left end of the right-aligned nav, and
+  as an icon at the end of the hero's one row of buttons.
+
+  This note sits outside the template: a comment next to the v-if root makes
+  Vapor warn in development that the passed class cannot be inherited.
+-->
 <template>
-  <!--
-    Styled like its neighbors rather than as an alert, and placed where it
-    appearing late moves nothing: the left end of the right-aligned nav, and
-    as an icon at the end of the hero's one row of buttons.
-  -->
   <span v-if="$pwa?.showInstallPrompt" class="shrink-0 items-center">
     <button
       type="button"

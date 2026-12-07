@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { onClickOutside, useEventListener, useTimeoutFn } from '@vueuse/core'
 import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
 import {

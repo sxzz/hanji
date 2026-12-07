@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { onClickOutside, onKeyStroke } from '@vueuse/core'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import OldFormHelp from '~/components/OldFormHelp.vue'
