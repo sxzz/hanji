@@ -142,6 +142,7 @@ export const zhHK: typeof zhCN = {
     reading: '讀音',
     mandarin: '普通話',
     cantonese: '粵語',
+    playCantonese: '播放粵語讀音{reading}',
     on: '日語音讀',
     kun: '日語訓讀',
     korean: '韓語',

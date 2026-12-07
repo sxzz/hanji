@@ -146,6 +146,7 @@ export const jaJP: typeof zhCN = {
     reading: '読み方',
     mandarin: '中国語（普通話）',
     cantonese: '広東語',
+    playCantonese: '広東語の読み{reading}を再生',
     on: '音読み',
     kun: '訓読み',
     korean: '韓国語',

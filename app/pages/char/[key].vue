@@ -2,6 +2,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import OldFormHelp from '~/components/OldFormHelp.vue'
 import OverprintChar from '~/components/OverprintChar.vue'
+import ReadingAudio from '~/components/ReadingAudio.vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import StrokeOrder from '~/components/StrokeOrder.vue'
 import { useCharDetail } from '~/composables/char-detail.ts'
@@ -551,6 +552,7 @@ usePageSeo({
                       v-for="(reading, index) in entry.values"
                       :key="index"
                       :lang="entry.lang"
+                      class="flex items-center"
                     >
                       <span
                         v-if="index"
@@ -558,6 +560,12 @@ usePageSeo({
                         class="px-2 text-mute"
                         >·</span
                       >{{ reading }}
+                      <!-- Keyed so a new character never replays the old clip -->
+                      <ReadingAudio
+                        v-if="entry.kind === 'cantonese'"
+                        :key="reading"
+                        :reading="reading"
+                      />
                     </li>
                   </ul>
                 </td>

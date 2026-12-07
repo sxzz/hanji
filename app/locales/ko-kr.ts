@@ -146,6 +146,7 @@ export const koKR: typeof zhCN = {
     reading: '독음',
     mandarin: '표준 중국어',
     cantonese: '광둥어',
+    playCantonese: '광둥어 독음 {reading} 재생',
     on: '일본어 음독',
     kun: '일본어 훈독',
     korean: '한국 한자음',

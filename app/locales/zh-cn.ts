@@ -142,6 +142,7 @@ export const zhCN = {
     reading: '读音',
     mandarin: '普通话',
     cantonese: '粤语',
+    playCantonese: '播放粤语读音{reading}',
     on: '日语音读',
     kun: '日语训读',
     korean: '韩语',

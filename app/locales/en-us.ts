@@ -148,6 +148,7 @@ export const enUS: typeof zhCN = {
     reading: 'Readings',
     mandarin: 'Mandarin',
     cantonese: 'Cantonese',
+    playCantonese: 'Play the Cantonese reading {reading}',
     on: 'Japanese on’yomi',
     kun: 'Japanese kun’yomi',
     korean: 'Korean',
