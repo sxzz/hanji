@@ -257,11 +257,6 @@ const readingRows = computed(() =>
   }),
 )
 
-// The longest row sets the grid the shorter ones are padded to
-const readingCols = computed(() =>
-  Math.max(1, ...readingRows.value.map((entry) => entry.values.length)),
-)
-
 /**
  * Rows this one points to, and rows pointing here: Japan writes 缺 as 欠 and
  * Taiwan writes 着 as 著, while 欠 and 著 are rows of their own.
@@ -514,10 +509,7 @@ usePageSeo({
 
         <section
           v-if="readingRows.length || alsoSee.length"
-          role="region"
-          tabindex="0"
           :aria-label="t('char.reading')"
-          class="focus-ring overflow-x-auto"
         >
           <table class="w-full border-collapse text-left text-base">
             <tbody>
@@ -531,19 +523,23 @@ usePageSeo({
                 >
                   {{ t(`char.${entry.kind}`) }}
                 </th>
-                <td
-                  v-for="(reading, index) in entry.values"
-                  :key="index"
-                  class="whitespace-nowrap border-l border-rule/40 px-1.5 py-2.5 text-center text-soft sm:px-3"
-                  :lang="entry.lang"
-                >
-                  {{ reading }}
+                <!-- One list per row: the readings have no columns to line up -->
+                <td class="py-2.5 text-soft">
+                  <ul class="flex flex-wrap">
+                    <li
+                      v-for="(reading, index) in entry.values"
+                      :key="index"
+                      :lang="entry.lang"
+                    >
+                      <span
+                        v-if="index"
+                        aria-hidden="true"
+                        class="px-2 text-mute"
+                        >·</span
+                      >{{ reading }}
+                    </li>
+                  </ul>
                 </td>
-                <td
-                  v-if="entry.values.length < readingCols"
-                  :colspan="readingCols - entry.values.length"
-                  class="border-l border-rule/40"
-                />
               </tr>
               <tr v-if="alsoSee.length" class="border-b border-rule/60">
                 <th
@@ -551,10 +547,7 @@ usePageSeo({
                 >
                   {{ t('char.also') }}
                 </th>
-                <td
-                  :colspan="readingCols"
-                  class="border-l border-rule/40 px-3 py-2.5"
-                >
+                <td class="py-2.5">
                   <span class="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <NuxtLink
                       v-for="entry in alsoSee"
