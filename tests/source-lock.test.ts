@@ -65,6 +65,10 @@ describe('pinning upstream URLs', () => {
       `https://raw.githubusercontent.com/o/r/${SHA}/dir/a%20b.txt`,
     ],
     [
+      'https://github.com/o/r/archive/refs/heads/main.zip',
+      `https://github.com/o/r/archive/${SHA}.zip`,
+    ],
+    [
       'https://github.com/o/r/releases/latest/download/F.ttf',
       'https://github.com/o/r/releases/download/v2/F.ttf',
     ],
@@ -105,6 +109,7 @@ describe('source change report', () => {
       b: asset('https://words.hk/b.csv', '1'.repeat(64), 2048),
       c: asset('https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip'),
       d: asset('https://x.test/d'),
+      e: asset(`https://github.com/o/z/archive/${SHA}.zip`),
     }
     const after = {
       a: asset(
@@ -117,15 +122,17 @@ describe('source change report', () => {
         'e'.repeat(64),
       ),
       d: before.d,
+      e: asset(`https://github.com/o/z/archive/${'b'.repeat(40)}.zip`),
     }
     expect(diffLocks(before, after)).toEqual([
-      '3 of 4 locked assets changed.',
+      '4 of 5 locked assets changed.',
       '',
       '| Asset | Source | Before | After |',
       '| --- | --- | --- | --- |',
       `| \`a\` | [o/r](https://github.com/o/r/compare/${SHA}...${'b'.repeat(40)}) | \`aaaaaaa\` · 0.0 KiB | \`bbbbbbb\` · 0.0 KiB |`,
       '| `b` | words.hk | `sha256:11111111` · 2.0 KiB | `sha256:22222222` · 3.0 MiB |',
       '| `c` | Unicode | `17.0.0` · 0.0 KiB | `18.0.0` · 0.0 KiB |',
+      `| \`e\` | [o/z](https://github.com/o/z/compare/${SHA}...${'b'.repeat(40)}) | \`aaaaaaa\` · 0.0 KiB | \`bbbbbbb\` · 0.0 KiB |`,
     ])
     expect(diffLocks(before, before)).toEqual(['No locked asset changed.'])
   })

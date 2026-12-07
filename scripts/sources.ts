@@ -163,6 +163,10 @@ export const ASSET_URLS: Record<string, string> = {
     'fonts/NotoSerif/unhinted/variable-ttf/NotoSerif%5Bwdth,wght%5D.ttf',
   ),
   'font/OFL.txt': gh('notofonts/noto-cjk', 'main', 'Sans/LICENSE'),
+
+  // One archive instead of a lock entry per recording
+  'audio/jyutnet-cantonese-syllables.zip':
+    'https://github.com/jyutnet/jyutnet-cantonese-syllables/archive/refs/heads/master.zip',
 }
 
 export interface LockedAsset {

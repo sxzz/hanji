@@ -263,5 +263,10 @@
     "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
     "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
     "size": 4301
+  },
+  "audio/jyutnet-cantonese-syllables.zip": {
+    "url": "https://github.com/jyutnet/jyutnet-cantonese-syllables/archive/63cfcef984350adf691b4bef0a0c067f755d3993.zip",
+    "sha256": "ad60930dfa5e9b1bad12e27efd731d63fcfaf6ffec6d99b88d49c8858e74aa41",
+    "size": 20820012
   }
 }

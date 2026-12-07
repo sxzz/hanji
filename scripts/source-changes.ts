@@ -33,6 +33,9 @@ function versionOf(asset: LockedAsset): Version {
   let match =
     /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([a-f\d]{40})\//.exec(
       asset.url,
+    ) ??
+    /^https:\/\/github\.com\/([^/]+\/[^/]+)\/archive\/([a-f\d]{40})\.zip$/.exec(
+      asset.url,
     )
   if (match)
     return {

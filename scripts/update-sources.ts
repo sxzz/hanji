@@ -14,6 +14,8 @@ import {
 
 const GITHUB_RAW =
   /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\/(.+)$/
+const GITHUB_ARCHIVE =
+  /^https:\/\/github\.com\/([^/]+\/[^/]+)\/archive\/refs\/heads\/([^/]+)\.zip$/
 const GITHUB_LATEST_RELEASE =
   /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/latest\/download\/([^/]+)$/
 const UNICODE_LATEST = 'https://www.unicode.org/Public/UCD/latest/ucd/'
@@ -29,6 +31,11 @@ export async function pinUrl(url: string, resolver: Resolver): Promise<string> {
   if (raw) {
     const [, repo, ref, path] = raw
     return `https://raw.githubusercontent.com/${repo}/${await resolver.revision(repo!, ref!)}/${path}`
+  }
+  const archive = GITHUB_ARCHIVE.exec(url)
+  if (archive) {
+    const [, repo, ref] = archive
+    return `https://github.com/${repo}/archive/${await resolver.revision(repo!, ref!)}.zip`
   }
   const release = GITHUB_LATEST_RELEASE.exec(url)
   if (release) return resolver.latestRelease(release[1]!, release[2]!)
