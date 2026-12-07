@@ -4,6 +4,11 @@ import AppHeader from '~/components/AppHeader.vue'
 import DataSources from '~/components/DataSources.vue'
 import { useDocumentHead } from '~/composables/document.ts'
 import { useBrandName, useT } from '~/composables/i18n.ts'
+import {
+  FONT_STYLESHEETS,
+  fontStylesheetLinks,
+  settleFontPreloads,
+} from '~/utils/font-stylesheets.ts'
 import { useHead, useRoute } from '#app'
 import { NuxtLink, NuxtPage } from '#components'
 
@@ -14,10 +19,6 @@ useDocumentHead()
 
 const isHome = computed(() => route.name === 'index')
 const showFooter = computed(() => route.name !== 'about')
-const baseFontStylesheets = [
-  '/fonts/fonts-ui.css',
-  '/fonts/fonts-sans.css',
-] as const
 const criticalFontStylesheet = '/fonts/fonts-critical.css'
 const homeFontPreloads = [
   '/fonts/ui-latin-sans.woff2',
@@ -29,6 +30,7 @@ const homeFontPreloads = [
   '/fonts/hanji-sans-jp-0.woff2',
 ] as const
 
+if (import.meta.client) settleFontPreloads(document)
 useHead({
   titleTemplate: (title) => {
     if (title) return `${title} \u00B7 ${t('meta.title')}`
@@ -48,18 +50,13 @@ useHead({
           href,
         }))
       : []),
-    ...baseFontStylesheets.map((href) => ({
-      rel: 'preload' as const,
-      as: 'style' as const,
-      href,
-      onload: "this.onload=null;this.rel='stylesheet'",
-    })),
+    ...fontStylesheetLinks(import.meta.server),
   ],
   noscript: [
     {
-      innerHTML: baseFontStylesheets
-        .map((href) => `<link rel="stylesheet" href="${href}">`)
-        .join(''),
+      innerHTML: FONT_STYLESHEETS.map(
+        (href) => `<link rel="stylesheet" href="${href}">`,
+      ).join(''),
     },
   ],
 })
