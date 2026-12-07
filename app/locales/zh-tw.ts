@@ -108,6 +108,8 @@ export const zhTW: typeof zhCN = {
     variety: '{n}種字形',
     identical: '{n}地同形',
     clear: '清除篩選',
+    more: '篩選',
+    moreActive: '篩選，已啟用{n}項',
     matched: '{n}字',
     patternHint: '指向或選取色條，查看哪些地區同形',
   },

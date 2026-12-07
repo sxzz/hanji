@@ -108,6 +108,8 @@ export const zhCN = {
     variety: '{n}种字形',
     identical: '{n}地同形',
     clear: '清空筛选',
+    more: '筛选',
+    moreActive: '筛选，已启用{n}项',
     matched: '{n}字',
     patternHint: '指向或选中色条，查看哪些地区同形',
   },

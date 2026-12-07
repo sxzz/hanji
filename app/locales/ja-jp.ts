@@ -111,6 +111,8 @@ export const jaJP: typeof zhCN = {
     variety: '{n}種類の字形',
     identical: '{n}地域で同形',
     clear: '絞り込みを解除',
+    more: '絞り込み',
+    moreActive: '絞り込み（{n}件適用中）',
     matched: '{n}字',
     patternHint: 'カラーバーを指すか選ぶと、同じ字形の地域を表示します',
   },

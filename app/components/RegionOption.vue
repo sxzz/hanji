@@ -139,15 +139,14 @@ const iconOnly = computed(
   height: 1.15em;
 }
 
+/* Compact options stay small to the eye; on touch their hit area grows into
+   the track's 3px padding instead (no further, or the track would scroll),
+   past the 24px minimum target size */
 @media (pointer: coarse) {
-  .region-option-default {
-    min-width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .region-option-compact {
-    min-width: 2rem;
-    height: 2rem;
+  .region-option-compact::after {
+    position: absolute;
+    inset: -3px -1px;
+    content: '';
   }
 }
 

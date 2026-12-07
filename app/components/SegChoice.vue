@@ -43,9 +43,17 @@ function choose(value: T) {
 </template>
 
 <style scoped>
+/* Visually compact; on touch the hit area grows into the track's padding,
+   and no further, or the scrolling track would scroll vertically too */
 @media (pointer: coarse) {
   .seg-option {
-    min-height: 2.25rem;
+    position: relative;
+  }
+
+  .seg-option::after {
+    position: absolute;
+    inset: -2px 0;
+    content: '';
   }
 }
 </style>

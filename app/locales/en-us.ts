@@ -114,6 +114,8 @@ export const enUS: typeof zhCN = {
     variety: '{n} glyph forms',
     identical: 'Same glyph in {n} regions',
     clear: 'Clear filters',
+    more: 'Filters',
+    moreActive: 'Filters, {n} active',
     matched: '{n} matches',
     patternHint: 'Point at or select a bar to see which regions share a form',
   },

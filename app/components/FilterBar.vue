@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import PatternChip from '~/components/PatternChip.vue'
 import RegionChoice from '~/components/RegionChoice.vue'
 import RegionLabel from '~/components/RegionLabel.vue'
@@ -17,7 +17,11 @@ import { usePrefs } from '~/composables/prefs.ts'
 import { groupColor } from '~/utils/glyph-group.ts'
 import { hanNumber } from '~/utils/han-number.ts'
 import { listingOptionsFor } from '#shared/listings.ts'
-import { varietyChoice } from '#shared/patterns.ts'
+import {
+  DEFAULT_PATTERN_CHOICES,
+  serializePatternChoices,
+  varietyChoice,
+} from '#shared/patterns.ts'
 import {
   COLUMNS,
   FREQUENCY_REGIONS,
@@ -227,6 +231,29 @@ const listingOptions = computed(() =>
   }),
 )
 
+/*
+ * Phones show search and sort and fold the rest behind a disclosure, which
+ * counts the folded filters that are in effect. Wider screens hide the toggle
+ * in CSS, so prerendering needs no viewport.
+ */
+const expanded = ref(false)
+const foldedId = useId()
+const foldedIds = ['strokes', 'common', 'tier', 'dimension', 'pattern']
+  .map((name) => `${foldedId}-${name}`)
+  .join(' ')
+
+const foldedActive = computed(
+  () =>
+    [
+      chars.strokes.value[0] !== lo || chars.strokes.value[1] !== hi,
+      chars.common.value.length > 0,
+      chars.tiers.value.length > 0,
+      chars.dimension.value !== 'glyph',
+      serializePatternChoices(chars.patterns.value) !==
+        serializePatternChoices(DEFAULT_PATTERN_CHOICES),
+    ].filter(Boolean).length,
+)
+
 function toggleTier(id: string) {
   const chosen = new Set(chars.tiers.value)
   if (chosen.has(id)) chosen.delete(id)
@@ -243,8 +270,34 @@ function toggleRegion(region: string) {
 </script>
 
 <template>
-  <div class="filter-form text-sm">
-    <div class="filter-line">
+  <div class="filter-form text-sm" :class="{ folded: !expanded }">
+    <div class="filter-line filter-line-first">
+      <button
+        type="button"
+        class="filter-toggle focus-ring chip gap-1.5 chip-off text-xs"
+        :aria-expanded="expanded"
+        :aria-controls="foldedIds"
+        :aria-label="
+          foldedActive
+            ? t('filter.moreActive', { n: number(foldedActive) })
+            : t('filter.more')
+        "
+        @click="expanded = !expanded"
+      >
+        <span class="i-ri-equalizer-line block" aria-hidden="true" />
+        {{ t('filter.more') }}
+        <span
+          v-if="foldedActive"
+          class="filter-badge tabular font-mono"
+          aria-hidden="true"
+          >{{ number(foldedActive) }}</span
+        >
+        <span
+          class="filter-chevron i-ri-arrow-down-s-line block"
+          aria-hidden="true"
+        />
+      </button>
+
       <span
         role="status"
         class="filter-count tabular text-xs text-mute font-mono"
@@ -262,7 +315,7 @@ function toggleRegion(region: string) {
         />
       </label>
 
-      <div class="filter-field">
+      <div :id="`${foldedId}-strokes`" class="filter-field filter-folded">
         <span class="filter-label eyebrow">{{ t('filter.strokes') }}</span>
         <div class="filter-control flex flex-wrap items-center gap-1.5">
           <RegionChoice
@@ -294,7 +347,7 @@ function toggleRegion(region: string) {
     </div>
 
     <div class="filter-line">
-      <div class="filter-field">
+      <div :id="`${foldedId}-common`" class="filter-field filter-folded">
         <span class="filter-label eyebrow">{{ t('filter.common') }}</span>
         <div class="filter-control flex gap-1">
           <RegionOption
@@ -329,14 +382,17 @@ function toggleRegion(region: string) {
       <button
         v-if="chars.dirty.value"
         type="button"
-        class="filter-clear focus-ring text-xs text-mute underline-offset-4 hover:text-ink hover:underline"
+        class="filter-clear focus-ring min-h-7 text-xs text-mute underline-offset-4 hover:text-ink hover:underline"
         @click="chars.reset()"
       >
         {{ t('filter.clear') }}
       </button>
     </div>
 
-    <div class="filter-field filter-field-start">
+    <div
+      :id="`${foldedId}-tier`"
+      class="filter-field filter-field-start filter-folded"
+    >
       <span class="filter-label h-7 flex items-center eyebrow">{{
         t('filter.tier')
       }}</span>
@@ -353,7 +409,7 @@ function toggleRegion(region: string) {
       </div>
     </div>
 
-    <div class="filter-field">
+    <div :id="`${foldedId}-dimension`" class="filter-field filter-folded">
       <span class="filter-label eyebrow">{{ t('filter.dimension') }}</span>
       <div class="filter-control">
         <SegChoice v-model="chars.dimension.value" :options="dimensions" />
@@ -361,7 +417,10 @@ function toggleRegion(region: string) {
     </div>
 
     <!-- Broad “N forms” choices on the first row, exact partitions on the second -->
-    <div class="pattern-field filter-field filter-field-start">
+    <div
+      :id="`${foldedId}-pattern`"
+      class="pattern-field filter-field filter-field-start filter-folded"
+    >
       <span class="filter-label h-7 flex items-center eyebrow">{{
         t('filter.pattern')
       }}</span>
@@ -494,15 +553,48 @@ function toggleRegion(region: string) {
   align-self: flex-end;
 }
 
-@media (pointer: coarse) {
-  .filter-form input,
-  .filter-form :deep(.chip) {
-    height: 2.25rem;
+.filter-badge {
+  min-width: 1rem;
+  height: 1rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--c-ink);
+  color: var(--c-paper);
+  font-size: 0.625rem;
+  line-height: 1rem;
+  text-align: center;
+}
+
+.filter-chevron {
+  transition: rotate 150ms ease;
+}
+
+.filter-toggle[aria-expanded='true'] .filter-chevron {
+  rotate: 180deg;
+}
+
+/* The toggle shares the count's row, above the search it unfolds below */
+@media (max-width: 639.98px) {
+  .filter-line-first {
+    flex-flow: row wrap;
+    align-items: center;
   }
 
-  .filter-clear,
-  .filter-field-start .filter-label {
-    min-height: 2.25rem;
+  .filter-line-first > .filter-field {
+    flex-basis: 100%;
+  }
+
+  .filter-toggle {
+    order: -2;
+  }
+
+  .filter-line-first .filter-count {
+    margin-left: auto;
+    align-self: auto;
+  }
+
+  .folded .filter-folded {
+    display: none;
   }
 }
 
@@ -521,6 +613,10 @@ function toggleRegion(region: string) {
   .filter-line .filter-field,
   .filter-line .filter-control {
     flex: none;
+  }
+
+  .filter-toggle {
+    display: none;
   }
 
   .filter-count {
