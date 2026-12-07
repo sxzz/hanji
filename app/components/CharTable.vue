@@ -4,8 +4,9 @@ import {
   useResizeObserver,
   useScroll,
 } from '@vueuse/core'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import CharRowItem from '~/components/CharRowItem.vue'
+import I18nText from '~/components/I18nText.vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import { injectChars } from '~/composables/chars.ts'
 import { useT } from '~/composables/i18n.ts'
@@ -38,12 +39,35 @@ function syncHeader() {
   if (headerViewport.value) headerViewport.value.scrollLeft = x.value
 }
 
-function turnTo(page: number) {
-  chars.page.value = page
+/** A new page or page size starts reading from the top of the table. */
+function showTop() {
   // scroll-padding-top keeps the table clear of the sticky header
   list.value?.scrollIntoView({
     behavior: motion.value === 'reduce' ? 'instant' : 'smooth',
   })
+}
+
+function turnTo(page: number) {
+  chars.page.value = page
+  showTop()
+}
+
+/**
+ * The typed page number, applied on Enter or when the field is left. v-model
+ * on a number field hands over a number, or the raw text when it is empty.
+ */
+const draft = ref<number | string>(chars.page.value)
+watch(chars.page, (page) => (draft.value = page))
+
+function jump() {
+  const typed = Math.trunc(Number(draft.value))
+  if (draft.value === '' || !Number.isFinite(typed)) {
+    draft.value = chars.page.value
+    return
+  }
+  const page = Math.min(Math.max(1, typed), chars.pageCount.value)
+  draft.value = page
+  if (page !== chars.page.value) turnTo(page)
 }
 </script>
 
@@ -143,6 +167,7 @@ function turnTo(page: number) {
             class="focus-ring min-w-11 cursor-pointer bg-transparent text-right text-xs text-ink font-mono"
             :aria-label="t('table.perPage')"
             :title="t('table.perPage')"
+            @change="showTop()"
           >
             <option v-for="size in LIST_PAGE_SIZES" :key="size" :value="size">
               {{ size }}
@@ -152,41 +177,90 @@ function turnTo(page: number) {
 
         <div
           v-if="chars.paged.value"
-          class="grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:flex sm:gap-3"
+          class="flex items-center gap-1.5 sm:gap-2"
         >
           <button
             type="button"
-            class="focus-ring whitespace-nowrap btn-pager"
+            class="pager-icon focus-ring h-8 inline-flex items-center btn-pager"
             :disabled="chars.page.value <= 1"
+            :aria-label="t('table.first')"
+            :title="t('table.first')"
+            @click="turnTo(1)"
+          >
+            <span
+              class="i-ri-arrow-left-double-line block"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            class="focus-ring h-8 inline-flex items-center gap-1 whitespace-nowrap btn-pager"
+            :disabled="chars.page.value <= 1"
+            :aria-label="t('table.prev')"
             @click="turnTo(chars.page.value - 1)"
           >
-            {{ t('table.prev') }}
+            <span
+              class="i-ri-arrow-left-s-line block sm:hidden"
+              aria-hidden="true"
+            />
+            <span class="hidden sm:inline">{{ t('table.prev') }}</span>
           </button>
 
-          <span
-            class="tabular text-center text-xs text-mute font-mono"
-            aria-live="polite"
+          <I18nText
+            :template="t('table.page')"
+            class="tabular inline-flex items-center gap-1 whitespace-nowrap px-1 text-xs text-mute font-mono"
           >
-            <span aria-hidden="true" class="sm:hidden">
-              {{ chars.page.value }}/{{ chars.pageCount.value }}
-            </span>
-            <span class="sr-only sm:not-sr-only">
-              {{
-                t('table.page', {
-                  page: chars.page.value,
-                  total: chars.pageCount.value,
-                })
-              }}
-            </span>
-          </span>
+            <template #page>
+              <input
+                v-model="draft"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                :max="chars.pageCount.value"
+                :aria-label="t('table.pageInput')"
+                class="pager-input tabular focus-ring h-8 border border-rule rounded-md bg-sunk px-1 text-center text-xs text-ink font-mono"
+                :style="{
+                  width: `${String(chars.pageCount.value).length + 3}ch`,
+                }"
+                @keydown.enter.prevent="jump()"
+                @change="jump()"
+              />
+            </template>
+            <template #total>{{ chars.pageCount.value }}</template>
+          </I18nText>
+          <!-- The field above is not announced as it changes; this is -->
+          <span class="sr-only" aria-live="polite">{{
+            t('table.page', {
+              page: chars.page.value,
+              total: chars.pageCount.value,
+            })
+          }}</span>
 
           <button
             type="button"
-            class="focus-ring whitespace-nowrap btn-pager"
+            class="focus-ring h-8 inline-flex items-center gap-1 whitespace-nowrap btn-pager"
             :disabled="chars.page.value >= chars.pageCount.value"
+            :aria-label="t('table.next')"
             @click="turnTo(chars.page.value + 1)"
           >
-            {{ t('table.next') }}
+            <span class="hidden sm:inline">{{ t('table.next') }}</span>
+            <span
+              class="i-ri-arrow-right-s-line block sm:hidden"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            class="pager-icon focus-ring h-8 inline-flex items-center btn-pager"
+            :disabled="chars.page.value >= chars.pageCount.value"
+            :aria-label="t('table.last')"
+            :title="t('table.last')"
+            @click="turnTo(chars.pageCount.value)"
+          >
+            <span
+              class="i-ri-arrow-right-double-line block"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
@@ -197,6 +271,22 @@ function turnTo(page: number) {
 <style scoped>
 .table-track {
   min-width: var(--table-min-width);
+}
+
+/* Square icon buttons at the height of the text ones */
+.pager-icon {
+  padding-inline: 0.5rem;
+}
+
+/* The page field shows only its number; the arrows crowd three digits */
+.pager-input {
+  appearance: textfield;
+}
+
+.pager-input::-webkit-inner-spin-button,
+.pager-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
 }
 
 .char-table-scroll {
