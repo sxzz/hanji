@@ -38,6 +38,13 @@ export default {
     mode: 'strict',
   },
 
+  vue: {
+    // Components opt in with `<script setup vapor>`. app.vue and error.vue
+    // stay VDOM: VueUse only defers to mount inside a VDOM instance, which
+    // useDocumentHead relies on to restore preferences after hydration.
+    vapor: true,
+  },
+
   build: {
     // An external @vueuse/router would import its own vue-router during SSR
     // and inject a router that does not exist. Bundle it with the app.

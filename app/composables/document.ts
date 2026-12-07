@@ -1,6 +1,7 @@
 import { useLocalStorage } from '@vueuse/core'
 import { nextTick, ref, watch, watchEffect } from 'vue'
 import { useLocaleChoice, useT } from '~/composables/i18n.ts'
+import { usePrefs } from '~/composables/prefs.ts'
 import { useStyle } from '~/composables/style.ts'
 import { revealRestoredPreferences } from '~/utils/preference-restore.ts'
 import { COLOR_KEY, themeColorMeta, type ColorMode } from '~/utils/theme.ts'
@@ -14,6 +15,10 @@ export function useDocumentHead(): void {
   const { t, locale } = useT()
   const style = useStyle()
   const colorMode = useLocalStorage<ColorMode>(COLOR_KEY, 'auto')
+
+  // VueUse finds no instance inside a Vapor component and would read storage
+  // during hydration, so the shared preferences are first set up from here.
+  usePrefs()
 
   // The prerendered page is always the default locale. If the head script hid
   // it, reveal it once the translated DOM is in place.
