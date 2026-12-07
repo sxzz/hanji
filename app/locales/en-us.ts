@@ -78,8 +78,7 @@ export const enUS: typeof zhCN = {
     language: 'Interface language',
     flags: 'Show regions as flags',
     outline: 'Use outlines in overprints',
-    outlineHint:
-      'Remove the translucent fill from overprinted glyphs and retain only their outlines, making overlaps in complex characters easier to distinguish.',
+    outlineHint: 'Makes overlaps in complex characters easier to tell apart.',
     columns: 'Regions compared',
     columnsLast: 'At least one region must remain visible.',
   },
@@ -238,13 +237,13 @@ export const enUS: typeof zhCN = {
     limit5:
       'Where OpenCC conflicts with a regional standard list, the standard list takes precedence. OpenCC’s variant tables mix “one character, different forms” with cases in which one character substitutes for another; a region that lists both separately keeps them in separate rows. When only one region provides evidence and a candidate also belongs to another row, Hanji conservatively keeps the rows separate and shows reciprocal “relationship unconfirmed” links on their detail pages.',
     limit6:
-      'Each regional cell distinguishes a primary listed form, a parenthetical variant, and an unlisted fallback. An unlisted cell still shows an inherited reference glyph; these states are explained only on detail pages and do not add badges to the list. If an explicit mapping points to a code point absent from Noto, the page keeps that code point and supplies it from bundled subsets of Plangothic P1 for sans-serif and WenJin Mincho P2 for serif. These supplemental glyphs do not participate in regional-difference classification.',
+      'Each regional cell distinguishes a primary listed form, a parenthetical variant, and an unlisted fallback. An unlisted cell still shows an inherited reference glyph. If an explicit mapping points to a code point absent from Noto, the page keeps that code point and supplies it from bundled subsets of Plangothic P1 for sans-serif and WenJin Mincho P2 for serif. These supplemental glyphs do not participate in regional-difference classification.',
     notice1:
       'Hanji is a glyph-comparison tool built from public sources. It is not a regional standard, dictionary, or teaching resource. Its pages report the results of the selected data and automated rules; they do not establish that a character has only one “correct” form in a region.',
     notice2:
       'Regional standards differ in scope and definition, and a typeface is only one design implementation of a standard. Hanji organizes, transforms, and merges data from different sources and supplies reference glyphs for unlisted items. These engineering choices necessarily introduce simplifications, omissions, and possible errors.',
     notice3:
-      '“Identical” and “different” apply only within the sources, fonts, and rules described above. Region order and grouping serve comparison only and express no ranking or position. For formal use, consult the original standards and dictionaries; every character detail page includes links to relevant regional dictionaries.',
+      '“Identical” and “different” apply only within the sources, fonts, and rules described above. Region order and grouping serve comparison only and express no ranking or position. For formal use, consult the original standards and dictionaries.',
     notice4:
       'The number of Han characters makes occasional errors unavoidable. Please report incorrect data through {issues}.',
     data1:
