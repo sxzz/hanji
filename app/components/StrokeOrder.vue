@@ -274,6 +274,7 @@ onBeforeUnmount(() => stop())
           v-model="selected"
           :group-label="t('char.strokeOrder')"
           :options="choiceOptions"
+          roomy-touch
         />
         <span
           v-else-if="singleChoiceOption"
