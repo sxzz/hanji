@@ -1,9 +1,8 @@
 minimumReleaseAge: 0
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 1440 # 1 day
 trustPolicyExcludePrune: true
-trustPolicyExclude:
-  - semver@6.3.1
 virtualStoreType: global
 shellEmulator: true
 allowBuilds:
@@ -13,7 +12,7 @@ allowBuilds:
 catalog:
   '@iconify-json/ooui': ^1.2.25
   '@iconify-json/ri': ^1.2.10
-  '@iconify-json/simple-icons': ^1.2.105
+  '@iconify-json/simple-icons': ^1.2.106
   '@nuxtjs/robots': ^7.1.0
   '@nuxtjs/sitemap': ^9.3.0
   '@resvg/resvg-js': ^2.6.2
@@ -22,14 +21,14 @@ catalog:
   '@types/fontkit': ^2.0.9
   '@types/node': ^26.6.11
   '@types/subset-font': ^2.3.0
-  '@unocss/eslint-plugin': ^66.13.1
-  '@unocss/nuxt': ^66.13.1
-  '@unocss/reset': ^66.13.1
+  '@unocss/eslint-plugin': ^66.14.0
+  '@unocss/nuxt': ^66.14.0
+  '@unocss/reset': ^66.14.0
   '@vite-pwa/nuxt': ^2.0.5
   '@vueuse/core': ^15.1.0
   '@vueuse/router': ^15.1.0
   eslint: ^10.16.0
-  fflate: ^0.8.3
+  fflate: ^0.8.4
   fontkit: ^3.0.0
   goat-counter: 0.2.0
   lint-staged: ^17.7.0
@@ -43,9 +42,9 @@ catalog:
   subset-font: ^2.10.0
   svgo: ^4.1.0
   typescript: ~6.0.3
-  unocss: ^66.13.1
+  unocss: ^66.14.0
   vitest: ^5.1.2
   vue: ^3.5.47
-  vue-tsc: ^3.4.0
+  vue-tsc: ^3.4.1
   workbox-window: ^7.4.1
-  wrangler: 4.171.0
+  wrangler: 4.171.1
