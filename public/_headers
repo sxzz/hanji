@@ -20,6 +20,11 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, no-cache
 
+# Reading clips are named by syllable, not content, and follow the pinned
+# recordings, so a cached clip must be revalidated before reuse.
+/audio/*
+  Cache-Control: public, no-cache
+
 # Notices and license texts deliberately keep stable URLs. They may change
 # independently of the Vite asset graph, so every reuse must be revalidated.
 /notices/*

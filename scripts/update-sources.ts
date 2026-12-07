@@ -177,6 +177,7 @@ async function main(): Promise<void> {
   )
   await import('./build-data.ts')
   await import('./build-fonts.ts')
+  await (await import('./build-audio.ts')).buildAudio()
 }
 
 if (import.meta.main) await main()

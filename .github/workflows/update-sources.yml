@@ -40,6 +40,10 @@ jobs:
           pnpm build:dataset
           node scripts/source-changes.ts snapshot "$RUNNER_TEMP/before"
 
+      - name: Install ffmpeg
+        # Changed sources rebuild the Cantonese reading clips too
+        run: command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
+
       - name: Update sources
         env:
           GITHUB_TOKEN: ${{ github.token }}

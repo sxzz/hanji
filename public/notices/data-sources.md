@@ -56,6 +56,13 @@ Hanji 的程序代码、界面实现与项目原创文档采用 MIT 许可；除
 - 来源：https://www.unicode.org/reports/tr38/
 - 许可：Unicode License v3 (https://www.unicode.org/license.txt)
 
+## 《粵音資料集叢》粵音音節錄音檔
+
+- 用途：粤语读音录音
+- 来源：https://github.com/jyutnet/jyutnet-cantonese-syllables
+- 许可：CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- 备注：发音人为土生香港男性。仅取字表用到的粤拼音节，由Ogg Opus转码为40 kbps单声道MP3后自托管，播放时才加载。
+
 ## Unicode IRG N2200（韩国教育用汉字提案）
 
 - 用途：韩式异体对应

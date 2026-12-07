@@ -51,6 +51,25 @@ jobs:
         if: steps.fonts-cache.outputs.cache-hit != 'true'
         run: pnpm build:fonts
 
+      - name: Locate the recording archive
+        id: audio-source
+        run: echo "sha256=$(jq -r '."audio/jyutnet-cantonese-syllables.zip".sha256' data/sources.lock.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Cantonese reading clips
+        id: audio-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/audio
+          # The clips depend only on the recordings, the transcoding script and
+          # the readings in the dataset, not on the rest of the lockfile.
+          key: audio-${{ runner.os }}-${{ steps.audio-source.outputs.sha256 }}-${{ hashFiles('scripts/build-audio.ts', 'app/assets/data/chars.json') }}
+
+      - name: Build Cantonese reading clips
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        run: |
+          command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; }
+          pnpm build:audio
+
       - name: Unit Test
         run: pnpm test
 

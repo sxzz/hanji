@@ -21,6 +21,7 @@ export const DATA_DIR = join(ASSET_DIR, 'data')
 export const STROKE_DIR = join(ASSET_DIR, 'strokes')
 export const FONT_DIR = join(ROOT, 'public/fonts')
 export const NOTICES_DIR = join(ROOT, 'public/notices')
+export const YUE_AUDIO_DIR = join(ROOT, 'public/audio/yue')
 export const SOURCE_LOCK_PATH = join(ROOT, 'data/sources.lock.json')
 
 const gh = (repo: string, ref: string, path: string) =>

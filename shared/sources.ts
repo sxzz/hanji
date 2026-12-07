@@ -269,6 +269,41 @@ export const SOURCES: Source[] = [
     licenseUrl: 'https://www.unicode.org/license.txt',
   },
   {
+    id: 'jyutnet-syllables',
+    use: {
+      'zh-CN': '粤语读音录音',
+      'zh-TW': '粵語讀音錄音',
+      'zh-HK': '粵語讀音錄音',
+      'ja-JP': '広東語の読みの音声',
+      'ko-KR': '광둥어 독음 음성',
+      'en-US': 'Cantonese reading recordings',
+    },
+    name: '《粵音資料集叢》粵音音節錄音檔',
+    localizedName: {
+      'zh-CN': '《粤音资料集丛》粤音音节录音档',
+      'ja-JP': '『粵音資料集叢』広東語音節録音',
+      'ko-KR': '《粵音資料集叢》 광둥어 음절 녹음',
+      'en-US': '粵音資料集叢 (jyut.net) Cantonese syllable recordings',
+    },
+    homepage: 'https://github.com/jyutnet/jyutnet-cantonese-syllables',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    note: {
+      'zh-CN':
+        '发音人为土生香港男性。仅取字表用到的粤拼音节，由Ogg Opus转码为40 kbps单声道MP3后自托管，播放时才加载。',
+      'zh-TW':
+        '發音人為土生香港男性。僅取字表用到的粵拼音節，由Ogg Opus轉碼為40 kbps單聲道MP3後自行託管，播放時才載入。',
+      'zh-HK':
+        '發音人係土生香港男性。只取字表用到嘅粵拼音節，由Ogg Opus轉碼做40 kbps單聲道MP3後自行託管，播放時先載入。',
+      'ja-JP':
+        '話者は香港生まれの男性です。字表で使う粵拼の音節だけをOgg Opusから40 kbpsモノラルのMP3に変換してセルフホストし、再生時に読み込みます。',
+      'ko-KR':
+        '화자는 홍콩 태생 남성입니다. 한자표에 쓰이는 Jyutping 음절만 Ogg Opus에서 40kbps 모노 MP3로 변환해 자체 호스팅하며, 재생할 때 불러옵니다.',
+      'en-US':
+        'Spoken by a male native of Hong Kong. Only the Jyutping syllables used by the character table are transcoded from Ogg Opus to 40 kbps mono MP3, self-hosted, and loaded when played.',
+    },
+  },
+  {
     id: 'korean-hanja-variants',
     use: {
       'zh-CN': '韩式异体对应',
