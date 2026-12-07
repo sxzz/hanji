@@ -120,6 +120,53 @@ export const pwa = {
           precacheFallback: { fallbackURL: '/200.html' },
         },
       },
+      {
+        // The clips change only with the pinned recordings, so a cached copy is
+        // trusted for the same day as the HTTP cache and plays offline
+        urlPattern: ({ url }) => url.pathname.startsWith('/audio/yue/'),
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'hanji-audio',
+          plugins: [
+            {
+              // Media elements ask for byte ranges, and a 206 cannot be
+              // cached; fetch the whole clip and slice ranges from the cache
+              requestWillFetch: ({ request }) =>
+                Promise.resolve(new Request(request.url)),
+              // The range plugin only slices cache hits, but iOS rejects a
+              // 200 for a ranged media request, so slice the first fetch too
+              handlerWillRespond: async ({ request, response }) => {
+                // eslint-disable-next-line e18e/prefer-static-regex -- serialized into sw.js apart from this module
+                const range = /^bytes=(\d+)-(\d*)$/.exec(
+                  request.headers.get('range') ?? '',
+                )
+                if (!range || response.status !== 200) return response
+                const body = await response.blob()
+                const start = Number(range[1])
+                const end = Math.min(
+                  range[2] ? Number(range[2]) : Infinity,
+                  body.size - 1,
+                )
+                return new Response(body.slice(start, end + 1), {
+                  status: 206,
+                  headers: {
+                    'Content-Type': body.type,
+                    'Content-Range': `bytes ${start}-${end}/${body.size}`,
+                    'Content-Length': String(end - start + 1),
+                  },
+                })
+              },
+            },
+          ],
+          rangeRequests: true,
+          cacheableResponse: { statuses: [200] },
+          expiration: {
+            maxEntries: 300,
+            maxAgeSeconds: 24 * 60 * 60,
+            purgeOnQuotaError: true,
+          },
+        },
+      },
     ],
   },
 } satisfies NuxtConfig['pwa']

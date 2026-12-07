@@ -73,6 +73,7 @@ const forbidden = [...precache].filter(
   (url) =>
     url.startsWith('/char/') ||
     url.startsWith('/og/') ||
+    url.startsWith('/audio/') ||
     url === '/sitemap.xml' ||
     url === '/robots.txt',
 )

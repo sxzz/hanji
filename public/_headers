@@ -20,10 +20,10 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=31536000, immutable
 
-# Reading clips are named by syllable, not content, and follow the pinned
-# recordings, so a cached clip must be revalidated before reuse.
+# Reading clips are named by syllable, not content, but change only with the
+# pinned recordings, so a cached clip may be reused for a day.
 /audio/*
-  Cache-Control: public, no-cache
+  Cache-Control: public, max-age=86400
 
 # Notices and license texts deliberately keep stable URLs. They may change
 # independently of the Vite asset graph, so every reuse must be revalidated.
