@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
+import DictLinks from '~/components/DictLinks.vue'
 import OldFormHelp from '~/components/OldFormHelp.vue'
 import OverprintChar from '~/components/OverprintChar.vue'
 import ReadingAudio from '~/components/ReadingAudio.vue'
@@ -333,21 +334,6 @@ const references = computed(() =>
   }),
 )
 
-// One row per dictionary with a link per form, rather than every dictionary
-// repeated under each form
-const dictRows = computed(() =>
-  (references.value[0]?.links ?? []).map((link) => ({
-    link,
-    forms: references.value.map(({ form, links }) => ({
-      form,
-      url: links.find((other) => other.id === link.id)!.url,
-      label: t('char.dictLookup', { char: form.char, dict: link.name }),
-    })),
-  })),
-)
-
-const oneForm = computed(() => references.value.length === 1)
-
 // Receives the morph from the list; left in place so going back animates too
 const morphing = useMorphingKey()
 const morph = computed(() =>
@@ -600,64 +586,7 @@ usePageSeo({
 
         <section class="flex flex-col gap-3">
           <span class="eyebrow">{{ t('char.dict') }}</span>
-          <ul class="grid gap-x-8 sm:grid-cols-2">
-            <li
-              v-for="entry in dictRows"
-              :key="entry.link.id"
-              class="min-h-11 flex items-center gap-1.5 border-b border-rule/60 py-1"
-            >
-              <!-- With a single form the name itself is the link -->
-              <component
-                :is="oneForm ? 'a' : 'span'"
-                v-bind="
-                  oneForm
-                    ? {
-                        href: entry.forms[0]!.url,
-                        target: '_blank',
-                        rel: 'noreferrer',
-                      }
-                    : {}
-                "
-                class="min-w-0 flex flex-1 items-center gap-1.5 text-sm text-soft"
-                :class="{
-                  'focus-ring py-1.5 transition-colors duration-150 hover:text-ink active:text-ink':
-                    oneForm,
-                }"
-              >
-                <span v-if="entry.link.region" class="eyebrow"
-                  ><RegionLabel :flag="flagsOn" :region="entry.link.region"
-                /></span>
-                <span
-                  v-else-if="entry.link.icon"
-                  :class="entry.link.icon"
-                  class="block shrink-0"
-                />
-                {{ entry.link.name }}
-                <span
-                  v-if="oneForm"
-                  class="i-ri-external-link-line block shrink-0 text-xs opacity-50"
-                />
-              </component>
-              <template v-if="!oneForm">
-                <a
-                  v-for="{ form, url, label } in entry.forms"
-                  :key="form.char"
-                  :href="url"
-                  target="_blank"
-                  rel="noreferrer"
-                  :aria-label="label"
-                  :title="label"
-                  class="focus-ring size-9 flex shrink-0 items-center justify-center border border-rule rounded-md text-xl text-soft leading-none transition-colors duration-150 active:border-ink/30 hover:border-ink/30 active:text-ink hover:text-ink"
-                >
-                  <span
-                    :lang="COLUMN_LANG[form.font]"
-                    :class="`hanji-${form.font}`"
-                    >{{ form.char }}</span
-                  >
-                </a>
-              </template>
-            </li>
-          </ul>
+          <DictLinks :groups="references" :flags="flagsOn" />
         </section>
       </div>
     </div>
