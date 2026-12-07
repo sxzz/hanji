@@ -65,69 +65,106 @@ export function formsOf(
 const enc = encodeURIComponent
 const hex = (char: string) => char.codePointAt(0)!.toString(16)
 
+interface Dictionary extends Omit<DictLink, 'url'> {
+  url: (char: string) => string
+  /** Whether a lookup can work; the default is to always link. */
+  covers?: (char: string) => boolean
+}
+
+const DICTIONARIES: Dictionary[] = [
+  {
+    id: 'zdic',
+    name: '汉典',
+    region: 'cn',
+    url: (char) => `https://www.zdic.net/hans/${enc(char)}`,
+  },
+  {
+    id: 'humanum',
+    name: '漢語多功能字庫',
+    region: 'hk',
+    url: (char) =>
+      `https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=${enc(char)}`,
+  },
+  {
+    id: 'shyyp',
+    name: '羊羊粵語',
+    region: 'hk',
+    // Either script finds both forms; the site shows its visitor's own choice
+    url: (char) => `https://shyyp.net/w/${enc(char)}`,
+    // Only the original unified block (U+4E00-U+9FA5) answers reliably. Later
+    // additions and everything beyond the BMP get a server error, and
+    // Extension A does for two thirds of its characters.
+    covers: (char) => {
+      const code = char.codePointAt(0)!
+      return code >= 0x4e_00 && code <= 0x9f_a5
+    },
+  },
+  {
+    id: 'moedict',
+    name: '萌典',
+    region: 'tw',
+    url: (char) => `https://www.moedict.tw/${enc(char)}`,
+  },
+  {
+    id: 'jitenon',
+    name: '漢字辞典オンライン',
+    region: 'jp',
+    // Looked up by codepoint rather than by the character: the plain-text
+    // form only reaches the search page, this one lands on the entry.
+    url: (char) =>
+      `https://kanji.jitenon.jp/cat/search?getdata=${hex(char)}&search=match&how=${enc('漢字')}`,
+  },
+  {
+    id: 'jisho',
+    name: 'Jisho',
+    region: 'jp',
+    url: (char) => `https://jisho.org/search/${enc(char)}%20%23kanji`,
+  },
+  {
+    id: 'naver',
+    name: 'NAVER 한자사전',
+    region: 'kr',
+    url: (char) =>
+      `https://hanja.dict.naver.com/#/search?range=letter&query=${enc(char)}`,
+  },
+  {
+    id: 'zitools',
+    name: '字統网',
+    url: (char) => `https://zi.tools/zi/${enc(char)}`,
+  },
+  {
+    id: 'wiktionary',
+    name: 'Wiktionary',
+    icon: 'i-ooui-logo-wiktionary',
+    url: (char) => `https://en.wiktionary.org/wiki/${enc(char)}`,
+  },
+  {
+    id: 'unihan',
+    name: 'Unihan',
+    icon: 'i-simple-icons-unicode',
+    url: (char) =>
+      `https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=${hex(char).toUpperCase()}`,
+  },
+]
+
+/** Every dictionary's own name, as the interface fonts must draw them. */
+export const DICTIONARY_NAMES: readonly string[] = DICTIONARIES.map(
+  (dictionary) => dictionary.name,
+)
+
 /** Outside references for one character. */
 export function dictLinks(
   char: string,
   regions: readonly Region[] = REGIONS,
 ): DictLink[] {
-  const links: DictLink[] = [
-    {
-      id: 'zdic',
-      name: '汉典',
-      region: 'cn',
-      url: `https://www.zdic.net/hans/${enc(char)}`,
-    },
-    {
-      id: 'humanum',
-      name: '漢語多功能字庫',
-      region: 'hk',
-      url: `https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=${enc(char)}`,
-    },
-    {
-      id: 'moedict',
-      name: '萌典',
-      region: 'tw',
-      url: `https://www.moedict.tw/${enc(char)}`,
-    },
-    {
-      id: 'jitenon',
-      name: '漢字辞典オンライン',
-      region: 'jp',
-      // Looked up by codepoint rather than by the character: the plain-text
-      // form only reaches the search page, this one lands on the entry.
-      url: `https://kanji.jitenon.jp/cat/search?getdata=${hex(char)}&search=match&how=${enc('漢字')}`,
-    },
-    {
-      id: 'jisho',
-      name: 'Jisho',
-      region: 'jp',
-      url: `https://jisho.org/search/${enc(char)}%20%23kanji`,
-    },
-    {
-      id: 'naver',
-      name: 'NAVER 한자사전',
-      region: 'kr',
-      url: `https://hanja.dict.naver.com/#/search?range=letter&query=${enc(char)}`,
-    },
-    {
-      id: 'zitools',
-      name: '字統网',
-      url: `https://zi.tools/zi/${enc(char)}`,
-    },
-    {
-      id: 'wiktionary',
-      name: 'Wiktionary',
-      icon: 'i-ooui-logo-wiktionary',
-      url: `https://en.wiktionary.org/wiki/${enc(char)}`,
-    },
-    {
-      id: 'unihan',
-      name: 'Unihan',
-      icon: 'i-simple-icons-unicode',
-      url: `https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=${hex(char).toUpperCase()}`,
-    },
-  ]
-  return links.filter((link) => !link.region || regions.includes(link.region))
+  return DICTIONARIES.filter(
+    (dictionary) =>
+      (!dictionary.region || regions.includes(dictionary.region)) &&
+      (dictionary.covers?.(char) ?? true),
+  ).map(({ url, covers: _, ...dictionary }) => ({
+    ...dictionary,
+    url: url(char),
+  }))
 }
 
 /** Every character the group is written with, each with its references. */
@@ -139,4 +176,28 @@ export function dictGroups(
     form,
     links: dictLinks(form.char, dictionaryRegions),
   }))
+}
+
+/**
+ * The same references turned around: each dictionary once, with a link for
+ * every form it can look up. A dictionary that covers only some of the forms
+ * still keeps its place in the order.
+ */
+export function dictEntries(
+  groups: readonly { form: Form; links: readonly DictLink[] }[],
+): { link: DictLink; forms: { form: Form; url: string }[] }[] {
+  const entries = new Map<
+    string,
+    { link: DictLink; forms: { form: Form; url: string }[] }
+  >()
+  for (const { form, links } of groups)
+    for (const link of links) {
+      const entry = entries.get(link.id) ?? { link, forms: [] }
+      entry.forms.push({ form, url: link.url })
+      entries.set(link.id, entry)
+    }
+  const order = DICTIONARIES.map((dictionary) => dictionary.id)
+  return [...entries.values()].toSorted(
+    (a, b) => order.indexOf(a.link.id) - order.indexOf(b.link.id),
+  )
 }

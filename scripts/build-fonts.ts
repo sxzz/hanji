@@ -7,7 +7,7 @@ import { create, type Font } from 'fontkit'
 import { messages } from '../app/locales/all.ts'
 import { LOCALE_DICTIONARY_REGION, localeName } from '../app/locales/index.ts'
 import { HERO_KEY } from '#shared/brand.ts'
-import { dictLinks, formsOf } from '#shared/links.ts'
+import { DICTIONARY_NAMES, formsOf } from '#shared/links.ts'
 import { LIST_PAGE_SIZE } from '#shared/listings.ts'
 import { LOCALES, type Locale } from '#shared/locales.ts'
 import {
@@ -216,10 +216,6 @@ const KOREAN_READINGS = data.rows
 const uiFont = (locale: Locale, style: Style): string =>
   otf(style, LOCALE_DICTIONARY_REGION[locale])
 
-const sample = data.rows[0]!
-const DICTIONARY_NAMES = dictLinks(sample.chars[0]!)
-  .map((link) => link.name)
-  .join('')
 const LOCALE_NAMES = LOCALES.map(localeName).join('')
 
 const sourceSummary = (locale: Locale): string =>
@@ -257,7 +253,7 @@ function uiTextGroups(locale: Locale): string[] {
       sort: message.sort,
       table: message.table,
     }) + sourceSummary(locale),
-    JSON.stringify(message.char) + DICTIONARY_NAMES,
+    JSON.stringify(message.char) + DICTIONARY_NAMES.join(''),
     JSON.stringify(message.about) + sourceNotes(locale),
     KANA,
     KOREAN_READINGS,

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadCharLists } from '../scripts/charlists.ts'
 import { DATA_DIR, parseDict, RAW_DIR } from '../scripts/sources.ts'
-import { dictGroups, dictLinks, formsOf } from '#shared/links.ts'
+import { dictEntries, dictGroups, dictLinks, formsOf } from '#shared/links.ts'
 import { strokeDataRef } from '#shared/strokes.ts'
 import { REGIONS, type CharRow, type CharsData } from '#shared/types.ts'
 
@@ -174,10 +174,10 @@ describe('per-region stroke counts', () => {
 
 describe('outside references', () => {
   it('lists every character in the group, each with the full set', () => {
-    // 國 is written 国 and 國; both get all nine references
+    // 國 is written 国 and 國; both get all ten references
     const groups = dictGroups(row('國'))
     expect(groups.map((g) => g.form.char)).toEqual(['国', '國'])
-    expect(groups.every((g) => g.links.length === 9)).toBe(true)
+    expect(groups.every((g) => g.links.length === 10)).toBe(true)
   })
 
   it('counts a name the group merged with as a character of its own', () => {
@@ -222,7 +222,7 @@ describe('outside references', () => {
 
   it.each([
     ['cn', ['zdic']],
-    ['hk', ['humanum']],
+    ['hk', ['humanum', 'shyyp']],
     ['tw', ['moedict']],
     ['jp', ['jitenon', 'jisho']],
     ['kr', ['naver']],
@@ -235,6 +235,41 @@ describe('outside references', () => {
       expect(regional).toEqual(ids)
     },
   )
+
+  it.each(['一', '學', '学', '國', '国', '龥'])(
+    'looks %s up in 羊羊粵語',
+    (char) => {
+      const shyyp = dictLinks(char).find((link) => link.id === 'shyyp')
+      expect(shyyp).toEqual({
+        id: 'shyyp',
+        name: '羊羊粵語',
+        region: 'hk',
+        url: `https://shyyp.net/w/${encodeURIComponent(char)}`,
+      })
+    },
+  )
+
+  // Extension A before the block, later additions after it, and beyond the BMP
+  it.each(['㐀', '䜣', '㭎', '鿦', '鿏', '𫢸', '𠝹'])(
+    'leaves 羊羊粵語 out for %s, outside the original unified block',
+    (char) => {
+      expect(dictLinks(char).map((link) => link.id)).not.toContain('shyyp')
+    },
+  )
+
+  it('lists each reference once with the forms it covers, in order', () => {
+    // 僤 is written 𫢸 in mainland China, which 羊羊粵語 does not know
+    const entries = dictEntries(dictGroups(row('僤')))
+    expect(entries.map((entry) => entry.link.id)).toEqual(
+      dictLinks('僤').map((link) => link.id),
+    )
+    const forms = (id: string) =>
+      entries
+        .find((entry) => entry.link.id === id)!
+        .forms.map((form) => form.form.char)
+    expect(forms('zdic')).toEqual(['𫢸', '僤'])
+    expect(forms('shyyp')).toEqual(['僤'])
+  })
 
   it('looks 漢字辞典オンライン up by codepoint', () => {
     // The plain-text form only ever reached the search page

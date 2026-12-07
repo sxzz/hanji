@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import RegionLabel from '~/components/RegionLabel.vue'
 import { useT } from '~/composables/i18n.ts'
 import { COLUMN_LANG } from '~/utils/glyph-group.ts'
-import type { DictLink, Form } from '#shared/links.ts'
+import { dictEntries, type DictLink, type Form } from '#shared/links.ts'
 
 const props = defineProps<{
   groups: readonly { form: Form; links: readonly DictLink[] }[]
@@ -11,14 +11,12 @@ const props = defineProps<{
 }>()
 const { t } = useT()
 
-// One entry per dictionary with a link per form, rather than every dictionary
-// repeated under each form
 const entries = computed(() =>
-  (props.groups[0]?.links ?? []).map((link) => ({
+  dictEntries(props.groups).map(({ link, forms }) => ({
     link,
-    forms: props.groups.map(({ form, links }) => ({
+    forms: forms.map(({ form, url }) => ({
       form,
-      url: links.find((other) => other.id === link.id)!.url,
+      url,
       label: t('char.dictLookup', { char: form.char, dict: link.name }),
     })),
   })),
