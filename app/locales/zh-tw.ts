@@ -170,6 +170,7 @@ export const zhTW: typeof zhCN = {
     strokeRetry: '重試',
     strokeSource: '筆畫資料',
     dict: '外部字典',
+    dictLookup: '在{dict}查「{char}」',
     tier: {
       cn: { 1: '一級字', 2: '二級字', 3: '三級字' },
       tw: { 1: '常用國字', 2: '次常用國字' },

@@ -174,6 +174,7 @@ export const jaJP: typeof zhCN = {
     strokeRetry: '再試行',
     strokeSource: '筆画データ',
     dict: '外部辞書',
+    dictLookup: '{dict}で「{char}」を調べる',
     tier: {
       cn: { 1: '一級字', 2: '二級字', 3: '三級字' },
       tw: { 1: '常用国字', 2: '次常用国字' },

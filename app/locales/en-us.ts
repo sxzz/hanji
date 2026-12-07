@@ -177,6 +177,7 @@ export const enUS: typeof zhCN = {
     strokeRetry: 'Try again',
     strokeSource: 'Stroke data',
     dict: 'External dictionaries',
+    dictLookup: 'Look up “{char}” in {dict}',
     tier: {
       cn: {
         1: 'Level 1 listed character',

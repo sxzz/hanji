@@ -170,6 +170,7 @@ export const zhCN = {
     strokeRetry: '重试',
     strokeSource: '笔画数据',
     dict: '外部字典',
+    dictLookup: '在{dict}查「{char}」',
     tier: {
       cn: { 1: '一级字', 2: '二级字', 3: '三级字' },
       tw: { 1: '常用国字', 2: '次常用国字' },

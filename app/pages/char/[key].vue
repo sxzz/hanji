@@ -327,6 +327,21 @@ const references = computed(() =>
   }),
 )
 
+// One row per dictionary with a link per form, rather than every dictionary
+// repeated under each form
+const dictRows = computed(() =>
+  (references.value[0]?.links ?? []).map((link) => ({
+    link,
+    forms: references.value.map(({ form, links }) => ({
+      form,
+      url: links.find((other) => other.id === link.id)!.url,
+      label: t('char.dictLookup', { char: form.char, dict: link.name }),
+    })),
+  })),
+)
+
+const oneForm = computed(() => references.value.length === 1)
+
 // Receives the morph from the list; left in place so going back animates too
 const morphing = useMorphingKey()
 const morph = computed(() =>
@@ -569,45 +584,66 @@ usePageSeo({
 
         <StrokeOrder :choices="strokeChoices" />
 
-        <section class="flex flex-col gap-6">
+        <section class="flex flex-col gap-3">
           <span class="eyebrow">{{ t('char.dict') }}</span>
-          <!-- A group written with a single character needs no heading -->
-          <div
-            v-for="group in references"
-            :key="group.form.char"
-            class="flex flex-col gap-2.5"
-          >
-            <span
-              v-if="references.length > 1"
-              :lang="COLUMN_LANG[group.form.font]"
-              :class="`hanji-${group.form.font}`"
-              class="text-2xl text-mute leading-none"
-              >{{ group.form.char }}</span
+          <ul class="grid gap-x-8 sm:grid-cols-2">
+            <li
+              v-for="entry in dictRows"
+              :key="entry.link.id"
+              class="min-h-11 flex items-center gap-1.5 border-b border-rule/60 py-1"
             >
-            <ul class="flex flex-wrap gap-2">
-              <li v-for="link in group.links" :key="link.id">
+              <!-- With a single form the name itself is the link -->
+              <component
+                :is="oneForm ? 'a' : 'span'"
+                v-bind="
+                  oneForm
+                    ? {
+                        href: entry.forms[0]!.url,
+                        target: '_blank',
+                        rel: 'noreferrer',
+                      }
+                    : {}
+                "
+                class="min-w-0 flex flex-1 items-center gap-1.5 text-sm text-soft"
+                :class="{
+                  'focus-ring py-1.5 transition-colors duration-150 hover:text-ink':
+                    oneForm,
+                }"
+              >
+                <span v-if="entry.link.region" class="eyebrow"
+                  ><RegionLabel :flag="flagsOn" :region="entry.link.region"
+                /></span>
+                <span
+                  v-else-if="entry.link.icon"
+                  :class="entry.link.icon"
+                  class="block shrink-0"
+                />
+                {{ entry.link.name }}
+                <span
+                  v-if="oneForm"
+                  class="i-ri-external-link-line block shrink-0 text-xs opacity-50"
+                />
+              </component>
+              <template v-if="!oneForm">
                 <a
-                  :href="link.url"
+                  v-for="{ form, url, label } in entry.forms"
+                  :key="form.char"
+                  :href="url"
                   target="_blank"
                   rel="noreferrer"
-                  class="focus-ring inline-flex items-center gap-1.5 border border-rule rounded-md px-3 py-2 text-base text-soft transition-colors duration-150 hover:border-ink/30 hover:text-ink"
+                  :aria-label="label"
+                  :title="label"
+                  class="focus-ring size-9 flex shrink-0 items-center justify-center border border-rule rounded-md text-xl text-soft leading-none transition-colors duration-150 hover:border-ink/30 hover:text-ink"
                 >
-                  <span v-if="link.region" class="eyebrow"
-                    ><RegionLabel :flag="flagsOn" :region="link.region" />
-                  </span>
                   <span
-                    v-else-if="link.icon"
-                    :class="link.icon"
-                    class="block"
-                  />
-                  {{ link.name }}
-                  <span
-                    class="i-ri-external-link-line block text-xs opacity-50"
-                  />
+                    :lang="COLUMN_LANG[form.font]"
+                    :class="`hanji-${form.font}`"
+                    >{{ form.char }}</span
+                  >
                 </a>
-              </li>
-            </ul>
-          </div>
+              </template>
+            </li>
+          </ul>
         </section>
       </div>
     </div>

@@ -174,6 +174,7 @@ export const koKR: typeof zhCN = {
     strokeRetry: '다시 시도',
     strokeSource: '획 데이터',
     dict: '외부 사전',
+    dictLookup: '{dict}에서 「{char}」 찾기',
     tier: {
       cn: { 1: '1급 한자', 2: '2급 한자', 3: '3급 한자' },
       tw: { 1: '상용 국자', 2: '차상용 국자' },
