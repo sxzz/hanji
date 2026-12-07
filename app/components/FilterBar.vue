@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { computed, ref, useId } from 'vue'
 import PatternChip from '~/components/PatternChip.vue'
 import RegionChoice from '~/components/RegionChoice.vue'

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { useGoatCounter } from 'goat-counter/nuxt/use-goat-counter'
 import CharCells from '~/components/CharCells.vue'
 import OverprintChar from '~/components/OverprintChar.vue'

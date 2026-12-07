@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import CharTable from '~/components/CharTable.vue'
 import FilterBar from '~/components/FilterBar.vue'
 import HeroOverprint from '~/components/HeroOverprint.vue'
