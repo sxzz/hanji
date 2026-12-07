@@ -35,9 +35,7 @@ function skipToTable() {
 
         <nav class="flex items-center gap-1 text-sm text-mute md:gap-3">
           <ClientOnly>
-            <PwaInstallPrompt
-              class="order-3 hidden md:order-0 sm:inline-flex"
-            />
+            <PwaInstallPrompt class="order-0 hidden sm:inline-flex" />
           </ClientOnly>
 
           <NuxtLink

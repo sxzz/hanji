@@ -21,26 +21,30 @@ useEventListener(window, 'appinstalled', () => {
 </script>
 
 <template>
-  <span v-if="$pwa?.showInstallPrompt" class="shrink-0 items-center text-$c-g1">
+  <!--
+    Styled like its neighbors rather than as an alert, and placed where it
+    appearing late moves nothing: the left end of the right-aligned nav, and
+    as an icon at the end of the hero's one row of buttons.
+  -->
+  <span v-if="$pwa?.showInstallPrompt" class="shrink-0 items-center">
     <button
       type="button"
-      class="pwa-install-control focus-ring inline-flex items-center"
+      class="focus-ring inline-flex items-center"
       :class="
         variant === 'hero'
-          ? 'gap-1.5 btn-ghost px-3 py-1.5 text-sm'
-          : 'h-8 gap-1 rounded-md px-1.5 transition-colors duration-150 hover:bg-sunk'
+          ? 'btn-ghost px-2 py-1.5 text-sm'
+          : 'nav-link h-8 gap-1 rounded-md px-1.5 transition-colors duration-150 md:px-0'
       "
       :title="t('pwa.description')"
+      :aria-label="t('pwa.install')"
       @click="$pwa?.install()"
     >
-      <span class="i-ri-download-2-line block text-sm" aria-hidden="true" />
-      <span class="whitespace-nowrap">{{ t('pwa.install') }}</span>
+      <span class="h-5 flex items-center" aria-hidden="true">
+        <span class="i-ri-download-2-line block" />
+      </span>
+      <span v-if="variant === 'nav'" class="hidden whitespace-nowrap md:inline">
+        {{ t('pwa.install') }}
+      </span>
     </button>
   </span>
 </template>
-
-<style scoped>
-.pwa-install-control {
-  color: var(--c-g1);
-}
-</style>
