@@ -6,6 +6,8 @@ trustPolicyExclude:
   - semver@6.3.1
 virtualStoreType: global
 shellEmulator: true
+overrides:
+  vue: 'catalog:'
 allowBuilds:
   esbuild: true
   simple-git-hooks: true
@@ -45,7 +47,7 @@ catalog:
   typescript: ~6.0.3
   unocss: ^66.13.1
   vitest: ^5.1.2
-  vue: ^3.5.47
+  vue: 3.6.0-rc.18
   vue-tsc: ^3.4.0
   workbox-window: ^7.4.1
   wrangler: 4.171.0
