@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PatternChip from '~/components/PatternChip.vue'
 import RegionChoice from '~/components/RegionChoice.vue'
+import RegionLabel from '~/components/RegionLabel.vue'
 import RegionOption from '~/components/RegionOption.vue'
 import SegChoice from '~/components/SegChoice.vue'
 import VarietyChip from '~/components/VarietyChip.vue'
@@ -13,6 +14,7 @@ import {
 } from '~/composables/chars.ts'
 import { useT } from '~/composables/i18n.ts'
 import { usePrefs } from '~/composables/prefs.ts'
+import { groupColor } from '~/utils/glyph-group.ts'
 import { hanNumber } from '~/utils/han-number.ts'
 import { listingOptionsFor } from '#shared/listings.ts'
 import { varietyChoice } from '#shared/patterns.ts'
@@ -72,21 +74,27 @@ const regionChoices = <T extends Region>(regions: readonly T[]) =>
 const frequencyRegions = computed(() => regionChoices(FREQUENCY_REGIONS))
 const strokeRegions = computed(() => regionChoices(REGIONS))
 
-/** Read a partition as “Mainland+Taiwan | Hong Kong+Japan”. */
-function patternLabel(signature: string): string {
-  const groups = new Map<string, string[]>()
+/** Regions sharing each form of a partition signature, in group order. */
+function partition(signature: string) {
+  const groups = new Map<string, Region[]>()
   for (const [index, group] of [...signature].entries()) {
     const region = visibleRegions.value[index]
-    if (!region) continue
-    groups.set(group, [
-      ...(groups.get(group) ?? []),
-      t(`region.${region}.full`),
-    ])
+    if (region) groups.set(group, [...(groups.get(group) ?? []), region])
   }
-  const partition = [...groups.values()]
-    .map((regions) => regions.join('+'))
+  return [...groups].map(([group, regions]) => ({
+    group: Number(group),
+    regions,
+  }))
+}
+
+/** Read a partition as “Mainland+Taiwan | Hong Kong+Japan”. */
+function patternLabel(signature: string): string {
+  const groups = partition(signature)
+    .map(({ regions }) =>
+      regions.map((region) => t(`region.${region}.full`)).join('+'),
+    )
     .join(' | ')
-  return `${partition} · ${t('filter.matched', {
+  return `${groups} · ${t('filter.matched', {
     n: number(chars.counts.value[signature] ?? 0),
   })}`
 }
@@ -131,6 +139,51 @@ const varieties = computed(() => {
 const exactPatterns = computed(() =>
   varieties.value.flatMap((group) => group.patterns),
 )
+
+/*
+ * The chips only show colored runs, so a line below spells out the pattern
+ * under the pointer or focus, else the one last selected. A title tooltip
+ * alone never reaches touch screens.
+ */
+const pointedPattern = ref<string>()
+const focusedPattern = ref<string>()
+const chosenPattern = ref<string>()
+
+const describedPattern = computed(() => {
+  const shown = exactPatterns.value
+  return (
+    [pointedPattern.value, focusedPattern.value, chosenPattern.value].find(
+      (signature) => signature && shown.includes(signature),
+    ) ?? shown.find((signature) => chars.patterns.value.includes(signature))
+  )
+})
+
+const legend = computed(() => {
+  const signature = describedPattern.value
+  if (!signature) return
+  const groups = partition(signature)
+  return {
+    groups: groups.map((entry) => ({
+      ...entry,
+      color:
+        groups.length === 1 ? 'var(--c-ink-mute)' : groupColor(entry.group),
+    })),
+    count: t('filter.matched', {
+      n: number(chars.counts.value[signature] ?? 0),
+    }),
+  }
+})
+
+function togglePattern(signature: string) {
+  chosenPattern.value = chars.patterns.value.includes(signature)
+    ? undefined
+    : signature
+  chars.togglePattern(signature)
+}
+
+function pointAt(event: PointerEvent, signature?: string) {
+  if (event.pointerType !== 'touch') pointedPattern.value = signature
+}
 
 const [lo, hi] = chars.strokeBounds
 const strokeLow = computed({
@@ -308,7 +361,7 @@ function toggleRegion(region: string) {
     </div>
 
     <!-- Broad “N forms” choices on the first row, exact partitions on the second -->
-    <div class="filter-field filter-field-start">
+    <div class="pattern-field filter-field filter-field-start">
       <span class="filter-label h-7 flex items-center eyebrow">{{
         t('filter.pattern')
       }}</span>
@@ -333,9 +386,46 @@ function toggleRegion(region: string) {
             :count="chars.counts.value[signature] ?? 0"
             :active="chars.patterns.value.includes(signature)"
             :label="patternLabel(signature)"
-            @toggle="chars.togglePattern(signature)"
+            @toggle="togglePattern(signature)"
+            @pointerenter="pointAt($event, signature)"
+            @pointerleave="pointAt($event)"
+            @focus="focusedPattern = signature"
+            @blur="focusedPattern = undefined"
           />
         </div>
+
+        <!-- Each chip's accessible name already carries this text -->
+        <p
+          v-if="exactPatterns.length"
+          class="pattern-legend text-xs text-soft"
+          aria-hidden="true"
+        >
+          <template v-if="legend">
+            <template
+              v-for="(entry, index) in legend.groups"
+              :key="entry.group"
+            >
+              <span v-if="index" class="text-mute">|</span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                <span
+                  class="pattern-swatch"
+                  :style="{ background: entry.color }"
+                />
+                <template
+                  v-for="(region, position) in entry.regions"
+                  :key="region"
+                >
+                  <span v-if="position" class="text-mute">+</span>
+                  <RegionLabel :flag="flags" :region="region" />
+                </template>
+              </span>
+            </template>
+            <span class="tabular text-mute font-mono"
+              >· {{ legend.count }}</span
+            >
+          </template>
+          <span v-else class="text-mute">{{ t('filter.patternHint') }}</span>
+        </p>
       </div>
     </div>
   </div>
@@ -378,6 +468,21 @@ function toggleRegion(region: string) {
 .filter-control {
   min-width: 0;
   flex: 1;
+}
+
+.pattern-legend {
+  display: flex;
+  min-height: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.pattern-swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 2px;
 }
 
 .filter-count {

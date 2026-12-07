@@ -112,6 +112,8 @@ export const koKR: typeof zhCN = {
     identical: '{n} 개 지역에서 같은 자형',
     clear: '필터 지우기',
     matched: '{n}자',
+    patternHint:
+      '색 막대를 가리키거나 선택하면 같은 자형을 쓰는 지역이 표시됩니다',
   },
   sort: {
     label: '정렬',

@@ -109,6 +109,7 @@ export const zhCN = {
     identical: '{n}地同形',
     clear: '清空筛选',
     matched: '{n}字',
+    patternHint: '指向或选中色条，查看哪些地区同形',
   },
   sort: {
     label: '排序',

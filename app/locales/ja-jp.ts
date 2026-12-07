@@ -112,6 +112,7 @@ export const jaJP: typeof zhCN = {
     identical: '{n}地域で同形',
     clear: '絞り込みを解除',
     matched: '{n}字',
+    patternHint: 'カラーバーを指すか選ぶと、同じ字形の地域を表示します',
   },
   sort: {
     label: '並べ替え',
