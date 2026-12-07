@@ -382,7 +382,7 @@ function toggleRegion(region: string) {
       <button
         v-if="chars.dirty.value"
         type="button"
-        class="filter-clear focus-ring min-h-7 text-xs text-mute underline-offset-4 hover:text-ink hover:underline"
+        class="filter-clear focus-ring min-h-7 text-xs text-mute underline-offset-4 active:text-ink hover:text-ink active:underline hover:underline"
         @click="chars.reset()"
       >
         {{ t('filter.clear') }}

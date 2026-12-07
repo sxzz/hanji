@@ -125,10 +125,16 @@ const position = computed(() => {
   cursor: help;
 }
 
-.old-form-trigger:hover,
+.old-form-trigger:active,
 .old-form-trigger[aria-expanded='true'] {
   color: var(--c-ink);
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .old-form-trigger:hover {
+    color: var(--c-ink);
+    text-decoration-color: currentColor;
+  }
 }
 
 .old-form-card {
@@ -159,7 +165,12 @@ const position = computed(() => {
   text-underline-offset: 0.18em;
 }
 
-.old-form-link:hover {
+.old-form-link:active {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .old-form-link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 </style>

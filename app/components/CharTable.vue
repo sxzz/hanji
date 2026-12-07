@@ -145,7 +145,7 @@ function jump() {
       <button
         v-if="chars.canShowAll.value"
         type="button"
-        class="focus-ring mr-auto text-xs text-mute underline-offset-4 hover:text-ink hover:underline"
+        class="focus-ring mr-auto text-xs text-mute underline-offset-4 active:text-ink hover:text-ink active:underline hover:underline"
         @click="chars.paged.value = !chars.paged.value"
       >
         {{

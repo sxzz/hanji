@@ -133,6 +133,10 @@ const iconOnly = computed(
     color: var(--c-ink);
   }
 }
+.region-option-resting:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--c-ink) 30%, var(--c-rule));
+  color: var(--c-ink);
+}
 
 .region-option-compact :deep(.region-flag) {
   width: 1.15em;

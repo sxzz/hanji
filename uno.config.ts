@@ -5,6 +5,8 @@ import {
   transformerDirectives,
 } from 'unocss'
 
+const HOVER_SELECTOR = /:hover\b/
+
 export default defineConfig({
   theme: {
     // Replaces the preset's scale rather than merging, so it is repeated in
@@ -46,17 +48,29 @@ export default defineConfig({
     // global.css matches `focus-ring` by class name, so focusable elements
     // list it beside these shortcuts instead of inside them.
     'icon-btn':
-      'size-8 flex-center rounded-md text-mute transition-colors duration-150 hover:text-ink',
+      'size-8 flex-center rounded-md text-mute transition-colors duration-150 hover:text-ink active:text-ink',
     'btn-ghost':
-      'border border-rule rounded-md text-soft transition-colors duration-150 hover:border-ink/25 hover:text-ink',
+      'border border-rule rounded-md text-soft transition-colors duration-150 hover:border-ink/25 active:border-ink/25 hover:text-ink active:text-ink',
     'btn-pager':
-      'border border-rule rounded-md px-3 py-1.5 text-soft transition-colors duration-150 disabled:opacity-35 enabled:hover:border-ink/25 enabled:hover:text-ink',
+      'border border-rule rounded-md px-3 py-1.5 text-soft transition-colors duration-150 disabled:opacity-35 enabled:hover:border-ink/25 enabled:active:border-ink/25 enabled:hover:text-ink enabled:active:text-ink',
     chip: 'h-7 flex items-center border rounded-md px-2 transition duration-150',
     'chip-on': 'border-$c-ink bg-$c-ink text-$c-paper',
-    'chip-off': 'border-rule bg-paper text-soft hover:border-ink/30',
+    'chip-off':
+      'border-rule bg-paper text-soft hover:border-ink/30 active:border-ink/30',
     // Not `link-rule`: presetWind3 reads a leading `link-` as the :link variant.
     'rule-link':
-      'underline decoration-rule underline-offset-4 hover:decoration-ink',
+      'underline decoration-rule underline-offset-4 hover:decoration-ink active:decoration-ink',
+  },
+
+  // Touch browsers leave :hover on the last tapped element, so every `hover:`
+  // paint (also `group-hover:` and stacked ones) only applies to real
+  // pointers. Elements where hover was the only feedback add an `active:` twin
+  // so a tap still answers.
+  postprocess: (util) => {
+    if (!HOVER_SELECTOR.test(util.selector)) return
+    util.parent = [util.parent, '@media (hover: hover)']
+      .filter(Boolean)
+      .join(' $$ ')
   },
 
   // The preset would also read the hand-written `focus-ring` as `focus:ring`

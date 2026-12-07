@@ -61,7 +61,7 @@ async function select(code: Locale) {
     <button
       ref="trigger"
       type="button"
-      class="focus-ring h-8 inline-flex items-center gap-1 rounded-md px-1.5 text-mute transition-colors duration-150 hover:bg-sunk hover:text-ink"
+      class="focus-ring h-8 inline-flex items-center gap-1 rounded-md px-1.5 text-mute transition-colors duration-150 active:bg-sunk hover:bg-sunk active:text-ink hover:text-ink"
       :title="currentLanguageLabel"
       :aria-label="currentLanguageLabel"
       aria-haspopup="menu"
@@ -94,7 +94,7 @@ async function select(code: Locale) {
           type="button"
           role="menuitemradio"
           :aria-checked="locale === language.code"
-          class="focus-ring w-full flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-150 hover:bg-sunk"
+          class="focus-ring w-full flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-150 active:bg-sunk hover:bg-sunk"
           :class="locale === language.code ? 'text-ink' : 'text-soft'"
           @click="select(language.code)"
         >

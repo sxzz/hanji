@@ -204,7 +204,12 @@ usePageSeo({
   text-decoration-color: var(--c-rule);
   text-underline-offset: 4px;
 }
-.prose-page :deep(a:hover) {
+.prose-page :deep(a:active) {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .prose-page :deep(a:hover) {
+    text-decoration-color: currentColor;
+  }
 }
 </style>

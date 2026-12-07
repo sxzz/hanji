@@ -41,7 +41,7 @@ async function open(event: MouseEvent) {
 <template>
   <NuxtLink
     :to="charPath(row.key)"
-    class="row-grid focus-ring items-center gap-2 border-b border-rule px-2 py-2.5 transition-colors duration-100 sm:gap-3 hover:bg-sunk sm:px-5"
+    class="row-grid focus-ring items-center gap-2 border-b border-rule px-2 py-2.5 transition-colors duration-100 sm:gap-3 active:bg-sunk hover:bg-sunk sm:px-5"
     @click="open"
   >
     <div class="flex-center">

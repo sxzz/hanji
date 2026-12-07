@@ -183,7 +183,7 @@ watch(
           ref="copyButton"
           type="button"
           role="menuitem"
-          class="focus-ring group w-full flex items-center gap-3 border border-rule rounded-md bg-sunk p-3 text-left transition-colors duration-150 disabled:cursor-wait enabled:hover:border-ink/25"
+          class="focus-ring group w-full flex items-center gap-3 border border-rule rounded-md bg-sunk p-3 text-left transition-colors duration-150 disabled:cursor-wait enabled:active:border-ink/25 enabled:hover:border-ink/25"
           :disabled="copyState === 'copying'"
           :aria-busy="copyState === 'copying'"
           @click="copyLogo"
@@ -214,7 +214,7 @@ watch(
           />
           <span
             v-else
-            class="i-ri-file-copy-line block shrink-0 text-mute transition-colors duration-150 group-hover:text-ink"
+            class="i-ri-file-copy-line block shrink-0 text-mute transition-colors duration-150 group-active:text-ink group-hover:text-ink"
             aria-hidden="true"
           />
         </button>
@@ -224,7 +224,7 @@ watch(
             href="/logo.svg"
             download="hanji-logo.svg"
             role="menuitem"
-            class="focus-ring w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-soft transition-colors duration-150 hover:bg-sunk hover:text-ink"
+            class="focus-ring w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-soft transition-colors duration-150 active:bg-sunk hover:bg-sunk active:text-ink hover:text-ink"
             @click="downloadLogo"
           >
             <span
@@ -236,7 +236,7 @@ watch(
           <NuxtLink
             to="/about#brand-assets"
             role="menuitem"
-            class="focus-ring w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-soft transition-colors duration-150 hover:bg-sunk hover:text-ink"
+            class="focus-ring w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-soft transition-colors duration-150 active:bg-sunk hover:bg-sunk active:text-ink hover:text-ink"
             @click="closeMenu()"
           >
             <span

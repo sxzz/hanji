@@ -119,7 +119,7 @@ function reload(): void {
             <a
               v-if="isNotFound"
               href="/"
-              class="focus-ring h-10 inline-flex items-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity duration-150 hover:opacity-85"
+              class="focus-ring h-10 inline-flex items-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity duration-150 active:opacity-85 hover:opacity-85"
             >
               <span class="i-ri-arrow-left-line" aria-hidden="true" />
               {{ t('error.home') }}
@@ -127,7 +127,7 @@ function reload(): void {
             <button
               v-else
               type="button"
-              class="focus-ring h-10 inline-flex items-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity duration-150 hover:opacity-85"
+              class="focus-ring h-10 inline-flex items-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity duration-150 active:opacity-85 hover:opacity-85"
               @click="reload"
             >
               <span class="i-ri-refresh-line" aria-hidden="true" />

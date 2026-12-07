@@ -52,7 +52,7 @@ const { t, locale } = useT()
               :href="source.licenseUrl"
               target="_blank"
               rel="noreferrer"
-              class="focus-ring underline decoration-transparent underline-offset-4 hover:decoration-current"
+              class="focus-ring underline decoration-transparent underline-offset-4 active:decoration-current hover:decoration-current"
               >{{ source.localizedLicense?.[locale] ?? source.license }}</a
             >
           </td>

@@ -159,7 +159,13 @@ html[data-style='serif'] .hanji-kr {
 .style-option {
   color: var(--c-ink-mute);
 }
-button:hover .style-option {
+/* Touch browsers leave :hover on the last tap, so only real pointers get it */
+@media (hover: hover) {
+  button:hover .style-option {
+    color: var(--c-ink-soft);
+  }
+}
+button:active .style-option {
   color: var(--c-ink-soft);
 }
 html[data-style='sans'] .style-option[data-option='sans'],
@@ -179,7 +185,12 @@ html.dark .theme-icon-light {
   display: none;
 }
 
-.nav-link:hover,
+.nav-link:active,
 .nav-link.router-link-exact-active {
   color: var(--c-ink);
+}
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--c-ink);
+  }
 }

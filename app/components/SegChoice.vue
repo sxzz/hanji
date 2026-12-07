@@ -29,7 +29,7 @@ function choose(value: T) {
       :class="
         model === option.value
           ? 'bg-$c-ink text-$c-paper'
-          : 'text-soft hover:text-ink'
+          : 'text-soft hover:text-ink active:text-ink'
       "
       :title="option.title"
       :aria-label="option.ariaLabel"

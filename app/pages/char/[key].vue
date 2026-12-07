@@ -385,7 +385,7 @@ usePageSeo({
     <NuxtLink
       :to="backTo"
       :prefetch="false"
-      class="focus-ring inline-flex items-center self-start gap-1.5 text-sm text-mute transition-colors duration-150 hover:text-ink"
+      class="focus-ring inline-flex items-center self-start gap-1.5 text-sm text-mute transition-colors duration-150 active:text-ink hover:text-ink"
     >
       <span class="i-ri-arrow-left-line block" />
       {{ t('nav.back') }}
@@ -574,7 +574,7 @@ usePageSeo({
                       v-for="entry in alsoSee"
                       :key="entry.key"
                       :to="charPath(entry.key)"
-                      class="focus-ring inline-flex items-baseline gap-2 text-sm text-soft transition-colors duration-150 hover:text-ink"
+                      class="focus-ring inline-flex items-baseline gap-2 text-sm text-soft transition-colors duration-150 active:text-ink hover:text-ink"
                     >
                       <span class="hanji-cn text-2xl leading-none">{{
                         entry.key
@@ -612,7 +612,7 @@ usePageSeo({
                 "
                 class="min-w-0 flex flex-1 items-center gap-1.5 text-sm text-soft"
                 :class="{
-                  'focus-ring py-1.5 transition-colors duration-150 hover:text-ink':
+                  'focus-ring py-1.5 transition-colors duration-150 hover:text-ink active:text-ink':
                     oneForm,
                 }"
               >
@@ -639,7 +639,7 @@ usePageSeo({
                   rel="noreferrer"
                   :aria-label="label"
                   :title="label"
-                  class="focus-ring size-9 flex shrink-0 items-center justify-center border border-rule rounded-md text-xl text-soft leading-none transition-colors duration-150 hover:border-ink/30 hover:text-ink"
+                  class="focus-ring size-9 flex shrink-0 items-center justify-center border border-rule rounded-md text-xl text-soft leading-none transition-colors duration-150 active:border-ink/30 hover:border-ink/30 active:text-ink hover:text-ink"
                 >
                   <span
                     :lang="COLUMN_LANG[form.font]"

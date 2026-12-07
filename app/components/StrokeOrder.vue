@@ -302,7 +302,7 @@ onBeforeUnmount(() => stop())
           :href="ANIMCJK_HOME"
           target="_blank"
           rel="noreferrer"
-          class="focus-ring underline decoration-rule underline-offset-4 hover:decoration-current"
+          class="focus-ring underline decoration-rule underline-offset-4 active:decoration-current hover:decoration-current"
           >AnimCJK</a
         >
         ·
@@ -310,7 +310,7 @@ onBeforeUnmount(() => stop())
           :href="ANIMCJK_LICENSE"
           target="_blank"
           rel="noreferrer"
-          class="focus-ring underline decoration-rule underline-offset-4 hover:decoration-current"
+          class="focus-ring underline decoration-rule underline-offset-4 active:decoration-current hover:decoration-current"
           >Arphic Public License</a
         >
       </p>
@@ -323,7 +323,7 @@ onBeforeUnmount(() => stop())
       <span>{{ t('char.strokeError') }}</span>
       <button
         type="button"
-        class="focus-ring shrink-0 border border-rule rounded-md px-3 py-1.5 text-ink transition-colors hover:border-ink/30"
+        class="focus-ring shrink-0 border border-rule rounded-md px-3 py-1.5 text-ink transition-colors active:border-ink/30 hover:border-ink/30"
         @click="load"
       >
         {{ t('char.strokeRetry') }}
@@ -436,7 +436,7 @@ onBeforeUnmount(() => stop())
             <div class="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
+                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed active:border-ink/30 hover:border-ink/30 active:text-ink hover:text-ink disabled:opacity-30"
                 :disabled="current === 0"
                 :aria-label="t('char.strokePrevious')"
                 :title="t('char.strokePrevious')"
@@ -446,7 +446,7 @@ onBeforeUnmount(() => stop())
               </button>
               <button
                 type="button"
-                class="focus-ring h-9 min-w-24 inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity hover:opacity-80"
+                class="focus-ring h-9 min-w-24 inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm text-paper transition-opacity active:opacity-80 hover:opacity-80"
                 @click="play"
               >
                 <span :class="playIcon" class="block" />
@@ -454,7 +454,7 @@ onBeforeUnmount(() => stop())
               </button>
               <button
                 type="button"
-                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed hover:border-ink/30 hover:text-ink disabled:opacity-30"
+                class="focus-ring size-9 flex-center border border-rule rounded-md text-soft transition-colors disabled:cursor-not-allowed active:border-ink/30 hover:border-ink/30 active:text-ink hover:text-ink disabled:opacity-30"
                 :disabled="current >= total"
                 :aria-label="t('char.strokeNext')"
                 :title="t('char.strokeNext')"
