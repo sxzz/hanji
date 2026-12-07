@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { useT } from '~/composables/i18n.ts'
 import { SOURCES } from '#shared/sources.ts'
 

@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string">
+<script setup vapor lang="ts" generic="T extends string">
 import RegionOption from '~/components/RegionOption.vue'
 import type { Region } from '#shared/types.ts'
 

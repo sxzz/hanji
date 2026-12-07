@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { computed } from 'vue'
 import LitRegions from '~/components/LitRegions.vue'
 import { useT } from '~/composables/i18n.ts'

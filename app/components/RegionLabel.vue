@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import cnFlag from '~/assets/flags/cn.svg?no-inline'
 import hkFlag from '~/assets/flags/hk.svg?no-inline'
 import jpFlag from '~/assets/flags/jp.svg?no-inline'

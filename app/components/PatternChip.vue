@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import { computed } from 'vue'
 import { groupColor } from '~/utils/glyph-group.ts'
 import { segmentsOf } from '#shared/row.ts'

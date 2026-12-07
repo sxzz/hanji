@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 import HanjiMark from '~/components/HanjiMark.vue'
 import { useBrandName, useT } from '~/composables/i18n.ts'
 
