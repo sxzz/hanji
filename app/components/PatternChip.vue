@@ -14,9 +14,14 @@ defineEmits<{ toggle: [] }>()
 
 const segments = computed(() => segmentsOf(props.signature))
 
-// One run means one form everywhere, which color cannot usefully encode
+// One run means one form everywhere, which color cannot usefully encode. The
+// ink baseline turns to paper on the selected ink fill so it stays visible.
 const colorOf = (group: number) =>
-  segments.value.length === 1 ? 'var(--c-ink-mute)' : groupColor(group)
+  segments.value.length === 1
+    ? 'var(--c-ink-mute)'
+    : group === 0 && props.active
+      ? 'var(--c-paper)'
+      : groupColor(group)
 </script>
 
 <template>

@@ -16,7 +16,7 @@ defineEmits<{ toggle: [] }>()
       active
         ? 'chip-on'
         : partial
-          ? 'border-ink/35 bg-sunk text-ink'
+          ? 'border-$c-ink bg-sunk text-ink'
           : 'chip-off'
     "
     :disabled="count === 0 && !active && !partial"

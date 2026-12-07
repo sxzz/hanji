@@ -28,8 +28,8 @@ function choose(value: T) {
       class="seg-option focus-ring flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 text-xs transition-colors duration-150 sm:px-2.5"
       :class="
         model === option.value
-          ? 'bg-paper text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]'
-          : 'text-mute hover:text-soft'
+          ? 'bg-$c-ink text-$c-paper'
+          : 'text-soft hover:text-ink'
       "
       :title="option.title"
       :aria-label="option.ariaLabel"

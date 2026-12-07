@@ -34,7 +34,7 @@ const iconOnly = computed(
 </script>
 
 <template>
-  <!-- Flags are content, not state: selection lives on the edge and surface -->
+  <!-- Flags are content, not state: selection lives on the surface -->
   <button
     type="button"
     class="region-option focus-ring"
@@ -73,7 +73,7 @@ const iconOnly = computed(
   justify-content: center;
   border: 1px solid var(--c-rule);
   border-radius: 4px;
-  background: var(--c-paper-sunk);
+  background: var(--c-paper);
   color: var(--c-ink-soft);
   line-height: 1;
   transition:
@@ -89,11 +89,14 @@ const iconOnly = computed(
   font-size: 0.75rem;
 }
 
+/* Compact options sit in a segmented track, which already outlines them */
 .region-option-compact {
   min-width: 1.375rem;
   height: 1.375rem;
   padding-inline: 0.375rem;
+  border-color: transparent;
   border-radius: 6px;
+  background: transparent;
   font-size: 0.6875rem;
 }
 
@@ -115,34 +118,20 @@ const iconOnly = computed(
   gap: 0.375rem;
 }
 
-/* Selected takes soft ink, far from any gray the resting range reaches */
+/* Same inverted fill as every other selected chip: it reads by lightness,
+   not hue, and the resting state keeps full-strength text */
 .region-option-active {
-  border-color: var(--c-ink-soft);
-  background: var(--c-paper);
-  color: var(--c-ink);
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-paper);
 }
 
-/* Hover keeps a pale edge so it never reads as selected. Touch browsers leave
-   :hover on the last tap, so only real pointers get it. */
+/* Touch browsers leave :hover on the last tap, so only real pointers get it */
 @media (hover: hover) {
   .region-option-resting:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--c-ink-mute) 45%, var(--c-rule));
+    border-color: color-mix(in srgb, var(--c-ink) 30%, var(--c-rule));
     color: var(--c-ink);
   }
-
-  .region-option-active:hover:not(:disabled) {
-    border-color: var(--c-ink);
-  }
-}
-
-.region-option-resting :deep(.region-flag) {
-  filter: saturate(0.7);
-  opacity: 0.68;
-}
-
-.region-option-active :deep(.region-flag) {
-  filter: none;
-  opacity: 1;
 }
 
 .region-option-compact :deep(.region-flag) {
