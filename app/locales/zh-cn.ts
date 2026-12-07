@@ -64,10 +64,8 @@ export const zhCN = {
   },
   error: {
     notFoundTitle: '这一页不在字表里',
-    notFoundDescription:
-      '链接可能已经更改，或地址有误。你可以返回字表，继续查找和对照汉字。',
+    notFoundDescription: '链接可能已经更改，或地址有误。',
     genericTitle: '这一页暂时打不开',
-    genericDescription: '页面遇到了问题。请重新载入，或返回字表继续浏览。',
     home: '返回字表',
     back: '返回上一页',
     reload: '重新载入',
@@ -76,12 +74,10 @@ export const zhCN = {
     title: '显示选项',
     language: '界面语言',
     flags: '用旗帜显示地区',
-    flagsHint: '把「中日港台韩」换成对应的旗帜符号。',
     outline: '叠印用空心字',
     outlineHint:
       '去掉叠印字形的半透明填充，只保留各层轮廓，复杂字的重叠关系更容易分辨。',
     columns: '对照范围',
-    columnsHint: '关掉的一列不再出现，其余字形重新分组。',
     columnsLast: '至少要留一个地区。',
   },
   style: {
@@ -161,7 +157,6 @@ export const zhCN = {
     glossed: '括注异体',
     unlistedFallback: '未收录 · 显示参考字形',
     strokeOrder: '笔顺',
-    strokeHint: '连续播放，也可前后单步查看。',
     strokePlay: '播放',
     strokePause: '暂停',
     strokeReplay: '重播',

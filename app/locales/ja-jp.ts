@@ -65,10 +65,8 @@ export const jaJP: typeof zhCN = {
   error: {
     notFoundTitle: 'このページは漢字表にありません',
     notFoundDescription:
-      'リンクが変更されたか、アドレスが正しくない可能性があります。漢字表に戻って、漢字の検索と比較を続けられます。',
+      'リンクが変更されたか、アドレスが正しくない可能性があります。',
     genericTitle: 'このページは一時的に開けません',
-    genericDescription:
-      'ページで問題が発生しました。再読み込みするか、漢字表に戻ってください。',
     home: '漢字表に戻る',
     back: '前のページへ',
     reload: '再読み込み',
@@ -77,12 +75,10 @@ export const jaJP: typeof zhCN = {
     title: '表示設定',
     language: '表示言語',
     flags: '地域を旗で表示',
-    flagsHint: '「中・日・港・台・韓」を対応する旗の記号に置き換えます。',
     outline: '重ね表示で輪郭線を使う',
     outlineHint:
       '重ねた字形の半透明の塗りをなくし、各レイヤーの輪郭だけを表示します。複雑な字形の重なりも見分けやすくなります。',
     columns: '比較の範囲',
-    columnsHint: '外した列は表示されず、残った字形で分け直します。',
     columnsLast: '地域は少なくとも一つ残してください。',
   },
   style: {
@@ -165,7 +161,6 @@ export const jaJP: typeof zhCN = {
     glossed: '括注異体字',
     unlistedFallback: '未収録 · 参考字形を表示',
     strokeOrder: '筆順',
-    strokeHint: '連続再生と一画ずつの前後移動ができます。',
     strokePlay: '再生',
     strokePause: '一時停止',
     strokeReplay: 'もう一度',

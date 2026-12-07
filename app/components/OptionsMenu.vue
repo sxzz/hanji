@@ -11,8 +11,8 @@ const { t } = useT()
 const { flags, outline, shown, locked, toggleColumn } = usePrefs()
 
 const options = [
-  { key: 'flags', model: flags },
-  { key: 'outline', model: outline },
+  { key: 'flags', model: flags, hint: false },
+  { key: 'outline', model: outline, hint: true },
 ]
 
 const open = ref(false)
@@ -61,7 +61,7 @@ onKeyStroke('Escape', () => {
             <span class="text-sm text-ink font-medium">{{
               t(`options.${option.key}`)
             }}</span>
-            <span class="mt-1 block text-xs text-soft">{{
+            <span v-if="option.hint" class="mt-1 block text-xs text-soft">{{
               t(`options.${option.key}Hint`)
             }}</span>
           </span>
@@ -70,9 +70,6 @@ onKeyStroke('Escape', () => {
         <div class="mt-3 border-t border-rule pt-3">
           <span class="text-sm text-ink font-medium">{{
             t('options.columns')
-          }}</span>
-          <span class="mt-1 block text-xs text-soft">{{
-            t('options.columnsHint')
           }}</span>
           <div class="grid grid-cols-6 mt-2 gap-1.5">
             <template v-for="column in COLUMNS" :key="column">

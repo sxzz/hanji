@@ -21,10 +21,9 @@ const isNotFound = computed(() => statusCode.value === 404)
 const title = computed(() =>
   t(isNotFound.value ? 'error.notFoundTitle' : 'error.genericTitle'),
 )
+// A failed page has nothing to add beyond its title and the reload button
 const description = computed(() =>
-  t(
-    isNotFound.value ? 'error.notFoundDescription' : 'error.genericDescription',
-  ),
+  isNotFound.value ? t('error.notFoundDescription') : undefined,
 )
 const pageTitle = computed(
   () => `${statusCode.value} · ${title.value} · ${t('meta.title')}`,
@@ -111,7 +110,10 @@ function reload(): void {
           >
             {{ title }}
           </h1>
-          <p class="mt-5 max-w-[34rem] text-base text-soft leading-relaxed">
+          <p
+            v-if="description"
+            class="mt-5 max-w-[34rem] text-base text-soft leading-relaxed"
+          >
             {{ description }}
           </p>
 

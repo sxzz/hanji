@@ -67,10 +67,8 @@ export const enUS: typeof zhCN = {
   error: {
     notFoundTitle: 'This page is not in the character list',
     notFoundDescription:
-      'The link may have changed, or the address may be incorrect. Return to the character list to continue searching and comparing characters.',
+      'The link may have changed, or the address may be incorrect.',
     genericTitle: 'This page is temporarily unavailable',
-    genericDescription:
-      'The page encountered a problem. Reload it, or return to the character list to continue browsing.',
     home: 'Back to the character list',
     back: 'Go back',
     reload: 'Reload',
@@ -79,13 +77,10 @@ export const enUS: typeof zhCN = {
     title: 'Display options',
     language: 'Interface language',
     flags: 'Show regions as flags',
-    flagsHint: 'Replace the CN, HK, TW, JP, and KR labels with flags.',
     outline: 'Use outlines in overprints',
     outlineHint:
       'Remove the translucent fill from overprinted glyphs and retain only their outlines, making overlaps in complex characters easier to distinguish.',
     columns: 'Regions compared',
-    columnsHint:
-      'Hidden columns are removed, and the remaining glyphs are regrouped.',
     columnsLast: 'At least one region must remain visible.',
   },
   style: {
@@ -168,7 +163,6 @@ export const enUS: typeof zhCN = {
     glossed: 'Parenthetical variant',
     unlistedFallback: 'Unlisted · showing reference form',
     strokeOrder: 'Stroke order',
-    strokeHint: 'Play continuously or step through one stroke at a time.',
     strokePlay: 'Play',
     strokePause: 'Pause',
     strokeReplay: 'Replay',

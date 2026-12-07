@@ -64,10 +64,8 @@ export const zhTW: typeof zhCN = {
   },
   error: {
     notFoundTitle: '這一頁不在字表裡',
-    notFoundDescription:
-      '連結可能已經變更，或網址有誤。你可以返回字表，繼續查找和對照漢字。',
+    notFoundDescription: '連結可能已經變更，或網址有誤。',
     genericTitle: '這一頁暫時無法開啟',
-    genericDescription: '頁面遇到了問題。請重新載入，或返回字表繼續瀏覽。',
     home: '返回字表',
     back: '返回上一頁',
     reload: '重新載入',
@@ -76,12 +74,10 @@ export const zhTW: typeof zhCN = {
     title: '顯示選項',
     language: '介面語言',
     flags: '用旗幟顯示地區',
-    flagsHint: '把「中日港臺韓」換成對應的旗幟符號。',
     outline: '疊印用空心字',
     outlineHint:
       '移除疊印字形的半透明填色，只保留各層輪廓，複雜字的重疊關係更容易分辨。',
     columns: '對照範圍',
-    columnsHint: '關掉的一列不再出現，其餘字形重新分組。',
     columnsLast: '至少要留一個地區。',
   },
   style: {
@@ -161,7 +157,6 @@ export const zhTW: typeof zhCN = {
     glossed: '括注異體',
     unlistedFallback: '未收錄 · 顯示參考字形',
     strokeOrder: '筆順',
-    strokeHint: '可連續播放，也可前後單步查看。',
     strokePlay: '播放',
     strokePause: '暫停',
     strokeReplay: '重播',

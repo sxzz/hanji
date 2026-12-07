@@ -64,11 +64,8 @@ export const koKR: typeof zhCN = {
   },
   error: {
     notFoundTitle: '이 페이지는 한자표에 없습니다',
-    notFoundDescription:
-      '링크가 바뀌었거나 주소가 잘못되었을 수 있습니다. 한자표로 돌아가 한자 검색과 비교를 계속할 수 있습니다.',
+    notFoundDescription: '링크가 바뀌었거나 주소가 잘못되었을 수 있습니다.',
     genericTitle: '이 페이지를 지금 열 수 없습니다',
-    genericDescription:
-      '페이지에 문제가 발생했습니다. 다시 불러오거나 한자표로 돌아가 주세요.',
     home: '한자표로 돌아가기',
     back: '이전 페이지로',
     reload: '다시 불러오기',
@@ -77,12 +74,10 @@ export const koKR: typeof zhCN = {
     title: '표시 설정',
     language: '인터페이스 언어',
     flags: '지역을 국기로 표시',
-    flagsHint: '‘중·일·홍·대·한’ 표기를 해당 국기 기호로 바꿉니다.',
     outline: '겹쳐 보기에서 윤곽선 사용',
     outlineHint:
       '겹친 자형의 반투명 채움을 없애고 각 층의 윤곽선만 남겨, 복잡한 글자의 겹침을 더 쉽게 구분합니다.',
     columns: '비교 범위',
-    columnsHint: '해제한 열은 표시되지 않고, 남은 자형끼리 다시 묶입니다.',
     columnsLast: '지역을 하나 이상 선택해야 합니다.',
   },
   style: {
@@ -166,7 +161,6 @@ export const koKR: typeof zhCN = {
     glossed: '괄호 병기 이체자',
     unlistedFallback: '미수록 · 참고 자형 표시',
     strokeOrder: '필순',
-    strokeHint: '연속 재생하거나 앞뒤로 한 획씩 볼 수 있습니다.',
     strokePlay: '재생',
     strokePause: '일시 정지',
     strokeReplay: '다시 재생',
