@@ -213,6 +213,16 @@ const factRows = computed(() => [
 const columnsOf = (run: Run) =>
   columns.value.slice(run.from, run.from + run.span)
 
+// A fact cell narrower than its glyph group names its regions, so readers need
+// not count positions under a merged header
+const headerEdges = computed(
+  () =>
+    new Set([...headerRuns.value.map((run) => run.from), columns.value.length]),
+)
+const splitsGroup = (run: Run) =>
+  !headerEdges.value.has(run.from) ||
+  !headerEdges.value.has(run.from + run.span)
+
 const headerControlPrefix = useId().replaceAll(':', '')
 const headerControlId = (from: number) => `${headerControlPrefix}-${from}`
 const headerLabel = (run: Run) =>
@@ -482,6 +492,17 @@ usePageSeo({
                     class="border-l border-rule/40 px-0.5 py-3 text-center first:border-l-0"
                     :class="fact.class"
                   >
+                    <span
+                      v-if="splitsGroup(run)"
+                      class="mb-1 flex flex-wrap justify-center gap-x-1 eyebrow"
+                    >
+                      <template v-for="column in columnsOf(run)" :key="column">
+                        <span v-if="column === 'old'">{{
+                          t('region.old.short')
+                        }}</span>
+                        <RegionLabel v-else :flag="flagsOn" :region="column" />
+                      </template>
+                    </span>
                     {{ run.text }}
                   </td>
                 </tr>
