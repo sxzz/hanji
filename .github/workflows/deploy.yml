@@ -36,6 +36,12 @@ jobs:
         # generated JSON/stroke assets must never survive a schema change.
         run: pnpm build:dataset
 
+      - name: Hash the pinned font sources
+        id: font-sources
+        # Font subsets and OG images download only font/ entries; raw() pins
+        # their bytes to these checksums, so other source updates are ignored.
+        run: echo "sha256=$(jq -cS '[to_entries[] | select(.key | startswith("font/"))]' data/sources.lock.json | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
       - name: Restore generated fonts
         id: fonts-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -46,7 +52,7 @@ jobs:
             app/assets/data/fonts.json
           # chars.json exists here because Build dataset runs first, even
           # though the generated file is ignored by Git.
-          key: fonts-${{ runner.os }}-${{ hashFiles('data/sources.lock.json', 'package.json', 'pnpm-lock.yaml', 'scripts/**', 'shared/**', 'app/locales/**', 'app/assets/data/chars.json') }}
+          key: fonts-${{ runner.os }}-${{ steps.font-sources.outputs.sha256 }}-${{ hashFiles('package.json', 'pnpm-lock.yaml', 'scripts/**', 'shared/**', 'app/locales/**', 'app/assets/data/chars.json') }}
 
       - name: Build fonts
         if: steps.fonts-cache.outputs.cache-hit != 'true'
@@ -94,9 +100,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .output/public/og
-          # Use an exact key: an old image is worse than a cold render. The
-          # generated dataset exists here because Build dataset runs first.
-          key: og-v1-${{ runner.os }}-${{ hashFiles('data/sources.lock.json', 'package.json', 'pnpm-lock.yaml', 'scripts/**', 'shared/**', 'public/logo-seal.svg', 'app/assets/data/chars.json') }}
+          # Use an exact key: an old image is worse than a cold render. List
+          # exactly what build-og-images.ts imports and reads, so unrelated
+          # scripts do not re-render every card; extend it when that changes.
+          # The generated dataset exists here because Build dataset runs first.
+          key: og-v1-${{ runner.os }}-${{ steps.font-sources.outputs.sha256 }}-${{ hashFiles('pnpm-lock.yaml', 'scripts/build-og-images.ts', 'scripts/og-renderer.ts', 'scripts/og-worker.ts', 'scripts/worker-pool.ts', 'shared/brand.ts', 'shared/overprint.ts', 'shared/row.ts', 'shared/types.ts', 'public/logo-seal.svg', 'app/assets/data/chars.json') }}
 
       - name: Build OG images
         if: github.event_name == 'push' && steps.og-cache.outputs.cache-hit != 'true'
