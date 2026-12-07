@@ -27,11 +27,11 @@ export function overprintCommonGroups(
  * not understand OKLCH, so non-CSS renderers use these measured fallbacks.
  */
 export const OVERPRINT_PLATE_SRGB = [
-  '#855451',
-  '#446787',
-  '#696538',
-  '#71587d',
-  '#366f61',
+  '#904d4a',
+  '#346794',
+  '#6c651f',
+  '#775386',
+  '#107460',
 ] as const
 
 /** Keep every stack on the same fixed five-ink sequence. */
@@ -45,6 +45,16 @@ export function overprintColor(group: number): string {
   return `var(--c-o${overprintPlateIndex(group) + 1})`
 }
 
+/** The most strokes any drawn form of the row has. */
+function maxStrokes(row: CharRow, columns: readonly Column[]): number {
+  const strokes = columns.flatMap((column) => {
+    if (column === 'old') return row.old ? [row.old.strokes] : []
+    const index = REGIONS.indexOf(column)
+    return index === -1 ? [] : [row.strokes[index]!]
+  })
+  return Math.max(0, ...strokes)
+}
+
 /**
  * Dense glyphs need more paper showing through than sparse ones. Their fill
  * recedes while the shared registration edge stays firm, so every plate keeps
@@ -54,14 +64,22 @@ export function overprintOpacity(
   row: CharRow,
   columns: readonly Column[],
 ): number {
-  const strokes = columns.flatMap((column) => {
-    if (column === 'old') return row.old ? [row.old.strokes] : []
-    const index = REGIONS.indexOf(column)
-    return index === -1 ? [] : [row.strokes[index]!]
-  })
-  const max = Math.max(0, ...strokes)
+  const max = maxStrokes(row, columns)
   if (max >= 20) return 0.24
   if (max >= 15) return 0.28
   if (max >= 10) return 0.32
   return 0.42
+}
+
+/**
+ * From this many strokes, overlapping fills blend into one gray mass that
+ * hides which strokes differ, so a large stack draws outlines instead.
+ */
+export const OVERPRINT_DENSE_STROKES = 15
+
+export function overprintDense(
+  row: CharRow,
+  columns: readonly Column[],
+): boolean {
+  return maxStrokes(row, columns) >= OVERPRINT_DENSE_STROKES
 }

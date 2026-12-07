@@ -26,6 +26,7 @@ import { hanNumber } from '~/utils/han-number.ts'
 import { firstHan } from '~/utils/unicode.ts'
 import { useState } from '#app'
 import { ClientOnly, NuxtLink } from '#components'
+import { overprintDense } from '#shared/overprint.ts'
 import { projectSignature } from '#shared/row.ts'
 import { REGIONS, type CharRow } from '#shared/types.ts'
 
@@ -96,6 +97,15 @@ const plates = useOverprintPlates({
   resting: () =>
     !split.value && !cycle.scrubbing.value && cycle.lit.value === undefined,
 })
+
+// At this size a dense stack of fills turns gray; outlines keep each plate's
+// own strokes in its color. A uniform character has no plates to tell apart.
+const outlined = computed(
+  () =>
+    outline.value ||
+    (groups.value.length > 1 &&
+      overprintDense(shown.value, visibleRegions.value)),
+)
 
 // A press that turned into a drag must not also open the phone keyboard.
 function focusField() {
@@ -191,7 +201,7 @@ async function openFromField(event: KeyboardEvent) {
         <div
           class="hero-plane overprint"
           :class="{
-            outlined: outline,
+            outlined,
             fanned: cycle.hovering.value,
             scrubbing: cycle.scrubbing.value,
           }"

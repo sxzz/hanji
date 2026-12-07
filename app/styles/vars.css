@@ -14,12 +14,14 @@
   --c-g4: #8d5cb4; /* violet */
   --c-g5: #1f8d81; /* verdigris */
 
-  /* Equal-strength overprint inks: low chroma keeps dense strokes legible */
-  --c-o1: oklch(0.5 0.065 24);
-  --c-o2: oklch(0.5 0.065 247);
-  --c-o3: oklch(0.5 0.065 104);
-  --c-o4: oklch(0.5 0.065 315);
-  --c-o5: oklch(0.5 0.065 175);
+  /* Equal-strength overprint inks, saturated enough that a stroke only one
+     plate carries reads as that plate's color. Dense stacks in the hero turn
+     to outlines rather than lose the color to overlapping fills. */
+  --c-o1: oklch(0.5 0.09 24);
+  --c-o2: oklch(0.5 0.09 247);
+  --c-o3: oklch(0.5 0.09 104);
+  --c-o4: oklch(0.5 0.09 315);
+  --c-o5: oklch(0.5 0.09 175);
 
   /* A fourth plate should reveal another form, not darken shared strokes */
   --overprint-blend: darken;
@@ -102,11 +104,11 @@ html.dark {
   --c-g4: #9d79c9;
   --c-g5: #3da294;
 
-  --c-o1: oklch(0.68 0.055 24);
-  --c-o2: oklch(0.68 0.055 247);
-  --c-o3: oklch(0.68 0.055 104);
-  --c-o4: oklch(0.68 0.055 315);
-  --c-o5: oklch(0.68 0.055 175);
+  --c-o1: oklch(0.68 0.085 24);
+  --c-o2: oklch(0.68 0.085 247);
+  --c-o3: oklch(0.68 0.085 104);
+  --c-o4: oklch(0.68 0.085 315);
+  --c-o5: oklch(0.68 0.085 175);
 
   /* Lightest plate wins, so overlaps don't accumulate glare */
   --overprint-blend: lighten;
