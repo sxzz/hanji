@@ -116,25 +116,29 @@ jobs:
 
       - name: Upload Cloudflare Workers preview
         id: deploy_preview
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: versions upload --preview-alias=pr-${{ needs.resolve.outputs.number }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ needs.resolve.outputs.number }}
+          # cf records the upload result here, including the alias URL.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/cf-output.ndjson
+        run: |
+          pnpm exec cf workers versions create .output/public --preview-alias="pr-$PR_NUMBER"
+
+          url="$(jq -r 'select(.type == "version-upload").preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)"
+          if test -z "$url"; then
+            echo '::error::cf did not report a preview alias URL'
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub deployment
         env:
           DEPLOYED_SHA: ${{ needs.resolve.outputs.sha }}
-          DEPLOYMENT_URL: ${{ steps.deploy_preview.outputs.deployment-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy_preview.outputs.url }}
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ needs.resolve.outputs.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          version_host="${DEPLOYMENT_URL#https://}"
-          preview_host="${version_host#*-}"
-          test "$preview_host" != "$version_host"
-          deployment_url="https://pr-$PR_NUMBER-$preview_host"
-
           deployment_id="$(
             jq -n \
               --arg ref "$DEPLOYED_SHA" \
@@ -155,7 +159,7 @@ jobs:
           )"
 
           jq -n \
-            --arg environment_url "$deployment_url" \
+            --arg environment_url "$DEPLOYMENT_URL" \
             --arg log_url "$RUN_URL" \
             '{
               state: "success",

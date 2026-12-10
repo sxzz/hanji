@@ -90,14 +90,14 @@ pnpm build:og # 任意。完全なOG画像を生成
 静的Webアプリなので、`.output/public` を任意の静的ホスティングに配置できます。本番環境では、[GitHub Actions](.github/workflows/deploy.yml) がビルド後の成果物をCloudflare Workers Static Assetsへ直接アップロードします。
 
 - `main` へのpushはproductionへデプロイします。
-- `main` 向けのPRは `wrangler versions upload` で `pr-<番号>` preview aliasへデプロイします。GitHubのPRには対応するdeploymentとURLが表示され、その後のコミットでも同じプレビューURLを使います。
+- `main` 向けのPRは `cf workers versions create` で `pr-<番号>` preview aliasへデプロイします。GitHubのPRには対応するdeploymentとURLが表示され、その後のコミットでも同じプレビューURLを使います。
 
 リポジトリには、次の二つのActions secretsが必要です。
 
 - `CLOUDFLARE_API_TOKEN`：Workersスクリプトの編集権限を持つAPI token。
 - `CLOUDFLARE_ACCOUNT_ID`：Workerが所属するCloudflare account ID。
 
-Cloudflare Workerの名前は、`wrangler.json` の `name` と同じ `hanji` にする必要があります。
+Cloudflare Workerの名前は、`cloudflare.config.ts` の `name` と同じ `hanji` にする必要があります。
 
 Cloudflareの **Settings → Domains & Routes** でproductionドメインを接続してください。PRのpreview URLは有効のままです。
 
@@ -116,7 +116,7 @@ pnpm build:data
 pnpm generate
 pnpm build:og # 任意。完全なソーシャル共有用アセットが必要な場合に実行
 pnpm preview:worker # http://localhost:8787
-pnpm deploy
+pnpm run deploy
 ```
 
 `pnpm generate` はサイト本体だけを生成し、OG画像はローカルの開発やデプロイを妨げません。ローカルで完全なソーシャル共有用アセットを確認する場合は、静的生成後に `pnpm build:og` を個別に実行してください。本番のGitHub Actionsでは、生成スクリプト、字形とフォントの入力、ブランド文言、Logo、依存関係のlockfileから厳密なハッシュを計算します。ヒット時はOGディレクトリ全体を復元し、ミス時のみ全量生成します。

@@ -27,6 +27,7 @@ catalog:
   '@vite-pwa/nuxt': ^2.0.5
   '@vueuse/core': ^15.1.0
   '@vueuse/router': ^15.1.0
+  cf: 1.0.0
   eslint: ^10.16.0
   fflate: ^0.8.4
   fontkit: ^3.0.0

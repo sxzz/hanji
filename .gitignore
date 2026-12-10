@@ -2,6 +2,7 @@ node_modules
 .nuxt
 .output
 .wrangler
+.cloudflare
 .data
 dist
 .env

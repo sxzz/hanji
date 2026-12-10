@@ -90,14 +90,14 @@ pnpm build:og # 可选；生成完整 OG 图片
 这是静态应用，`.output/public` 直接交给任意静态托管即可。线上部署由 [GitHub Actions](.github/workflows/deploy.yml) 构建后直传 Cloudflare Workers Static Assets：
 
 - `main` 的 push 部署到 production；
-- 指向 `main` 的 PR 通过 `wrangler versions upload` 部署到 `pr-<编号>` preview alias，GitHub 会在 PR 中显示对应的 deployment 与访问地址，后续提交沿用同一个预览地址。
+- 指向 `main` 的 PR 通过 `cf workers versions create` 部署到 `pr-<编号>` preview alias，GitHub 会在 PR 中显示对应的 deployment 与访问地址，后续提交沿用同一个预览地址。
 
 仓库需要配置两个 Actions secrets：
 
 - `CLOUDFLARE_API_TOKEN`：具有 Workers 脚本编辑权限的 API token；
 - `CLOUDFLARE_ACCOUNT_ID`：Worker 所在的 Cloudflare account ID。
 
-Cloudflare Worker 名称须为 `hanji`，与 `wrangler.json` 中的 `name` 一致。
+Cloudflare Worker 名称须为 `hanji`，与 `cloudflare.config.ts` 中的 `name` 一致。
 
 请在 Cloudflare 的 **Settings → Domains & Routes** 中连接 production 域名。PR preview URL 保持开启。
 
@@ -116,7 +116,7 @@ pnpm build:data
 pnpm generate
 pnpm build:og # 可选；需要完整社交分享资源时运行
 pnpm preview:worker # http://localhost:8787
-pnpm deploy
+pnpm run deploy
 ```
 
 `pnpm generate` 只生成站点主体，OG 图片不会阻断本地开发或部署。需要在本地检查完整社交分享资源时，请在静态生成后单独运行 `pnpm build:og`。线上 GitHub Actions 会根据生成脚本、字形与字体输入、品牌文案、Logo 和依赖锁计算精确哈希；命中时恢复完整 OG 目录，未命中时才执行全量生成。
