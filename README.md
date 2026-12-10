@@ -79,7 +79,7 @@ pnpm generate # 静态应用（不生成 OG 图片）
 pnpm build:og # 可选；生成完整 OG 图片
 ```
 
-开发服务器不注册 Service Worker；PWA 的安装、离线与更新行为在部署后的站点（如 PR 预览）上用 Chromium 验证。安装入口不会自动弹出，仅在浏览器提供原生安装提示时显示：桌面端位于导航栏“关于”左侧，手机端位于首页“查看详情”右侧；iOS、Safari 等没有原生安装事件的环境不会显示入口。
+开发服务器不注册 Service Worker；PWA 的安装、离线与更新行为用 `pnpm generate && pnpm preview` 的产物在 Chromium 中验证。安装入口不会自动弹出，仅在浏览器提供原生安装提示时显示：桌面端位于导航栏“关于”左侧，手机端位于首页“查看详情”右侧；iOS、Safari 等没有原生安装事件的环境不会显示入口。
 
 每一行的地址是它的行名（`/char/着`）。五地展示形、`aka` 和 `alternatives` 也可作为地址，由客户端跳到所属的行——例如 `/char/国`、`/char/郞`、`/char/缐`，页面用 `rel=canonical` 指回行名地址；未确认关系不是地址别名。
 
@@ -115,10 +115,13 @@ Cloudflare Worker 名称须为 `hanji`，与 `cloudflare.config.ts` 中的 `name
 pnpm build:data
 pnpm generate
 pnpm build:og # 可选；需要完整社交分享资源时运行
+pnpm preview # http://localhost:3000
 pnpm run deploy
 ```
 
 `pnpm generate` 只生成站点主体，OG 图片不会阻断本地开发或部署。需要在本地检查完整社交分享资源时，请在静态生成后单独运行 `pnpm build:og`。线上 GitHub Actions 会根据生成脚本、字形与字体输入、品牌文案、Logo 和依赖锁计算精确哈希；命中时恢复完整 OG 目录，未命中时才执行全量生成。
+
+`pnpm preview` 由 `nuxt preview` 直接提供 `.output/public` 的静态文件：`/char/國` 这类无扩展名路径对应同名 `.html`，未知地址返回 SPA 回退页 `200.html`（HTTP 200）。它不模拟 Cloudflare 的 `_headers`、`404-page` 与 `auto-trailing-slash`，这些行为请在 PR 预览部署上检查。
 
 ## 数据来源
 

@@ -79,7 +79,7 @@ pnpm generate # 静的Webアプリ（OG画像は生成しない）
 pnpm build:og # 任意。完全なOG画像を生成
 ```
 
-開発サーバーはService Workerを登録しません。PWAのインストール、オフライン、更新の動作は、PRプレビューなどデプロイ済みのサイトをChromiumで確認してください。インストール導線は自動表示されず、ブラウザがネイティブのインストールプロンプトを提供する場合のみ表示されます。デスクトップではナビゲーションバーの「アプリについて」の左、モバイルではホーム画面の「詳細を見る」の右に配置され、iOSやSafariなどネイティブのインストールイベントがない環境では表示されません。
+開発サーバーはService Workerを登録しません。PWAのインストール、オフライン、更新の動作は `pnpm generate && pnpm preview` の生成物をChromiumで確認してください。インストール導線は自動表示されず、ブラウザがネイティブのインストールプロンプトを提供する場合のみ表示されます。デスクトップではナビゲーションバーの「アプリについて」の左、モバイルではホーム画面の「詳細を見る」の右に配置され、iOSやSafariなどネイティブのインストールイベントがない環境では表示されません。
 
 各行のURLには行名を使います（`/char/着`）。5地域の表示字形、`aka`、`alternatives` もURLとして利用でき、クライアント側で対応する行へ移動します。たとえば `/char/国`、`/char/郞`、`/char/缐` です。ページの `rel=canonical` は行名のURLを指します。未確認関係はURL別名にはなりません。
 
@@ -115,10 +115,13 @@ Cloudflareの **Settings → Domains & Routes** でproductionドメインを接�
 pnpm build:data
 pnpm generate
 pnpm build:og # 任意。完全なソーシャル共有用アセットが必要な場合に実行
+pnpm preview # http://localhost:3000
 pnpm run deploy
 ```
 
 `pnpm generate` はサイト本体だけを生成し、OG画像はローカルの開発やデプロイを妨げません。ローカルで完全なソーシャル共有用アセットを確認する場合は、静的生成後に `pnpm build:og` を個別に実行してください。本番のGitHub Actionsでは、生成スクリプト、字形とフォントの入力、ブランド文言、Logo、依存関係のlockfileから厳密なハッシュを計算します。ヒット時はOGディレクトリ全体を復元し、ミス時のみ全量生成します。
+
+`pnpm preview` では `nuxt preview` が `.output/public` の静的ファイルを直接配信します。`/char/國` のような拡張子のないパスは同名の `.html` に対応し、未知のアドレスにはSPAフォールバックページ `200.html` をHTTP 200で返します。Cloudflareの `_headers`、`404-page`、`auto-trailing-slash` は再現しないため、これらの動作はPRプレビューのデプロイで確認してください。
 
 ## データ出典
 

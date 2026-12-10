@@ -79,7 +79,7 @@ pnpm generate # Generate the static application without OG images
 pnpm build:og # Optional; generate the complete OG image set
 ```
 
-The development server registers no Service Worker; verify PWA installation, offline, and update behavior in Chromium on a deployed site, such as a pull-request preview. The install entry point never opens a prompt automatically and appears only when the browser provides a native installation prompt. On desktop it sits to the left of About in the navigation bar; on mobile it sits to the right of View details on the home page. It is absent in iOS, Safari, and other environments without the native install event.
+The development server registers no Service Worker; verify PWA installation, offline, and update behavior in Chromium against the output of `pnpm generate && pnpm preview`. The install entry point never opens a prompt automatically and appears only when the browser provides a native installation prompt. On desktop it sits to the left of About in the navigation bar; on mobile it sits to the right of View details on the home page. It is absent in iOS, Safari, and other environments without the native install event.
 
 Each row uses its row name as its address (`/char/着`). The five displayed forms, `aka`, and `alternatives` also work as addresses and are redirected on the client to the owning row—for example, `/char/国`, `/char/郞`, and `/char/缐`. The page’s `rel=canonical` points back to the row-name address. Unconfirmed relations are not URL aliases.
 
@@ -115,10 +115,13 @@ The built application can also be uploaded directly from a local checkout:
 pnpm build:data
 pnpm generate
 pnpm build:og # Optional; run when the complete social-sharing asset set is required
+pnpm preview # http://localhost:3000
 pnpm run deploy
 ```
 
 `pnpm generate` emits only the main site, so OG images do not block local development or deployment. To inspect the complete social-sharing assets locally, run `pnpm build:og` separately after static generation. Production GitHub Actions computes an exact hash from the generation script, glyph and font inputs, brand copy, logo, and dependency lockfile; a hit restores the complete OG directory, and a miss alone triggers full generation.
+
+`pnpm preview` has `nuxt preview` serve the static files in `.output/public` directly: extensionless paths such as `/char/國` map to the matching `.html` file, and unknown addresses get the `200.html` SPA fallback page with HTTP 200. It does not emulate Cloudflare's `_headers`, `404-page`, or `auto-trailing-slash` handling; check those on a pull-request preview deployment.
 
 ## Data sources
 

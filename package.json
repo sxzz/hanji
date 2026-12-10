@@ -24,6 +24,7 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "postgenerate": "pnpm check:pwa",
+    "preview": "nuxt preview",
     "deploy": "cf deploy .output/public",
     "typecheck": "nuxt typecheck",
     "lint": "eslint --cache",

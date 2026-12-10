@@ -89,6 +89,11 @@ export default {
   },
 
   nitro: {
+    // nuxt preview reloads this config as a node-server build and would run
+    // the missing .output/server/index.mjs; generate's static preset instead
+    // records `npx serve`, which npm refuses under our pnpm devEngines. With no
+    // command, nuxt preview serves .output/public itself.
+    commands: { preview: '' },
     // The app bundles the dataset through Vite; external users and the
     // production client fetch this stable copy instead.
     publicAssets: [{ dir: DATA_DIR, baseURL: '/data' }],
