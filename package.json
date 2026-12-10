@@ -24,8 +24,6 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "postgenerate": "pnpm check:pwa",
-    "preview": "nuxt preview",
-    "preview:worker": "cf-wrangler dev --assets .output/public",
     "deploy": "cf deploy .output/public",
     "typecheck": "nuxt typecheck",
     "lint": "eslint --cache",
@@ -83,8 +81,7 @@
     "svgo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "catalog:",
-    "wrangler": "catalog:"
+    "vue-tsc": "catalog:"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"

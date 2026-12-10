@@ -79,7 +79,7 @@ pnpm generate # 静的Webアプリ（OG画像は生成しない）
 pnpm build:og # 任意。完全なOG画像を生成
 ```
 
-開発サーバーはService Workerを登録しません。PWAのインストール、オフライン、更新の動作は `pnpm generate && pnpm preview` の生成物をChromiumで確認してください。インストール導線は自動表示されず、ブラウザがネイティブのインストールプロンプトを提供する場合のみ表示されます。デスクトップではナビゲーションバーの「アプリについて」の左、モバイルではホーム画面の「詳細を見る」の右に配置され、iOSやSafariなどネイティブのインストールイベントがない環境では表示されません。
+開発サーバーはService Workerを登録しません。PWAのインストール、オフライン、更新の動作は、PRプレビューなどデプロイ済みのサイトをChromiumで確認してください。インストール導線は自動表示されず、ブラウザがネイティブのインストールプロンプトを提供する場合のみ表示されます。デスクトップではナビゲーションバーの「アプリについて」の左、モバイルではホーム画面の「詳細を見る」の右に配置され、iOSやSafariなどネイティブのインストールイベントがない環境では表示されません。
 
 各行のURLには行名を使います（`/char/着`）。5地域の表示字形、`aka`、`alternatives` もURLとして利用でき、クライアント側で対応する行へ移動します。たとえば `/char/国`、`/char/郞`、`/char/缐` です。ページの `rel=canonical` は行名のURLを指します。未確認関係はURL別名にはなりません。
 
@@ -115,7 +115,6 @@ Cloudflareの **Settings → Domains & Routes** でproductionドメインを接�
 pnpm build:data
 pnpm generate
 pnpm build:og # 任意。完全なソーシャル共有用アセットが必要な場合に実行
-pnpm preview:worker # http://localhost:8787
 pnpm run deploy
 ```
 

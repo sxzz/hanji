@@ -79,7 +79,7 @@ pnpm generate # 静态应用（不生成 OG 图片）
 pnpm build:og # 可选；生成完整 OG 图片
 ```
 
-开发服务器不注册 Service Worker；PWA 的安装、离线与更新行为用 `pnpm generate && pnpm preview` 的产物在 Chromium 中验证。安装入口不会自动弹出，仅在浏览器提供原生安装提示时显示：桌面端位于导航栏“关于”左侧，手机端位于首页“查看详情”右侧；iOS、Safari 等没有原生安装事件的环境不会显示入口。
+开发服务器不注册 Service Worker；PWA 的安装、离线与更新行为在部署后的站点（如 PR 预览）上用 Chromium 验证。安装入口不会自动弹出，仅在浏览器提供原生安装提示时显示：桌面端位于导航栏“关于”左侧，手机端位于首页“查看详情”右侧；iOS、Safari 等没有原生安装事件的环境不会显示入口。
 
 每一行的地址是它的行名（`/char/着`）。五地展示形、`aka` 和 `alternatives` 也可作为地址，由客户端跳到所属的行——例如 `/char/国`、`/char/郞`、`/char/缐`，页面用 `rel=canonical` 指回行名地址；未确认关系不是地址别名。
 
@@ -115,7 +115,6 @@ Cloudflare Worker 名称须为 `hanji`，与 `cloudflare.config.ts` 中的 `name
 pnpm build:data
 pnpm generate
 pnpm build:og # 可选；需要完整社交分享资源时运行
-pnpm preview:worker # http://localhost:8787
 pnpm run deploy
 ```
 
