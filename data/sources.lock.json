@@ -45,9 +45,9 @@
     "size": 7466
   },
   "opencc/STCharacters.txt": {
-    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/STCharacters.txt",
-    "sha256": "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b",
-    "size": 36026
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f1b731286914cacc4cd0c3ce636feaa8f186929a/data/dictionary/STCharacters.txt",
+    "sha256": "12db6e837e7c68a3055360aa7cb49e80e23e0ea4704fdce78a7ccda3730b4016",
+    "size": 36038
   },
   "opencc/TSCharacters.txt": {
     "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/TSCharacters.txt",
@@ -60,9 +60,9 @@
     "size": 978
   },
   "opencc/HKVariants.txt": {
-    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/HKVariants.txt",
-    "sha256": "e5cd4345303224587102f2c9e4d2b67d2b7e349c6ce9152e4a118f4656cf7302",
-    "size": 1001
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/f1b731286914cacc4cd0c3ce636feaa8f186929a/data/dictionary/HKVariants.txt",
+    "sha256": "a69944bed6711f25d403a81cc051ddb98ae2605ad04976a11bd2010f1b8d2287",
+    "size": 1044
   },
   "opencc/JPShinjitaiCharacters.txt": {
     "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/3c518094b40d5fe2a2761b5845b911b7943d4252/data/dictionary/JPShinjitaiCharacters.txt",
@@ -250,9 +250,9 @@
     "size": 1581884
   },
   "font/NotoSansMono-Regular.ttf": {
-    "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/bfc31afe577504bc57290a92d067747a4331e3a3/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf",
-    "sha256": "65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d",
-    "size": 596428
+    "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/949d4047b178e37fe4d09647acaa064fb86bdbcc/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf",
+    "sha256": "db4d43374dcaf3d613296f6305c98b6c6a6a479fafa0c59fc4b5f3d3fafbf7d0",
+    "size": 539392
   },
   "font/NotoSerif-VF.ttf": {
     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/bfc31afe577504bc57290a92d067747a4331e3a3/fonts/NotoSerif/unhinted/variable-ttf/NotoSerif%5Bwdth,wght%5D.ttf",
